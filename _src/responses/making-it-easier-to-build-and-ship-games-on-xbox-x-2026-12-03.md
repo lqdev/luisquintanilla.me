@@ -1,5 +1,5 @@
 ---
-title: "Making It Easier to Build and Ship Games on XBOX - XBOX Wire"
+title: "Making It Easier to Build and Ship Games on XBOX"
 targeturl: https://news.xbox.com/en-us/2026/12/02/making-easier-build-and-ship-games-xbox/
 response_type: reshare
 dt_published: "2026-12-03 00:21 -05:00"
