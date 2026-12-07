@@ -28,6 +28,12 @@ dotnet fsi test-scripts/test-ast-parsing.fsx          # AST parsing functionalit
 dotnet fsi test-scripts/test-context-validation.fsx   # Custom blocks in different contexts
 ```
 
+## Redesign regression guardrails
+
+The PR 00 redesign harness is in `redesign/`. It inventories a real generated site, compares two
+clean outputs, validates static hosting routes, and runs baseline/candidate browser smoke checks.
+Follow `redesign/README.md`; the reference prototype is not a site baseline.
+
 ## RSS Semantics Compatibility
 
 After `dotnet build`, `test-rss-semantics.fsx` validates the exact synthetic five-item
