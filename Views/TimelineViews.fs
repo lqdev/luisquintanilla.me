@@ -192,25 +192,28 @@ let private renderTimelineList
     (items: TimelineData.TimelineItem list)
     =
     div [ _class "timeline-items"; _id "timelineItems" ] [
-        if groupByDate then
-            for dateKey, displayDate, dateItems in adjacentDateGroups items do
-                section [
-                    _class "timeline-date-group"
-                    attr "data-date-key" dateKey
-                    attr "aria-labelledby" $"timeline-date-{dateKey}"
-                ] [
-                    h2 [
-                        _class "timeline-date-heading"
-                        _id $"timeline-date-{dateKey}"
+        div [ _class "initial-content"; _id "initialContent" ] [
+            if groupByDate then
+                for dateKey, displayDate, dateItems in adjacentDateGroups items do
+                    section [
+                        _class "timeline-date-group"
+                        attr "data-date-key" dateKey
+                        attr "aria-labelledby" $"timeline-date-{dateKey}"
                     ] [
-                        time [ attr "datetime" dateKey ] [ Text displayDate ]
+                        h2 [
+                            _class "timeline-date-heading"
+                            _id $"timeline-date-{dateKey}"
+                        ] [
+                            time [ attr "datetime" dateKey ] [ Text displayDate ]
+                        ]
+                        for item in dateItems do
+                            renderTimelineCard false item
                     ]
-                    for item in dateItems do
-                        renderTimelineCard false item
-                ]
-        else
-            for item in items do
-                renderTimelineCard true item
+            else
+                for item in items do
+                    renderTimelineCard true item
+        ]
+        div [ _class "progressive-content"; _id "progressiveContent" ] []
     ]
 
 let private timelineHeader
@@ -309,7 +312,7 @@ let timelinePageView
         attr "data-total-pages" (string totalPages)
         attr "data-total-items" (string totalItems)
     ] [
-        timelineHeader filters activeFilter "Latest updates from across the site"
+        timelineHeader filters activeFilter ""
 
         main [ _class "timeline-content" ] [
             renderTimelineList isChronological items
@@ -374,7 +377,7 @@ let featuredTimelineView
         attr "data-timeline-mode" "curated"
         attr "data-filter" TimelineData.FeaturedFilter
     ] [
-        timelineHeader filters TimelineData.FeaturedFilter "A curated set from across the site"
+        timelineHeader filters TimelineData.FeaturedFilter ""
 
         main [ _class "timeline-content" ] [
             h1 [ _class "timeline-page-title" ] [ Text "Featured" ]
