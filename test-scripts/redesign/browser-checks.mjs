@@ -826,7 +826,216 @@ async function main() {
               error: String(error),
             });
           }
+          if (site === "candidate") {
+            try {
+              await noJsPage.goto(`${server.origin}${config.routes.article}`, {
+                waitUntil: "load",
+              });
+              const qr = noJsPage.locator(config.selectors.qr).first();
+              if ((await qr.count()) !== 1) throw new Error("Missing detail QR disclosure");
+              const summary = qr.locator("summary").first();
+              await summary.click();
+              if ((await qr.getAttribute("open")) === null) {
+                throw new Error("Detail QR disclosure did not open without JavaScript");
+              }
+              await summary.click();
+              if ((await qr.getAttribute("open")) !== null) {
+                throw new Error("Detail QR disclosure did not close without JavaScript");
+              }
+              addResult({
+                site,
+                engine: engineName,
+                viewport: "390x844-no-js",
+                route: config.routes.article,
+                check: "detail-native-actions",
+                status: "PASS",
+              });
+            } catch (error) {
+              addResult({
+                site,
+                engine: engineName,
+                viewport: "390x844-no-js",
+                route: config.routes.article,
+                check: "detail-native-actions",
+                status: "FAIL",
+                error: String(error),
+              });
+            }
+          }
           await noJsContext.close();
+
+          if (site === "candidate") {
+            const detailContext = await browser.newContext({
+              viewport: { width: 1024, height: 768 },
+              serviceWorkers: "block",
+              colorScheme: "dark",
+            });
+            await detailContext.route("**/*", routeBlocker(server.origin));
+            const detailPage = await detailContext.newPage();
+            try {
+              await detailPage.goto(`${server.origin}${config.routes.article}`, {
+                waitUntil: "load",
+              });
+              await detailPage.evaluate(() => {
+                document.documentElement.style.zoom = "2";
+              });
+              const detailSidebar = await detailPage
+                .locator(".desert-nav")
+                .evaluate((element) => getComputedStyle(element).display);
+              if (detailSidebar !== "none") {
+                throw new Error("Detail page still shows the home sidebar");
+              }
+              const overflow = await detailPage.evaluate(
+                () => document.documentElement.scrollWidth > innerWidth + 2,
+              );
+              if (overflow) throw new Error("Horizontal overflow at 200% zoom");
+              await detailPage.screenshot({
+                path: path.join(out, `candidate-${engineName}-200-percent-article.png`),
+                fullPage: false,
+              });
+              addResult({
+                site,
+                engine: engineName,
+                viewport: "1024x768-200-percent",
+                route: config.routes.article,
+                check: "reflow-200-percent",
+                status: "PASS",
+              });
+            } catch (error) {
+              addResult({
+                site,
+                engine: engineName,
+                viewport: "1024x768-200-percent",
+                route: config.routes.article,
+                check: "reflow-200-percent",
+                status: "FAIL",
+                error: String(error),
+              });
+            }
+            try {
+              await detailPage.goto(`${server.origin}${config.routes["media-detail"]}`, {
+                waitUntil: "load",
+              });
+              const gallery = await detailPage.evaluate(() => {
+                const items = [...document.querySelectorAll(".custom-media-item")];
+                return {
+                  count: items.length,
+                  captions: items.filter((item) => item.querySelector("figcaption")).length,
+                  missingSources: items
+                    .flatMap((item) => [...item.querySelectorAll("img, audio, video")])
+                    .filter((media) => !media.getAttribute("src"))
+                    .length,
+                  badFit: items
+                    .flatMap((item) => [...item.querySelectorAll("img")])
+                    .filter((image) => getComputedStyle(image).objectFit !== "contain")
+                    .length,
+                  missingControls: items
+                    .flatMap((item) => [...item.querySelectorAll("audio, video")])
+                    .filter((media) => !media.hasAttribute("controls"))
+                    .length,
+                };
+              });
+              if (gallery.count < 2) throw new Error("Media gallery lost authored assets");
+              if (gallery.captions === 0) throw new Error("Media gallery lost captions");
+              if (gallery.missingSources > 0) {
+                throw new Error("Media gallery lost an image source");
+              }
+              if (gallery.badFit > 0) {
+                throw new Error("Media gallery no longer preserves image dimensions");
+              }
+              if (gallery.missingControls > 0) {
+                throw new Error("Media gallery lost playback controls");
+              }
+              await detailPage.screenshot({
+                path: path.join(out, `candidate-${engineName}-media-gallery.png`),
+                fullPage: false,
+              });
+              addResult({
+                site,
+                engine: engineName,
+                viewport: "1024x768",
+                route: config.routes["media-detail"],
+                check: "media-gallery-integrity",
+                status: "PASS",
+              });
+            } catch (error) {
+              addResult({
+                site,
+                engine: engineName,
+                viewport: "1024x768",
+                route: config.routes["media-detail"],
+                check: "media-gallery-integrity",
+                status: "FAIL",
+                error: String(error),
+              });
+            }
+            await detailContext.close();
+
+            const keyboardContext = await browser.newContext({
+              viewport: { width: 1024, height: 768 },
+              serviceWorkers: "block",
+              colorScheme: "dark",
+            });
+            await keyboardContext.route("**/*", routeBlocker(server.origin));
+            const keyboardPage = await keyboardContext.newPage();
+            try {
+              await keyboardPage.goto(`${server.origin}${config.routes.article}`, {
+                waitUntil: "load",
+              });
+              let focusedQr = false;
+              for (let tab = 0; tab < 160; tab += 1) {
+                await keyboardPage.keyboard.press("Tab");
+                focusedQr = await keyboardPage.evaluate(() =>
+                  document.activeElement?.matches(
+                    "details.qr-code-disclosure > summary",
+                  ),
+                );
+                if (focusedQr) break;
+              }
+              if (!focusedQr) throw new Error("QR action is not reachable by keyboard");
+              await keyboardPage.keyboard.press("Enter");
+              if (
+                (await keyboardPage
+                  .locator(config.selectors.qr)
+                  .first()
+                  .getAttribute("open")) === null
+              ) {
+                throw new Error("QR disclosure did not open from keyboard");
+              }
+              await keyboardPage.keyboard.press("Enter");
+              if (
+                (await keyboardPage
+                  .locator(config.selectors.qr)
+                  .first()
+                  .getAttribute("open")) !== null
+              ) {
+                throw new Error("QR disclosure did not close from keyboard");
+              }
+              await keyboardPage.screenshot({
+                path: path.join(out, `candidate-${engineName}-keyboard-article.png`),
+                fullPage: false,
+              });
+              addResult({
+                site,
+                engine: engineName,
+                viewport: "1024x768-keyboard",
+                route: config.routes.article,
+                check: "keyboard-actions",
+                status: "PASS",
+              });
+            } catch (error) {
+              addResult({
+                site,
+                engine: engineName,
+                viewport: "1024x768-keyboard",
+                route: config.routes.article,
+                check: "keyboard-actions",
+                status: "FAIL",
+                error: String(error),
+              });
+            }
+            await keyboardContext.close();
+          }
         }
 
         try {
@@ -912,6 +1121,12 @@ async function main() {
       result.check === "launch" &&
       (result.status === "FAIL" || result.status === "NOT RUN"),
   );
+  const newCandidateFailures = results.filter(
+    (result) =>
+      result.site === "candidate" &&
+      result.status === "FAIL" &&
+      !baselineFailures.has(normalizedFailure(result)),
+  );
   const report = {
     status:
       candidateFailures.length ||
@@ -925,6 +1140,7 @@ async function main() {
       ...result,
       comparison: "same baseline and candidate failure",
     })),
+    new_candidate_failures: newCandidateFailures,
     results,
     scope:
       "Static B0 smoke plus candidate profile presentation, shared post actions, offline QR decoding, and PR06 no-JS, keyboard, chronology, bounded paging, date grouping, history, scroll, and Featured checks. Hosting, accessibility, performance, physical QR scans, and PWA behavior require later gates.",

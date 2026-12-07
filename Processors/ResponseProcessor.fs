@@ -28,11 +28,31 @@ module ResponseProcessor
         | "interested" -> ("bi bi-calendar-check-fill", "#6c757d")
         | _ -> ("bi bi-calendar-event-fill", "#4a60b6")
 
+    let private isSelfOriginUrl (url: string) =
+        if String.IsNullOrWhiteSpace(url) then false
+        elif url.StartsWith("/", StringComparison.Ordinal) then true
+        else
+            match Uri.TryCreate(url, UriKind.Absolute) with
+            | (false, _) -> false
+            | (true, uri) ->
+                let matchesOrigin (baseUrl: string) =
+                    let baseUri = Uri(baseUrl)
+                    String.Equals(uri.Scheme, baseUri.Scheme, StringComparison.OrdinalIgnoreCase)
+                    && String.Equals(uri.Host, baseUri.Host, StringComparison.OrdinalIgnoreCase)
+                    && uri.Port = baseUri.Port
+
+                matchesOrigin Constants.Urls.canonical || matchesOrigin Constants.Urls.legacyWww
+
     /// The response-target div. For RSVPs it renders a status-aware prefix
     /// (icon + p-rsvp status + "to" + event link) so the card conveys yes/no/maybe/
     /// interested. All other response subtypes keep the canonical "→ {url}" form.
     let private renderResponseTarget (response: Response) =
         let targetUrl = Html.escapeHtml response.Metadata.TargetUrl
+        let targetContainerClass =
+            if isSelfOriginUrl response.Metadata.TargetUrl then
+                "response-target microformat-hidden"
+            else
+                "response-target"
         match response.Metadata.ResponseType.ToLowerInvariant(), response.Metadata.RsvpStatus with
         | "rsvp", Some status ->
             let (iconClass, color) = rsvpIconAndColor status
@@ -42,10 +62,10 @@ module ResponseProcessor
                     ""
             let statusSpan = Html.element "span" (Html.attribute "class" "p-rsvp") (Html.escapeHtml status)
             let link = Html.element "a" (Html.attribute "href" targetUrl + Html.attribute "class" "u-in-reply-to") targetUrl
-            Html.element "div" (Html.attribute "class" "response-target")
+            Html.element "div" (Html.attribute "class" targetContainerClass)
                 (sprintf "%s%s to %s" icon statusSpan link)
         | _ ->
-            Html.element "div" (Html.attribute "class" "response-target")
+            Html.element "div" (Html.attribute "class" targetContainerClass)
                 (sprintf "→ %s" (Html.element "a" (Html.attribute "href" targetUrl) targetUrl))
 
     /// Chrome-free card body (B2 / F7): the response-target + response-content divs
@@ -93,7 +113,12 @@ module ResponseProcessor
             // Response rendering with IndieWeb microformat support and target URL
             let responseClass = sprintf "h-entry response response-%s" (response.Metadata.ResponseType.ToLower())
             let targetUrlDisplay = 
-                div [ _class "response-target mb-3" ] [
+                let targetClass =
+                    if isSelfOriginUrl response.Metadata.TargetUrl then
+                        "response-target mb-3 microformat-hidden"
+                    else
+                        "response-target mb-3"
+                div [ _class targetClass ] [
                     p [] [
                         span [ _class "bi bi-link-45deg"; _style "margin-right:5px;color:#6c757d;" ] []
                         Text "→ "

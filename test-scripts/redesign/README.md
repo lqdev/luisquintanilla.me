@@ -11,6 +11,8 @@ python -m venv $env:TEMP\lqdev-redesign-venv
 python -m pip install -r test-scripts\redesign\requirements.txt
 python -m unittest discover -s test-scripts\redesign\tests -v
 python test-scripts\redesign\inventory.py --public <baseline_public> --baseline-sha <40-char-sha> --input-snapshot-sha <input-hash> --out test-scripts\redesign\fixtures.json
+dotnet fsi test-scripts\test-content-details.fsx
+python test-scripts\redesign\content_details.py --public <candidate_public> --fixtures test-scripts\redesign\fixtures.json --report <artifact_dir>\content-details.json
 python test-scripts\redesign\compare.py --baseline <baseline_public_one> --candidate <baseline_public_two> --exceptions test-scripts\redesign\exceptions.json --report <artifact_dir>\b0-self.json
 python test-scripts\redesign\routing.py --public <baseline_public> --config staticwebapp.config.json --report <artifact_dir>\routing.json
 python test-scripts\redesign\timeline_checks.py --baseline <baseline_public> --candidate <candidate_public> --report <artifact_dir>\timeline.json
@@ -24,6 +26,11 @@ feeds/OPML/GPX, JSON, forms, authored `e-content`, raw presentation Markdown, an
 It fails missing files, parse failures, protected relation loss, and unused exceptions. It is not
 proof of browser interaction or host response behavior.
 
+`test-content-details.fsx` covers renderer edge cases that the real site does not currently
+contain, including reviews with and without covers and self-origin response targets.
+`content_details.py` checks the real generated detail and index routes, shared action toolbar,
+review cover grid, multi-asset media gallery, authored code, tables, and custom media blocks.
+
 `browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
 reports Chromium, Firefox, and WebKit independently. It checks the shared toolbar on each content
 type, delegated Copy and Share behavior, exact mocked Webmention requests, dynamic browse cards,
@@ -34,4 +41,5 @@ PR06 adds generated-registry, pinned-order, stable chronology, page/filter union
 bounded auto-load, history/scroll, no-JS, keyboard, date-group merge, and Featured checks to that
 evidence set.
 Azure route headers/content negotiation, physical QR scans, screen-reader behavior, performance,
-and offline PWA behavior remain separate staged release gates.
+and offline PWA behavior remain separate staged release gates. The candidate also runs at 200%
+zoom and uses Tab and Enter to open and close the detail-page QR disclosure.
