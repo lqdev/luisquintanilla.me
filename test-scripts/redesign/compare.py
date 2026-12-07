@@ -156,6 +156,8 @@ def inspect_html(raw, relative_path):
                 response_forms[0].decompose()
                 if not footer.get_text(strip=True) and not list(footer.select(":scope > *")):
                     footer.decompose()
+    for toolbar in soup.select(".content-actions-toolbar"):
+        toolbar.decompose()
     head = soup.head or soup
     html = soup.html
     shell = [str(node) for selector in SHELL_SELECTORS for node in soup.select(selector)]

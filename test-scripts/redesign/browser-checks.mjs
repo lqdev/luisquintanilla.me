@@ -1516,6 +1516,7 @@ async function main() {
               await detailPage.goto(`${server.origin}${config.routes.article}`, {
                 waitUntil: "load",
               });
+              await detailPage.evaluate(() => document.fonts.ready);
               const detailSidebar = detailPage.locator(".desert-nav");
               if (
                 (await detailSidebar.count()) > 0 &&
