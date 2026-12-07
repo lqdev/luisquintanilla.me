@@ -34,6 +34,7 @@ jobs:
             test-rss-reply-threading \
             test-rss-semantics \
             test-social-discovery \
+            test-text-only-assets \
             test-atproto-response-mapping \
             test-atproto-media \
             test-follow-yaml \
