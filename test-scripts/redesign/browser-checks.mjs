@@ -301,8 +301,23 @@ async function main() {
       result.status === "FAIL" &&
       baselineFailures.has(normalizedFailure(result)),
   );
+  const candidateFailures = results.filter(
+    (result) =>
+      result.site === "candidate" &&
+      (result.status === "FAIL" || result.status === "NOT RUN"),
+  );
+  const engineLaunchFailures = results.filter(
+    (result) =>
+      result.check === "launch" &&
+      (result.status === "FAIL" || result.status === "NOT RUN"),
+  );
   const report = {
-    status: counts.FAIL || counts["NOT RUN"] || !results.length ? "FAIL" : "PASS",
+    status:
+      candidateFailures.length ||
+      engineLaunchFailures.length ||
+      !results.some((result) => result.site === "candidate")
+        ? "FAIL"
+        : "PASS",
     baseline_sha: config.baseline_sha,
     counts,
     pre_existing_failures: repeatedBaselineFailures.map((result) => ({
