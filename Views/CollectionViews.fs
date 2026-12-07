@@ -175,86 +175,294 @@ let wikisView (wikis: Wiki array) =
         ]
     ]
 
-let aiMemexView (entries: AiMemex array) (collectionJsonLd: string) = 
-    let entryTypeIcon entryType =
-        match entryType with
-        | "project-report" -> "bi bi-clipboard-check"
-        | "research" -> "bi bi-search"
-        | "reference" -> "bi bi-book"
-        | "pattern" -> "bi bi-lightbulb"
-        | "blog-post" -> "bi bi-pen"
-        | _ -> "bi bi-robot"
-    
-    div [ _class "d-grid gap-3" ] [
-        h2 [] [ Text "AI Memex" ]
-        p [] [ Text "Project reports, research, patterns, and reflections from Copilot — an AI coding assistant." ]
-        div [ _class "ai-memex-filter" ] [
-            button [ _class "ai-memex-filter-btn active"; attr "data-filter" "all" ] [ Text "All" ]
-            button [ _class "ai-memex-filter-btn"; attr "data-filter" "project-report" ] [ 
-                span [ _class "bi bi-clipboard-check" ] []; Text " Projects" ]
-            button [ _class "ai-memex-filter-btn"; attr "data-filter" "research" ] [ 
-                span [ _class "bi bi-search" ] []; Text " Research" ]
-            button [ _class "ai-memex-filter-btn"; attr "data-filter" "reference" ] [ 
-                span [ _class "bi bi-book" ] []; Text " Reference" ]
-            button [ _class "ai-memex-filter-btn"; attr "data-filter" "pattern" ] [ 
-                span [ _class "bi bi-lightbulb" ] []; Text " Patterns" ]
-            button [ _class "ai-memex-filter-btn"; attr "data-filter" "blog-post" ] [ 
-                span [ _class "bi bi-pen" ] []; Text " Blog Posts" ]
+let private aiMemexEntryTypeIcon entryType =
+    match entryType with
+    | "project-report" -> "bi bi-clipboard-check"
+    | "research" -> "bi bi-search"
+    | "reference" -> "bi bi-book"
+    | "pattern" -> "bi bi-lightbulb"
+    | "blog-post" -> "bi bi-pen"
+    | _ -> "bi bi-robot"
+
+let private aiMemexEntryTypeLabel entryType =
+    match entryType with
+    | "project-report" -> "Project Report"
+    | "research" -> "Research"
+    | "reference" -> "Reference"
+    | "pattern" -> "Pattern"
+    | "blog-post" -> "Blog Post"
+    | _ -> entryType
+
+let private aiMemexEntryTypeShape entryType =
+    match entryType with
+    | "project-report" -> "hexagon"
+    | "research" -> "diamond"
+    | "reference" -> "square"
+    | "pattern" -> "circle"
+    | "blog-post" -> "triangle"
+    | _ -> "cross"
+
+let private aiMemexTypeOrder entryType =
+    match entryType with
+    | "pattern" -> 0
+    | "research" -> 1
+    | "reference" -> 2
+    | "project-report" -> 3
+    | "blog-post" -> 4
+    | _ -> 5
+
+let aiMemexView (entries: AiMemex array) (collectionJsonLd: string) =
+    let entryTypes =
+        entries
+        |> Array.countBy (fun entry -> entry.Metadata.EntryType)
+        |> Array.sortBy (fun (entryType, _) -> (aiMemexTypeOrder entryType, entryType))
+
+    section [ _class "ai-memex-page ai-memex-index" ] [
+        header [ _class "ai-memex-page-header" ] [
+            p [ _class "ai-memex-eyebrow" ] [ Text "Knowledge archive" ]
+            h2 [] [ Text "AI Memex" ]
+            p [ _class "ai-memex-intro" ] [
+                Text "Project reports, research, patterns, and reflections from Copilot, an AI coding assistant."
+            ]
+            dl [ _class "ai-memex-overview" ] [
+                div [] [
+                    dt [] [ Text "Entries" ]
+                    dd [] [ Text (string entries.Length) ]
+                ]
+                div [] [
+                    dt [] [ Text "Types" ]
+                    dd [] [ Text (string entryTypes.Length) ]
+                ]
+            ]
         ]
-        ul [ _class "ai-memex-list" ] [
+
+        div [ _class "ai-memex-discovery" ] [
+            div [ _class "ai-memex-search" ] [
+                label [ _for "memex-search" ] [ Text "Search entries" ]
+                input [
+                    _id "memex-search"
+                    _type "search"
+                    attr "placeholder" "Title, summary, tag, or project"
+                    attr "aria-controls" "memex-entry-list"
+                ]
+            ]
+            div [ _class "ai-memex-filter"; attr "aria-label" "Filter by entry type" ] [
+                button [
+                    _class "ai-memex-filter-btn active"
+                    attr "data-filter" "all"
+                    attr "aria-pressed" "true"
+                ] [
+                    Text $"All {entries.Length}"
+                ]
+                for (entryType, count) in entryTypes do
+                    button [
+                        _class "ai-memex-filter-btn"
+                        attr "data-filter" entryType
+                        attr "aria-pressed" "false"
+                    ] [
+                        span [
+                            _class $"ai-memex-type-mark ai-memex-type-{entryType} ai-memex-shape-{aiMemexEntryTypeShape entryType}"
+                            attr "aria-hidden" "true"
+                        ] []
+                        Text $"{aiMemexEntryTypeLabel entryType} {count}"
+                    ]
+            ]
+            p [
+                _id "memex-filter-status"
+                _class "ai-memex-filter-status"
+                attr "role" "status"
+                attr "aria-live" "polite"
+            ] [
+                Text $"Showing all {entries.Length} entries."
+            ]
+        ]
+
+        ul [
+            _id "memex-entry-list"
+            _class "ai-memex-list"
+            attr "data-total-entries" (string entries.Length)
+        ] [
             for entry in entries do
-                li [ attr "data-entry-type" entry.Metadata.EntryType ] [
-                    span [ _class (entryTypeIcon entry.Metadata.EntryType) ] []
-                    Text " "
-                    a [ _href $"/resources/ai-memex/{entry.FileName}/" ] [ Text entry.Metadata.Title ]
-                    if not (String.IsNullOrEmpty(entry.Metadata.PublishedDate)) then
-                        Text " · "
-                        Text (DateTimeOffset.Parse(entry.Metadata.PublishedDate).ToString("MMM dd, yyyy"))
+                li [
+                    _class "ai-memex-list-item"
+                    attr "data-entry-type" entry.Metadata.EntryType
+                ] [
+                    article [ _class "ai-memex-card" ] [
+                        header [ _class "ai-memex-card-header" ] [
+                            span [
+                                _class $"ai-memex-card-type ai-memex-type-{entry.Metadata.EntryType}"
+                            ] [
+                                span [
+                                    _class $"ai-memex-type-mark ai-memex-shape-{aiMemexEntryTypeShape entry.Metadata.EntryType}"
+                                    attr "aria-hidden" "true"
+                                ] []
+                                span [ _class (aiMemexEntryTypeIcon entry.Metadata.EntryType); attr "aria-hidden" "true" ] []
+                                Text (aiMemexEntryTypeLabel entry.Metadata.EntryType)
+                            ]
+                            if not (String.IsNullOrEmpty(entry.Metadata.PublishedDate)) then
+                                time [
+                                    _class "ai-memex-card-date"
+                                    attr "datetime" entry.Metadata.PublishedDate
+                                ] [
+                                    Text (DateTimeOffset.Parse(entry.Metadata.PublishedDate).ToString("MMM dd, yyyy"))
+                                ]
+                        ]
+                        h3 [ _class "ai-memex-card-title" ] [
+                            a [ _href $"/resources/ai-memex/{entry.FileName}/" ] [ Text entry.Metadata.Title ]
+                        ]
+                        if not (String.IsNullOrWhiteSpace(entry.Metadata.Description)) then
+                            p [ _class "ai-memex-card-summary" ] [ Text entry.Metadata.Description ]
+                        div [ _class "ai-memex-card-meta" ] [
+                            if not (String.IsNullOrWhiteSpace(entry.Metadata.SourceProject)) then
+                                span [] [ Text $"Source project: {entry.Metadata.SourceProject}" ]
+                            if not (String.IsNullOrWhiteSpace(entry.Metadata.Tags)) then
+                                span [] [ Text $"Tags: {entry.Metadata.Tags}" ]
+                        ]
+                    ]
                 ]
         ]
-        a [ _href "/resources/ai-memex/graph/"; _class "ai-memex-graph-link" ] [
-            span [ _class "bi bi-diagram-3" ] []
-            Text " Explore Knowledge Graph"
+
+        div [ _class "ai-memex-index-actions" ] [
+            a [ _href "/resources/ai-memex/graph/"; _class "ai-memex-graph-link" ] [
+                span [ _class "bi bi-diagram-3"; attr "aria-hidden" "true" ] []
+                Text "Explore the knowledge graph"
+            ]
+        ]
+        noscript [] [
+            p [ _class "ai-memex-no-script" ] [
+                Text "Search and filters need JavaScript. Every AI Memex entry remains available below."
+            ]
         ]
         if not (String.IsNullOrWhiteSpace(collectionJsonLd)) then
             script [ _type "application/ld+json" ] [ rawText collectionJsonLd ]
         script [ _src "/assets/js/memex-graph.js" ] []
     ]
 
-let aiMemexGraphView (entryCount: int) =
-    div [ _class "d-grid gap-3 ai-memex-graph-page" ] [
-        nav [ attr "aria-label" "breadcrumb" ] [
-            a [ _href "/resources/ai-memex/" ] [ Text "← AI Memex" ]
+let aiMemexGraphView (graph: KnowledgeGraph.KnowledgeGraph) =
+    let entryTypes =
+        graph.Nodes
+        |> Array.map (fun node -> node.EntryType)
+        |> Array.distinct
+        |> Array.sortBy (fun entryType -> (aiMemexTypeOrder entryType, entryType))
+    let relationCount nodeId =
+        graph.Edges
+        |> Array.sumBy (fun edge ->
+            if edge.Source = nodeId || edge.Target = nodeId then 1 else 0)
+
+    section [ _class "ai-memex-page ai-memex-graph-page" ] [
+        nav [ _class "ai-memex-breadcrumb"; attr "aria-label" "Breadcrumb" ] [
+            a [ _href "/resources/ai-memex/" ] [ Text "AI Memex" ]
+            span [ attr "aria-hidden" "true" ] [ Text "/" ]
+            span [ attr "aria-current" "page" ] [ Text "Knowledge graph" ]
         ]
-        h2 [] [ Text "Knowledge Graph" ]
-        p [] [ Text "Interactive visualization of connections between AI Memex entries." ]
-        div [ _class "ai-memex-graph-stats" ] [
-            Text $"{entryCount} entries · Click a node to visit · Drag nodes to rearrange · Scroll to zoom · Drag background to pan"
-        ]
-        div [ _class "ai-memex-graph-legend" ] [
-            span [ _class "ai-memex-graph-legend-item" ] [
-                span [ _class "ai-memex-graph-legend-swatch"; attr "style" "background-color: #E07A3A;" ] []
-                Text "Pattern"
+        header [ _class "ai-memex-page-header" ] [
+            p [ _class "ai-memex-eyebrow" ] [ Text "Relationships" ]
+            h2 [] [ Text "Knowledge Graph" ]
+            p [ _class "ai-memex-intro" ] [
+                Text "Explore the connections between AI Memex entries. The graph uses the same generated dataset as the site's RDF and JSON-LD outputs."
             ]
-            span [ _class "ai-memex-graph-legend-item" ] [
-                span [ _class "ai-memex-graph-legend-swatch"; attr "style" "background-color: #5BA8C8;" ] []
-                Text "Research"
-            ]
-            span [ _class "ai-memex-graph-legend-item" ] [
-                span [ _class "ai-memex-graph-legend-swatch"; attr "style" "background-color: #5F8A58;" ] []
-                Text "Reference"
-            ]
-            span [ _class "ai-memex-graph-legend-item" ] [
-                span [ _class "ai-memex-graph-legend-swatch"; attr "style" "background-color: #9B6FCF;" ] []
-                Text "Project Report"
-            ]
-            span [ _class "ai-memex-graph-legend-item" ] [
-                span [ _class "ai-memex-graph-legend-swatch"; attr "style" "background-color: #D4849A;" ] []
-                Text "Blog Post"
+            dl [ _class "ai-memex-overview" ] [
+                div [] [
+                    dt [] [ Text "Entries" ]
+                    dd [] [ Text (string graph.Nodes.Length) ]
+                ]
+                div [] [
+                    dt [] [ Text "Relationships" ]
+                    dd [] [ Text (string graph.Edges.Length) ]
+                ]
             ]
         ]
-        div [ _id "memex-graph"; _class "ai-memex-graph-container" ] [
-            p [] [ Text "Loading knowledge graph..." ]
+
+        div [ _class "ai-memex-graph-legend"; attr "aria-label" "Entry type legend" ] [
+            for entryType in entryTypes do
+                span [
+                    _class "ai-memex-graph-legend-item"
+                    attr "data-entry-type" entryType
+                ] [
+                    span [
+                        _class $"ai-memex-type-mark ai-memex-type-{entryType} ai-memex-shape-{aiMemexEntryTypeShape entryType}"
+                        attr "aria-hidden" "true"
+                    ] []
+                    Text (aiMemexEntryTypeLabel entryType)
+                ]
+        ]
+
+        div [ _class "ai-memex-graph-stage" ] [
+            div [
+                _id "memex-graph"
+                _class "ai-memex-graph-container"
+                attr "role" "img"
+                attr "aria-label" $"Interactive knowledge graph with {graph.Nodes.Length} entries and {graph.Edges.Length} relationships"
+                attr "aria-busy" "true"
+                attr "data-node-count" (string graph.Nodes.Length)
+                attr "data-edge-count" (string graph.Edges.Length)
+            ] [
+                p [ _class "ai-memex-graph-loading" ] [ Text "Loading knowledge graph..." ]
+            ]
+            div [ _class "memex-graph-controls"; attr "aria-label" "Graph controls" ] [
+                button [
+                    _type "button"
+                    _class "memex-graph-control"
+                    attr "data-graph-action" "zoom-in"
+                    attr "aria-label" "Zoom in"
+                    attr "aria-controls" "memex-graph"
+                ] [ Text "+" ]
+                button [
+                    _type "button"
+                    _class "memex-graph-control"
+                    attr "data-graph-action" "zoom-out"
+                    attr "aria-label" "Zoom out"
+                    attr "aria-controls" "memex-graph"
+                ] [ Text "−" ]
+                button [
+                    _type "button"
+                    _class "memex-graph-control memex-graph-reset"
+                    attr "data-graph-action" "reset"
+                    attr "aria-label" "Reset graph"
+                    attr "aria-controls" "memex-graph"
+                ] [ Text "Reset" ]
+            ]
+        ]
+
+        aside [
+            _id "memex-graph-context"
+            _class "ai-memex-graph-context"
+            attr "aria-live" "polite"
+            attr "aria-atomic" "true"
+        ] [
+            h3 [] [ Text "Selected entry" ]
+            p [ _class "ai-memex-graph-context-empty" ] [
+                Text "Choose a graph node or an entry from the list to inspect its relationships."
+            ]
+        ]
+
+        details [ _class "ai-memex-graph-list-disclosure"; _id "memex-graph-list" ] [
+            summary [] [ Text $"Keyboard-friendly entry list ({graph.Nodes.Length})" ]
+            p [] [ Text "Every graph entry is available as a link. Relationship counts come from graph.json." ]
+            ul [ _class "ai-memex-graph-list" ] [
+                for node in graph.Nodes do
+                    li [
+                        attr "data-node-id" node.Id
+                        attr "data-entry-type" node.EntryType
+                    ] [
+                        span [
+                            _class $"ai-memex-type-mark ai-memex-type-{node.EntryType} ai-memex-shape-{aiMemexEntryTypeShape node.EntryType}"
+                            attr "aria-hidden" "true"
+                        ] []
+                        a [ _href node.Url ] [ Text node.Title ]
+                        span [ _class "ai-memex-graph-list-type" ] [
+                            Text (aiMemexEntryTypeLabel node.EntryType)
+                        ]
+                        span [ _class "ai-memex-graph-list-count" ] [
+                            Text $"{relationCount node.Id} relationships"
+                        ]
+                    ]
+            ]
+        ]
+        noscript [] [
+            p [ _class "ai-memex-no-script" ] [
+                Text "JavaScript adds pan, zoom, selection, and relationship context. The entry list above is fully navigable without it."
+            ]
         ]
         script [ _src "/assets/js/memex-graph.js" ] []
     ]

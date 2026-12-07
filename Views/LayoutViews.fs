@@ -256,10 +256,13 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
         | "blog-post" -> "Blog Post"
         | _ -> "AI Memex"
     
-    div [ _class "mr-auto" ] [
-        article [ _class "h-entry individual-post ai-memex-entry" ] [
-            header [ _class "post-header" ] [
-                div [ _class "ai-memex-type-badge" ] [
+    div [ _class "mr-auto content-detail-shell" ] [
+        article [
+            _class "h-entry individual-post content-detail content-detail--ai-memex ai-memex-entry"
+            attr "data-entry-type" entryType
+        ] [
+            header [ _class "post-header content-detail__header" ] [
+                div [ _class $"ai-memex-type-badge ai-memex-type-{entryType}" ] [
                     span [ _class entryTypeIcon ] []
                     Text $" {entryTypeLabel}"
                 ]
@@ -301,12 +304,12 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
                     ]
             ]
             
-            div [ _class "e-content post-content" ] [
+            div [ _class "e-content post-content content-detail__body content-prose content-prose--ai-memex" ] [
                 rawText content
             ]
             
-            footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/resources/ai-memex/{fileName}/"
+            footer [ _class "post-footer content-detail__footer" ] [
+                contentActionsToolbar $"/resources/ai-memex/{fileName}/"
                 postTagsSection tags
                 
                 if relatedEntries.Length > 0 then

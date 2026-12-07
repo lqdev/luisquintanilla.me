@@ -408,6 +408,303 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
   }
 }
 
+async function checkMemexInteractions(browser, engineName, server, graph, out, addResult) {
+  const typeCounts = Object.groupBy(graph.nodes, (node) => node.entryType);
+  const firstNode = graph.nodes[0];
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    serviceWorkers: "block",
+    colorScheme: "dark",
+  });
+  await context.route("**/*", routeBlocker(server.origin));
+  const page = await context.newPage();
+  const pageErrors = [];
+  const failedRequests = [];
+  page.on("pageerror", (error) => pageErrors.push(String(error)));
+  page.on("response", (response) => {
+    if (
+      response.url().startsWith(`${server.origin}/`) &&
+      response.status() >= 400
+    ) {
+      failedRequests.push([response.status(), response.url()]);
+    }
+  });
+
+  async function check(name, run) {
+    try {
+      await run();
+      if (pageErrors.length) throw new Error(`Page errors: ${pageErrors}`);
+      if (failedRequests.length) {
+        throw new Error(`Failed local requests: ${JSON.stringify(failedRequests)}`);
+      }
+      addResult({
+        site: "candidate",
+        engine: engineName,
+        viewport: "1280x900",
+        route: "/resources/ai-memex/",
+        check: `memex-${name}`,
+        status: "PASS",
+      });
+    } catch (error) {
+      console.error(`${engineName} ${name}: ${String(error)}`);
+      await page.screenshot({
+        path: path.join(out, `FAIL-candidate-${engineName}-memex-${name}.png`),
+        fullPage: false,
+      }).catch(() => {});
+      addResult({
+        site: "candidate",
+        engine: engineName,
+        viewport: "1280x900",
+        route: "/resources/ai-memex/",
+        check: `memex-${name}`,
+        status: "FAIL",
+        error: String(error),
+      });
+    } finally {
+      pageErrors.length = 0;
+      failedRequests.length = 0;
+    }
+  }
+
+  await page.goto(`${server.origin}/resources/ai-memex/`, { waitUntil: "load" });
+  await check("four-themes", async () => {
+    const results = await page.evaluate(() => {
+      const combinations = [
+        ["night", ""],
+        ["day", ""],
+        ["night", "field"],
+        ["day", "field"],
+      ];
+      return combinations.map(([theme, mode]) => {
+        document.documentElement.dataset.theme = theme;
+        if (mode) document.documentElement.dataset.mode = mode;
+        else delete document.documentElement.dataset.mode;
+        void document.body.offsetWidth;
+        const pageSurface = getComputedStyle(
+          document.querySelector(".ai-memex-page"),
+        );
+        const cardSurface = getComputedStyle(
+          document.querySelector(".ai-memex-card"),
+        );
+        const typeColors = [...document.querySelectorAll(".ai-memex-filter .ai-memex-type-mark")]
+          .map((mark) => getComputedStyle(mark).color);
+        const shapes = [...document.querySelectorAll(".ai-memex-filter .ai-memex-type-mark")]
+          .map((mark) => [...mark.classList].find((name) => name.startsWith("ai-memex-shape-")));
+        return {
+          theme,
+          mode,
+          surface: cardSurface.backgroundColor,
+          text: pageSurface.color,
+          typeColors: [...new Set(typeColors)],
+          shapes: [...new Set(shapes)],
+        };
+      });
+    });
+    if (new Set(results.map((item) => `${item.surface}|${item.text}`)).size !== 4) {
+      throw new Error("The four theme combinations did not produce independent surfaces");
+    }
+    const standard = results.filter((item) => !item.mode);
+    if (standard.some((item) => item.typeColors.length !== 5)) {
+      throw new Error("Standard themes did not preserve five distinct entry type colors");
+    }
+    const field = results.filter((item) => item.mode === "field");
+    if (field.some((item) => item.typeColors.length !== 1 || item.shapes.length !== 5)) {
+      throw new Error("Field themes did not remain distinguishable by all five shapes");
+    }
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = "night";
+      delete document.documentElement.dataset.mode;
+    });
+    await page.screenshot({
+      path: path.join(out, `candidate-${engineName}-memex-night-theme.png`),
+      fullPage: false,
+    });
+  });
+  await check("search-and-filters", async () => {
+    const items = page.locator("#memex-entry-list > li");
+    if ((await items.count()) !== graph.nodes.length) {
+      throw new Error("Index did not render every graph node");
+    }
+    const entryType = Object.keys(typeCounts).sort()[0];
+    await page.locator(`[data-filter="${entryType}"]`).click();
+    const visible = await items.evaluateAll((nodes) =>
+      nodes.filter((node) => !node.hidden).length,
+    );
+    if (visible !== typeCounts[entryType].length) {
+      throw new Error(`Expected ${typeCounts[entryType].length} ${entryType} entries, got ${visible}`);
+    }
+    await page.locator('[data-filter="all"]').click();
+    await page.locator("#memex-search").fill(firstNode.title);
+    const matches = await items.evaluateAll((nodes) =>
+      nodes
+        .filter((node) => !node.hidden)
+        .map((node) => node.textContent.toLocaleLowerCase()),
+    );
+    if (!matches.length || matches.some((text) => !text.includes(firstNode.title.toLocaleLowerCase()))) {
+      throw new Error("Search returned entries unrelated to the title query");
+    }
+    await page.locator("#memex-search").fill("");
+  });
+
+  await check("graph-load", async () => {
+    await page.goto(`${server.origin}/resources/ai-memex/graph/`, { waitUntil: "load" });
+    await page.locator('#memex-graph[data-loaded="true"]').waitFor({ timeout: 30_000 });
+  });
+  await check("graph-dataset", async () => {
+    const renderedNodes = await page.locator(".memex-graph-node").count();
+    const renderedEdges = await page.locator(".memex-graph-edge").count();
+    if (renderedNodes !== graph.nodes.length) {
+      throw new Error(`Expected ${graph.nodes.length} graph nodes, got ${renderedNodes}`);
+    }
+    const entryEdges = graph.edges.filter(
+      (edge) =>
+        graph.nodes.some((node) => node.id === edge.source) &&
+        graph.nodes.some((node) => node.id === edge.target),
+    ).length;
+    if (renderedEdges !== entryEdges) {
+      throw new Error(`Expected ${entryEdges} graph edges, got ${renderedEdges}`);
+    }
+  });
+
+  await check("selection-and-relations", async () => {
+    const first = page.locator(".memex-graph-node").first();
+    await first.focus();
+    await page.waitForFunction(
+      (expected) =>
+        document.querySelector("#memex-graph-context h3")?.textContent === expected,
+      firstNode.title,
+    );
+    const expectedRelations = graph.edges.filter(
+      (edge) => edge.source === firstNode.id || edge.target === firstNode.id,
+    ).length;
+    const renderedRelations = await page.locator(".ai-memex-graph-relationships > li").count();
+    if (renderedRelations !== expectedRelations) {
+      throw new Error(`Expected ${expectedRelations} relations, got ${renderedRelations}`);
+    }
+    const href = await page.locator(".ai-memex-graph-open").getAttribute("href");
+    if (href !== firstNode.url) throw new Error(`Wrong node URL: ${href}`);
+  });
+
+  await check("zoom-reset", async () => {
+    await page.locator('[data-graph-action="zoom-in"]').click();
+    await page.waitForFunction(
+      () => Number(document.querySelector("#memex-graph")?.dataset.zoom) > 1.1,
+    );
+    await page.locator('[data-graph-action="reset"]').click();
+    await page.waitForFunction(
+      () => document.querySelector("#memex-graph")?.dataset.selectedNode === ""
+        && Number(document.querySelector("#memex-graph")?.dataset.zoom ?? 1) <= 1.01,
+    );
+  });
+
+  await check("drag-and-pan", async () => {
+    const svg = page.locator("#memex-graph svg");
+    await svg.scrollIntoViewIfNeeded();
+    const node = page.locator(".memex-graph-node").first();
+    const beforeNode = await node.getAttribute("transform");
+    const nodeBox = await node.boundingBox();
+    if (!nodeBox) throw new Error("Graph node has no box");
+    await page.mouse.move(nodeBox.x + nodeBox.width / 2, nodeBox.y + nodeBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(nodeBox.x + nodeBox.width / 2 + 35, nodeBox.y + nodeBox.height / 2 + 20, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(100);
+    if ((await node.getAttribute("transform")) === beforeNode) {
+      throw new Error("Dragging did not move the node");
+    }
+
+    const graphLayer = svg.locator(":scope > g").first();
+    const beforeLayer = await graphLayer.getAttribute("transform");
+    const svgBox = await svg.boundingBox();
+    if (!svgBox) throw new Error("Graph SVG has no box");
+    await page.mouse.move(svgBox.x + 30, svgBox.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(svgBox.x + 80, svgBox.y + 70, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(100);
+    if ((await graphLayer.getAttribute("transform")) === beforeLayer) {
+      throw new Error("Dragging the background did not pan the graph");
+    }
+  });
+
+  await check("keyboard-list", async () => {
+    const disclosure = page.locator("#memex-graph-list");
+    if ((await disclosure.getAttribute("open")) === null) {
+      await disclosure.locator("summary").click();
+    }
+    const listLinks = disclosure.locator("a[href]");
+    if ((await listLinks.count()) !== graph.nodes.length) {
+      throw new Error("Keyboard list does not contain every graph entry");
+    }
+    const link = listLinks.first();
+    await link.focus();
+    const title = await link.textContent();
+    await page.waitForFunction(
+      (expected) =>
+        document.querySelector("#memex-graph-context h3")?.textContent === expected,
+      title.trim(),
+    );
+  });
+
+  await page.screenshot({
+    path: path.join(out, `candidate-${engineName}-memex-graph-selected.png`),
+    fullPage: false,
+  });
+  await check("node-navigation", async () => {
+    const first = page.locator(".memex-graph-node").first();
+    await first.dispatchEvent("click");
+    await page.waitForURL(`${server.origin}${firstNode.url}`, { timeout: 10_000 });
+  });
+  await context.close();
+
+  const noJsContext = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  await noJsContext.route("**/*", routeBlocker(server.origin));
+  const noJsPage = await noJsContext.newPage();
+  try {
+    await noJsPage.goto(`${server.origin}/resources/ai-memex/`, { waitUntil: "load" });
+    const entries = noJsPage.locator("#memex-entry-list > li");
+    if ((await entries.count()) !== graph.nodes.length) {
+      throw new Error("No-JS index did not render every entry");
+    }
+    const hidden = await entries.evaluateAll((nodes) =>
+      nodes.filter((node) => node.hidden).length,
+    );
+    if (hidden) throw new Error(`No-JS index hid ${hidden} entries`);
+    await noJsPage.goto(`${server.origin}/resources/ai-memex/graph/`, { waitUntil: "load" });
+    await noJsPage.locator("#memex-graph-list summary").click();
+    if ((await noJsPage.locator("#memex-graph-list a[href]").count()) !== graph.nodes.length) {
+      throw new Error("No-JS graph list did not render every entry");
+    }
+    addResult({
+      site: "candidate",
+      engine: engineName,
+      viewport: "390x844-no-js",
+      route: "/resources/ai-memex/graph/",
+      check: "memex-no-js-list",
+      status: "PASS",
+    });
+  } catch (error) {
+    await noJsPage.screenshot({
+      path: path.join(out, `FAIL-candidate-${engineName}-memex-no-js.png`),
+      fullPage: false,
+    }).catch(() => {});
+    addResult({
+      site: "candidate",
+      engine: engineName,
+      viewport: "390x844-no-js",
+      route: "/resources/ai-memex/graph/",
+      check: "memex-no-js-list",
+      status: "FAIL",
+      error: String(error),
+    });
+  }
+  await noJsContext.close();
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const config = JSON.parse(await fs.readFile(args.fixtures, "utf8"));
@@ -419,6 +716,12 @@ async function main() {
   await fs.mkdir(out, { recursive: true });
   const baselineServer = await serve(path.resolve(args.baseline));
   const candidateServer = await serve(path.resolve(args.candidate));
+  const graph = JSON.parse(
+    await fs.readFile(
+      path.join(path.resolve(args.candidate), "resources", "ai-memex", "graph.json"),
+      "utf8",
+    ),
+  );
 
   function addResult(result) {
     results.push(result);
@@ -475,6 +778,11 @@ async function main() {
                 if (!(await page.title()).trim()) throw new Error(`No title: ${route}`);
                 if (!(await page.locator("body").innerText()).trim()) {
                   throw new Error(`No body: ${route}`);
+                }
+                if (key === "memex-graph") {
+                  await page.locator('#memex-graph[data-loaded="true"]').waitFor({
+                    timeout: 30_000,
+                  });
                 }
                 const overflow = await page.evaluate(
                   () => document.documentElement.scrollWidth > innerWidth + 2,
@@ -1042,7 +1350,6 @@ async function main() {
             await keyboardContext.close();
           }
         }
-
         try {
           await timelineInteractionChecks(
             browser,
@@ -1087,6 +1394,14 @@ async function main() {
             error: String(error),
           });
         }
+        await checkMemexInteractions(
+          browser,
+          engineName,
+          candidateServer,
+          graph,
+          out,
+          addResult,
+        );
       } finally {
         await browser.close();
       }
