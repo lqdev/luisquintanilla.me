@@ -111,8 +111,8 @@ check "Unicode grapheme safety" (
          |> String.concat " ") + "."
     let result = excerptText (Some sentence) ""
     result = sentence
-    && result.EndsWith("👩🏽‍💻.", StringComparison.Ordinal)
-       || result.EndsWith("café.", StringComparison.Ordinal))
+    && (result.EndsWith("👩🏽‍💻.", StringComparison.Ordinal)
+        || result.EndsWith("café.", StringComparison.Ordinal)))
 
 let originalContent = "<p>The original rendered content remains byte-for-byte.</p>"
 let originalSource = """---

@@ -2,8 +2,6 @@ module BrowseProjection
 
 open System
 open System.Globalization
-open System.IO
-open System.Text
 open System.Text.RegularExpressions
 open Markdig.Syntax
 open Markdig.Syntax.Inlines
