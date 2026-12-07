@@ -247,7 +247,6 @@ let contentActionsToolbar (relativeUrl: string) (microformatUrl: string) =
                 attr "aria-label" "Permalink URL to copy manually"
             ]
         ]
-    ]
 
 let cardFooterFor (context: PostToolbarContext) (contentType:string) (fileName:string) (tags: string array) =
     let tagElements = 
