@@ -42,6 +42,8 @@ SHELL_SELECTORS = (
     ".nav-overlay",
     ".desert-nav",
     ".home-explore-sidebar",
+    ".profile-masthead-banner",
+    ".timeline-header .avatar-flip-image",
 )
 
 # PR 02's approved visual payload. Every HTML shell change is still reported,
@@ -51,6 +53,7 @@ SHARED_SHELL_ASSETS = {
     "assets/css/custom/layout.css",
     "assets/css/custom/main.css",
     "assets/css/custom/navigation.css",
+    "assets/css/custom/components.css",
     "assets/css/custom/cursor.css",
     "assets/css/custom/timeline.css",
     "assets/css/custom/typography.css",

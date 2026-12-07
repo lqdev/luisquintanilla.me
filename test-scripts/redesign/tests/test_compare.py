@@ -275,5 +275,28 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(self.run_compare()["status"], "FAIL")
 
 
+    def test_profile_presentation_references_are_classified_as_shell(self):
+        old = '<a rel="me" href="https://example.test/profile">Profile</a>'
+        baseline_shell = (
+            '<header class="timeline-header"><img class="avatar-flip-image" '
+            'src="/avatar-doom.png"></header>'
+        )
+        candidate_shell = (
+            '<header class="timeline-header profile-masthead">'
+            '<div class="profile-masthead-banner"><img src="/banner.jpg">'
+            '<a href="https://example.test/credit">Credit</a></div>'
+            '<img class="avatar-flip-image" src="/avatar.png"></header>'
+        )
+        (self.base / "index.html").write_text(
+            HTML.replace(old, baseline_shell + old)
+        )
+        (self.candidate / "index.html").write_text(
+            HTML.replace(old, candidate_shell + old)
+        )
+        report = self.run_compare()
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["approved_shell_change_count"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
