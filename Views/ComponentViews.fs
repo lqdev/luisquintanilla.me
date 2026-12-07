@@ -85,7 +85,6 @@ let private sanitizeTagForUrl (tag: string) =
 type PostToolbarContext =
     | Browse
     | Detail
-    | DetailReadonly
 
 let private canonicalPermalink (relativeUrl: string) =
     Constants.Urls.canonical.TrimEnd('/') + "/" + relativeUrl.TrimStart('/')
@@ -169,37 +168,30 @@ let postToolbar (context: PostToolbarContext) (relativeUrl: string) =
         match context with
         | PostToolbarContext.Browse -> ("Continue", permalink + "#respond")
         | PostToolbarContext.Detail -> ("View", "#respond")
-        | PostToolbarContext.DetailReadonly -> ("", "")
 
     div [
         _class "post-actions-toolbar permalink-info"
         attr "data-post-url" canonicalUrl
         attr "aria-label" "Post actions"
     ] [
-        match context with
-        | PostToolbarContext.DetailReadonly -> ()
-        | _ ->
-            a [
-                _href permalink
-                _class "continue-action-btn permalink-action-btn permalink-link"
-                attr "aria-label" (navigationLabel + " to " + permalink)
-            ] [
-                tag "span" [ _class "button-icon"; attr "aria-hidden" "true" ] [ str "→" ]
-                tag "span" [ _class "button-label" ] [ Text navigationLabel ]
-            ]
+        a [
+            _href permalink
+            _class "continue-action-btn permalink-action-btn permalink-link"
+            attr "aria-label" (navigationLabel + " to " + permalink)
+        ] [
+            tag "span" [ _class "button-icon"; attr "aria-hidden" "true" ] [ str "→" ]
+            tag "span" [ _class "button-label" ] [ Text navigationLabel ]
+        ]
         copyPermalinkButton permalink
         webShareButton permalink
         qrCodeButton permalink
-        match context with
-        | PostToolbarContext.DetailReadonly -> ()
-        | _ ->
-            a [
-                _href respondUrl
-                _class "respond-action-btn permalink-action-btn"
-            ] [
-                tag "span" [ _class "button-icon"; attr "aria-hidden" "true" ] [ str "↩" ]
-                tag "span" [ _class "button-label" ] [ Text "Respond" ]
-            ]
+        a [
+            _href respondUrl
+            _class "respond-action-btn permalink-action-btn"
+        ] [
+            tag "span" [ _class "button-icon"; attr "aria-hidden" "true" ] [ str "↩" ]
+            tag "span" [ _class "button-label" ] [ Text "Respond" ]
+        ]
         span [ _class "post-action-status"; attr "role" "status"; attr "aria-live" "polite" ] []
         div [ _class "post-action-url-fallback"; flag "hidden" ] [
             label [ _class "post-action-url-label" ] [ Text "Copy this URL:" ]
@@ -220,18 +212,10 @@ let permalinkToolbar (context: PostToolbarContext) (relativeUrl: string) =
         postToolbar context relativeUrl
     ]
 
-let private contentActionsToolbarFor (context: PostToolbarContext) (relativeUrl: string) =
-    let toolbarClass =
-        match context with
-        | PostToolbarContext.DetailReadonly -> "content-actions-toolbar content-actions-toolbar--passive"
-        | _ -> "content-actions-toolbar"
-    div [ _class toolbarClass ] [
-        permalinkToolbar context relativeUrl
+let contentActionsToolbar (relativeUrl: string) =
+    div [ _class "content-actions-toolbar" ] [
+        permalinkToolbar PostToolbarContext.Detail relativeUrl
     ]
-
-let contentActionsToolbar = contentActionsToolbarFor PostToolbarContext.Detail
-
-let contentActionsToolbarReadonly = contentActionsToolbarFor PostToolbarContext.DetailReadonly
 
 let cardFooterFor (context: PostToolbarContext) (contentType:string) (fileName:string) (tags: string array) =
     let tagElements = 
