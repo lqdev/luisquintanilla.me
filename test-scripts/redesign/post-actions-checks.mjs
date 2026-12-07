@@ -276,7 +276,7 @@ async function testInteractions(page, route, engine, serverOrigin, addResult) {
 async function testTimeline(page, engine, serverOrigin, homeRoute, addResult) {
   await page.goto(`${serverOrigin}${homeRoute}`, { waitUntil: "load" });
   await record(addResult, engine, "initial-timeline-toolbar", async () => {
-    const initial = page.locator("#initialContent .content-card .post-actions-toolbar");
+    const initial = page.locator("#timelineItems .content-card .post-actions-toolbar");
     assert(await initial.count() > 0, "Initial timeline has no shared toolbar");
     assert(await initial.first().locator(".continue-action-btn").getAttribute("aria-label"), "Missing Continue navigation");
     assert((await initial.first().locator(".continue-action-btn").innerText()).includes("Continue"), "Browse navigation label changed");
@@ -285,10 +285,13 @@ async function testTimeline(page, engine, serverOrigin, homeRoute, addResult) {
 
   await record(addResult, engine, "dynamic-timeline-delegation", async () => {
     await setClipboardAndShare(page);
-    const before = await page.locator("#progressiveContent .content-card").count();
-    await page.evaluate(() => window.TimelineInterface.progressive.loadMoreContent());
-    await page.waitForFunction((count) => document.querySelectorAll("#progressiveContent .content-card").length > count, before);
-    const dynamic = page.locator("#progressiveContent .content-card .post-actions-toolbar").last();
+    const before = await page.locator("#timelineItems .content-card").count();
+    await page.locator("#loadMoreBtn").click();
+    await page.waitForFunction(
+      (count) => document.querySelectorAll("#timelineItems .content-card").length > count,
+      before,
+    );
+    const dynamic = page.locator("#timelineItems .content-card .post-actions-toolbar").last();
     await dynamic.waitFor();
     assert(await dynamic.locator(".copy-permalink-btn").count() === 1, "Dynamic toolbar shape changed");
     await dynamic.locator(".copy-permalink-btn").click();
@@ -452,7 +455,14 @@ export async function runPostActionChecks({
           assert(await toolbar.locator(selector).count() === 1, `Missing ${selector} at ${route}`);
         }
         assert(await page.locator("#respond form").count() === 1, `Missing response form at ${route}`);
-        assert((await toolbar.getAttribute("data-post-url")) === `https://lqdev.me${route}`, `Canonical URL mismatch at ${route}`);
+        const canonicalPath =
+          await toolbar.locator(".continue-action-btn").getAttribute("href");
+        assert(canonicalPath?.startsWith("/"), `Missing canonical path at ${route}`);
+        assert(
+          (await toolbar.getAttribute("data-post-url")) ===
+            `https://lqdev.me${canonicalPath}`,
+          `Canonical URL mismatch at ${route}`,
+        );
         assert(await toolbar.locator(".post-action-url-fallback").count() === 1, `Missing honest clipboard fallback at ${route}`);
         const externalSource = page.locator(".response-target a").first();
         if (await externalSource.count()) {

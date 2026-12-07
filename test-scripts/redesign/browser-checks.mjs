@@ -1414,7 +1414,7 @@ async function main() {
               throw new Error("Native avatar QR did not close");
             }
             if (site === "candidate") {
-              const initialCards = noJsPage.locator("#initialContent .browse-card");
+              const initialCards = noJsPage.locator(".content-card.browse-card");
               if ((await initialCards.count()) !== 20) {
                 throw new Error("No-JS homepage did not render 20 browse cards");
               }
