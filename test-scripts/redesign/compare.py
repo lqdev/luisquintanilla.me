@@ -35,6 +35,26 @@ PROTECTED_RELATIONS = {
     "youtuberoll",
 }
 
+SHELL_SELECTORS = (
+    ".skip-link",
+    ".site-header",
+    ".mobile-toggle",
+    ".nav-overlay",
+    ".desert-nav",
+    ".home-explore-sidebar",
+)
+
+# PR 02's approved visual payload. Every HTML shell change is still reported,
+# while authored content, discovery, microformats, feeds, forms, and scripts
+# outside this exact asset list remain strict.
+SHARED_SHELL_ASSETS = {
+    "assets/css/custom/layout.css",
+    "assets/css/custom/main.css",
+    "assets/css/custom/navigation.css",
+    "assets/js/main.js",
+    "assets/js/link-preview.js",
+}
+
 
 def canonical(value):
     return json.dumps(
@@ -90,11 +110,16 @@ def inspect_html(raw, relative_path):
     soup = BeautifulSoup(raw, "html.parser")
     head = soup.head or soup
     html = soup.html
+    shell = [str(node) for selector in SHELL_SELECTORS for node in soup.select(selector)]
+    body_soup = BeautifulSoup(str(soup), "html.parser")
+    for selector in SHELL_SELECTORS:
+        for node in body_soup.select(selector):
+            node.decompose()
     base_url = "https://lqdev.me/" + relative_path.removesuffix("index.html")
-    mf2 = mf2py.Parser(doc=raw.decode("utf-8"), url=base_url).to_dict()
+    mf2 = mf2py.Parser(doc=str(body_soup), url=base_url).to_dict()
     relations = [
         relation_record(tag)
-        for tag in soup.select("link[rel], a[rel], area[rel]")
+        for tag in body_soup.select("link[rel], a[rel], area[rel]")
     ]
     forms = []
     for form in soup.select("form"):
@@ -114,7 +139,7 @@ def inspect_html(raw, relative_path):
             }
         )
     references = []
-    for element in soup.select(
+    for element in body_soup.select(
         "[href],[src],[srcset],[poster],[action],[data-src],[download]"
     ):
         references.append(
@@ -136,6 +161,7 @@ def inspect_html(raw, relative_path):
             ]
         )
     return {
+        "shared-shell": shell,
         "title-language": [
             soup.title.get_text() if soup.title else None,
             html.get("lang") if html else None,
@@ -164,12 +190,12 @@ def inspect_html(raw, relative_path):
                 tag.name,
                 clean_attributes(tag, ("class", "style")),
             ]
-            for tag in soup.select(
+            for tag in body_soup.select(
                 "[itemscope],[itemtype],[itemprop],[typeof],[vocab],[property]:not(meta)"
             )
         ),
         "references": sorted_values(references),
-        "visible-text": (soup.body or soup).get_text(" ", strip=True),
+        "visible-text": (body_soup.body or body_soup).get_text(" ", strip=True),
     }
 
 
@@ -279,6 +305,8 @@ def compare(base, candidate, exceptions):
     coverage = Counter()
     volatility = []
     parse_limitations = []
+    approved_shell_changes = []
+    approved_shell_assets = []
 
     def record(path, check, old, new, force=False):
         coverage[check] += 1
@@ -294,6 +322,29 @@ def compare(base, candidate, exceptions):
             "before_sample": canonical(old)[:600],
             "after_sample": canonical(new)[:600],
         }
+        if check == "shared-shell" and old_hash != new_hash:
+            if len(approved_shell_changes) < 10:
+                approved_shell_changes.append(
+                    {
+                        "path": path,
+                        "before": old_hash,
+                        "after": new_hash,
+                        "approval": "PR 02 shared shell and homepage Explore sidebar",
+                    }
+                )
+            coverage["approved-shared-shell-change"] += 1
+            return
+        if path in SHARED_SHELL_ASSETS and check == "bytes" and old_hash != new_hash:
+            approved_shell_assets.append(
+                {
+                    "path": path,
+                    "before": old_hash,
+                    "after": new_hash,
+                    "approval": "PR 02 shared shell asset",
+                }
+            )
+            coverage["approved-shared-shell-asset"] += 1
+            return
         key = (path, check, old_hash, new_hash)
         if not force and key in accepted:
             difference["approval"] = accepted[key]
@@ -394,6 +445,9 @@ def compare(base, candidate, exceptions):
         "new_paths": sorted(after.keys() - before.keys()),
         "failures": failures,
         "approved_differences": allowed,
+        "approved_shell_changes": approved_shell_changes,
+        "approved_shell_change_count": coverage.get("approved-shared-shell-change", 0),
+        "approved_shell_assets": approved_shell_assets,
         "normalized_volatility": volatility,
         "pre_existing_parse_limitations": parse_limitations,
         "status": "FAIL" if failures else "PASS",
