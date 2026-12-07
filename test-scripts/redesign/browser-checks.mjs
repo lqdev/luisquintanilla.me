@@ -49,6 +49,7 @@ const mimeTypes = {
   ".jsonld": "application/ld+json",
   ".md": "text/markdown",
   ".mjs": "text/javascript",
+  ".m3u": "audio/x-mpegurl",
   ".mp3": "audio/mpeg",
   ".mp4": "video/mp4",
   ".opml": "text/x-opml",
@@ -60,8 +61,30 @@ const mimeTypes = {
   ".webp": "image/webp",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
+  ".gpx": "application/gpx+xml",
   ".xml": "application/xml",
 };
+
+const leafletDouble = `
+globalThis.__leafletMarkerCount = 0;
+globalThis.L = {
+  map() {
+    return {
+      setView() { return this; },
+      fitBounds() { return this; }
+    };
+  },
+  tileLayer() {
+    return { addTo() { return this; } };
+  },
+  marker() {
+    globalThis.__leafletMarkerCount += 1;
+    return {
+      addTo() { return this; },
+      bindPopup() { return this; }
+    };
+  }
+};`;
 
 function parseArgs(argv) {
   const args = {};
@@ -137,6 +160,14 @@ function routeBlocker(origin) {
         contentType: "text/javascript",
         body: "globalThis.mermaid={initialize(){},init(){},run(){return Promise.resolve();}};",
       });
+      return;
+    }
+    if (url === "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js") {
+      await route.fulfill({ contentType: "text/javascript", body: leafletDouble });
+      return;
+    }
+    if (url === "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css") {
+      await route.fulfill({ contentType: "text/css", body: ".leaflet-container{position:relative;}" });
       return;
     }
     if (!sameOrigin && !localData) {
@@ -703,6 +734,292 @@ async function checkMemexInteractions(browser, engineName, server, graph, out, a
     });
   }
   await noJsContext.close();
+}
+
+async function checkCandidateSpecialized(browser, engineName, server, config, addResult) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+    colorScheme: "light",
+  });
+  await context.route("**/*", routeBlocker(server.origin));
+  const page = await context.newPage();
+  const candidateRoute = (name) => config.routes[name];
+
+  async function record(name, action) {
+    try {
+      await action();
+      addResult({
+        site: "candidate",
+        engine: engineName,
+        viewport: "390x844",
+        check: `specialized-${name}`,
+        status: "PASS",
+      });
+    } catch (error) {
+      addResult({
+        site: "candidate",
+        engine: engineName,
+        viewport: "390x844",
+        check: `specialized-${name}`,
+        status: "FAIL",
+        error: String(error),
+      });
+    }
+  }
+
+  try {
+    await record("directory-keyboard-search", async () => {
+      await page.goto(`${server.origin}${candidateRoute("directory")}`, { waitUntil: "load" });
+      await page.waitForFunction(() => {
+        const loading = document.getElementById("directory-loading");
+        return loading && loading.hidden;
+      });
+      const input = page.locator("#directory-search-input");
+      await input.focus();
+      await input.fill("feed");
+      await page.waitForTimeout(450);
+      if ((await page.locator("#directory-results .directory-result-card").count()) === 0) {
+        throw new Error("Directory search returned no rendered cards");
+      }
+      await input.press("Escape");
+      if (await page.locator("#directory-browse").getAttribute("hidden")) {
+        throw new Error("Directory Escape did not restore browse controls");
+      }
+      await page.locator("#directory-filter-all").focus();
+      await page.keyboard.press("Tab");
+      if (!(await page.locator("#directory-filters input:focus").count())) {
+        throw new Error("Directory filters are not keyboard reachable");
+      }
+    });
+
+    await record("search-fuse-filter", async () => {
+      await page.goto(`${server.origin}${candidateRoute("search")}`, { waitUntil: "load" });
+      await page.waitForFunction(() => {
+        const loading = document.getElementById("loading");
+        return loading && getComputedStyle(loading).display === "none";
+      });
+      const input = page.locator("#search-input");
+      await input.fill("RSS");
+      await page.waitForTimeout(450);
+      if ((await page.locator("#results-list .search-result").count()) === 0) {
+        throw new Error("Site search returned no Fuse records");
+      }
+      await page.locator('#search-filters input[value="posts"]').check();
+      if (!(await page.locator("#search-filters").isVisible())) {
+        throw new Error("Search filters disappeared after use");
+      }
+      await input.focus();
+      await input.press("Escape");
+      if (!(await page.locator("#search-input:focus").count())
+          && (await page.locator(":focus").count())) {
+        throw new Error("Search Escape left a keyboard trap");
+      }
+    });
+
+    await record("travel-map-local-double", async () => {
+      await page.goto(`${server.origin}${candidateRoute("travel-guide")}`, { waitUntil: "load" });
+      await page.waitForFunction(() => Number(globalThis.__leafletMarkerCount) > 0);
+      if ((await page.locator(".travel-place-card").count()) === 0) {
+        throw new Error("Travel recommendations were not rendered");
+      }
+      if ((await page.locator(".travel-downloads a[download]").count()) !== 2) {
+        throw new Error("Travel page did not preserve both GPX downloads");
+      }
+    });
+
+    await record("subscribe-native-disclosure-keyboard", async () => {
+      await page.goto(`${server.origin}${candidateRoute("subscribe")}`, { waitUntil: "load" });
+      const summary = page.locator(".subscription-hub details > summary");
+      await summary.focus();
+      await page.keyboard.press("Enter");
+      if ((await summary.locator("..").getAttribute("open")) === null) {
+        throw new Error("Subscribe disclosure did not open from the keyboard");
+      }
+      await page.keyboard.press("Enter");
+      if ((await summary.locator("..").getAttribute("open")) !== null) {
+        throw new Error("Subscribe disclosure did not close from the keyboard");
+      }
+    });
+
+    await record("download-artifact-mime", async () => {
+      const artifacts = [
+        ["/feed/index.opml", "text/x-opml"],
+        ["/directory/index.json", "application/json"],
+        ["/radio/OnlineRadioPlaylist.m3u", "audio/x-mpegurl"],
+        ["/collections/travel/chicago-favorites/chicago-favorites.gpx", "application/gpx+xml"],
+      ];
+      for (const [route, expectedMime] of artifacts) {
+        const response = await page.request.get(`${server.origin}${route}`);
+        if (!response.ok()) throw new Error(`Artifact request failed: ${route}`);
+        const mime = response.headers()["content-type"]?.split(";")[0];
+        if (mime !== expectedMime) {
+          throw new Error(`Unexpected MIME for ${route}: ${mime}`);
+        }
+        if ((await response.body()).length === 0) throw new Error(`Empty artifact: ${route}`);
+      }
+    });
+  } finally {
+    await context.close();
+  }
+}
+
+async function checkSpecializedNoJs(browser, engineName, server, config, addResult) {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  await context.route("**/*", routeBlocker(server.origin));
+  const page = await context.newPage();
+  const checks = [
+    ["directory", config.routes.directory, ".directory-browse-card", 1],
+    ["subscribe", config.routes.subscribe, 'a[href="/feed/index.opml"]', 1],
+    ["search", config.routes.search, "#search-input", 1],
+    ["tag", config.routes.tag, ".tag-page", 1],
+    ["blogroll", config.routes.blogroll, ".roll-list", 1],
+    ["podroll", config.routes.podroll, ".roll-list", 1],
+    ["forums", config.routes.forums, ".roll-list", 1],
+    ["youtube-roll", config.routes["youtube-roll"], ".roll-list", 1],
+    ["ai-starter-pack", config.routes["ai-starter-pack"], ".roll-list", 1],
+    ["read-later", config.routes["read-later"], ".specialized-list", 1],
+    ["radio", config.routes.radio, 'a[href="/radio/OnlineRadioPlaylist.m3u"]', 1],
+    ["travel", config.routes["travel-guide"], ".travel-downloads a[download]", 2],
+    ["marketplace", config.routes.marketplace, ".marketplace-card", 1],
+    ["album", config.routes.album, ".album-content, .album-gallery", 1],
+    ["playlist", config.routes.playlist, ".playlist-content", 1],
+    ["collections", config.routes.collections, ".specialized-content-collections", 1],
+    ["starter-packs", config.routes["starter-packs"], ".specialized-content-starter-packs", 1],
+    ["travel-guides", config.routes["travel-guides"], ".specialized-content-travel-guides", 1],
+    ["uses", config.routes.uses, ".specialized-content-uses", 1],
+    ["tools", config.routes.tools, ".specialized-content-tools", 1],
+    ["colophon", config.routes.colophon, ".specialized-content-colophon", 1],
+    ["resume", config.routes.resume, ".resume-container", 1],
+    ["events", config.routes.events, ".events-table", 1],
+  ];
+
+  try {
+    for (const [name, route, selector, minimum] of checks) {
+      try {
+        await page.goto(`${server.origin}${route}`, { waitUntil: "load" });
+        const count = await page.locator(selector).count();
+        if (count < minimum) throw new Error(`Missing no-JS content: ${selector}`);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth + 2,
+        );
+        if (overflow) throw new Error(`Horizontal overflow without JavaScript: ${route}`);
+        addResult({
+          site: "candidate",
+          engine: engineName,
+          viewport: "390x844-no-js",
+          route,
+          check: `no-js-${name}`,
+          status: "PASS",
+        });
+      } catch (error) {
+        addResult({
+          site: "candidate",
+          engine: engineName,
+          viewport: "390x844-no-js",
+          route,
+          check: `no-js-${name}`,
+          status: "FAIL",
+          error: String(error),
+        });
+      }
+    }
+  } finally {
+    await context.close();
+  }
+}
+
+async function checkSpecializedOffline(browser, engineName, server, config, addResult) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "allow",
+  });
+  await context.route("**/*", routeBlocker(server.origin));
+  const page = await context.newPage();
+  try {
+    await page.goto(`${server.origin}${config.routes.directory}`, { waitUntil: "load" });
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await page.reload({ waitUntil: "load" });
+    await page.goto(`${server.origin}${config.routes.subscribe}`, { waitUntil: "load" });
+    await page.goto(`${server.origin}${config.routes.radio}`, { waitUntil: "load" });
+    await page.goto(`${server.origin}${config.routes.directory}`, { waitUntil: "load" });
+    await page.waitForFunction(() => {
+      const loading = document.getElementById("directory-loading");
+      return loading && loading.hidden;
+    });
+
+    await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      if (!registration.active) throw new Error("No active service worker");
+      const cacheNames = await caches.keys();
+      const cacheName = cacheNames.find((name) => name.startsWith("luisquintanilla-"));
+      if (!cacheName) throw new Error("No PWA cache was created");
+      const cache = await caches.open(cacheName);
+      await cache.addAll([
+        "/feed/",
+        "/radio/",
+        "/directory/",
+        "/directory/index.json",
+      ]);
+    });
+
+    await context.setOffline(true);
+    const cachedResponses = await page.evaluate(async () => {
+      const routes = [
+        "/feed/",
+        "/radio/",
+        "/directory/",
+        "/directory/index.json",
+      ];
+      return Object.fromEntries(
+        await Promise.all(
+          routes.map(async (route) => {
+            try {
+              const response = await caches.match(route);
+              return [route, Boolean(response?.ok)];
+            } catch {
+              return [route, false];
+            }
+          }),
+        ),
+      );
+    });
+    const uncached = Object.entries(cachedResponses)
+      .filter(([, ok]) => !ok)
+      .map(([route]) => route);
+    if (uncached.length) {
+      throw new Error(`Specialized PWA cache misses: ${uncached.join(", ")}`);
+    }
+    const input = page.locator("#directory-search-input");
+    await input.fill("feed");
+    await page.waitForTimeout(450);
+    if ((await page.locator("#directory-results .directory-result-card").count()) === 0) {
+      throw new Error("Cached directory index was unavailable offline");
+    }
+    addResult({
+      site: "candidate",
+      engine: engineName,
+      viewport: "390x844-offline",
+      check: "specialized-offline-cache",
+      status: "PASS",
+    });
+  } catch (error) {
+    addResult({
+      site: "candidate",
+      engine: engineName,
+      viewport: "390x844-offline",
+      check: "specialized-offline-cache",
+      status: "FAIL",
+      error: String(error),
+    });
+  } finally {
+    await context.setOffline(false);
+    await context.close();
+  }
 }
 
 async function main() {
@@ -1456,6 +1773,7 @@ async function main() {
         : "PASS",
     baseline_sha: config.baseline_sha,
     counts,
+    candidate_regressions: candidateRegressions,
     pre_existing_failures: repeatedBaselineFailures.map((result) => ({
       ...result,
       comparison: "same baseline and candidate failure",
