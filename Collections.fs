@@ -162,12 +162,14 @@ module CollectionProcessor =
         let isFollowCollection = followCollectionIds.Contains collection.Id
 
         let linkContent =
-            ul [] [
+            ul [ _class "roll-list" ] [
                 for item in items do
                     if isFollowCollection then followItemView item else rollItemView item
             ]
 
-        let containerClass = if isFollowCollection then "mr-auto h-feed" else "mr-auto"
+        let containerClass =
+            if isFollowCollection then $"mr-auto roll-page roll-page-{collection.Id} h-feed"
+            else $"mr-auto roll-page roll-page-{collection.Id}"
         let titleClass = if isFollowCollection then "p-name" else ""
 
         div [ _class containerClass ] [

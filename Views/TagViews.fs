@@ -49,7 +49,7 @@ let tagContentLinkView (content: ITaggable array) (prefix: string) (contentTypeN
 let allTagsView (tags: string array) = 
     let tagLinks = tagLinkView tags
     
-    div [ _class "mr-auto content-index content-index--tags" ] [
+    div [ _class "mr-auto content-index content-index--tags tag-index-page" ] [
         h2 [] [Text "Tags"]
         p [] [Text "A list of tags for posts on this page"]
         tagLinks
@@ -62,7 +62,7 @@ let individualTagViewUnified (tagName: string) (allTaggableContent: (ITaggable a
         |> List.collect (fun (content, prefix, displayName) ->
             tagContentLinkView content prefix displayName)
 
-    div [ _class "mr-auto content-index content-index--tag" ] [
+    div [ _class "mr-auto content-index content-index--tag tag-page" ] [
         h2 [] [Text $"{tagName}"]
         p [] [Text $"A list of content tagged {tagName}"]
         yield! contentSections

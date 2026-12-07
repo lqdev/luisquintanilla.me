@@ -63,7 +63,12 @@ let contentViewWithTitle (title:string) (content:string) =
     div [ _class "mr-auto" ] [
         h1 [] [Text title]
         rawText content
-    ]    
+    ]
+
+let specializedContentView (pageName:string) (content:string) =
+    div [ _class $"mr-auto specialized-content specialized-content-{pageName}" ] [
+        rawText content
+    ]
 
 let mediaPageView (title:string) (content:string) (date:string) (fileName:string) (tags: string array) = 
     let publishDate = DateTimeOffset.Parse(date)
@@ -826,30 +831,34 @@ let postPaginationView (currentPage: int) (lastPage: int) (posts: Post array) =
     ]
 
 let eventView (events: Event array) =
-    div [ _class "mr-auto" ] [
+    div [ _class "mr-auto events-page" ] [
         h2 [] [ Text "Upcoming events" ]
-        p [] [
+        p [ _class "events-timezone-note" ] [
             Text "All times are in EST (UTC -5) unless otherwise stated"
         ]
-        table [ _class "table" ] [
-            thead [] [
-                tr [] [
-                    th [] [ Text "Date/Time" ]
-                    th [] [ Text "Name" ]
-                    th [] [ Text "Url" ]
-                ]
-            ]
-            tbody [] [
-                for event in events do
+        div [ _class "events-table-scroll"; attr "role" "region"; attr "aria-label" "Events table"; attr "tabindex" "0" ] [
+            table [ _class "table events-table" ] [
+                thead [] [
                     tr [] [
-                        td [] [
-                            Text(DateTimeOffset.Parse(event.Date).ToString("f"))
-                        ]
-                        td [] [ Text event.Name ]
-                        td [] [
-                            a [ _href event.Url ] [ Text "Url" ]
-                        ]
+                        th [ attr "scope" "col" ] [ Text "Date/Time" ]
+                        th [ attr "scope" "col" ] [ Text "Name" ]
+                        th [ attr "scope" "col" ] [ Text "Url" ]
                     ]
+                ]
+                tbody [] [
+                    for event in events do
+                        tr [] [
+                            td [] [
+                                time [ attr "datetime" event.Date ] [
+                                    Text(DateTimeOffset.Parse(event.Date).ToString("f"))
+                                ]
+                            ]
+                            td [] [ Text event.Name ]
+                            td [] [
+                                a [ _href event.Url ] [ Text "Url" ]
+                            ]
+                        ]
+                ]
             ]
         ]
     ]
