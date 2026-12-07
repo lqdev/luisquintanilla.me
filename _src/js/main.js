@@ -69,14 +69,14 @@ function migratedAppearancePreferences() {
 }
 
 function effectiveTheme(lighting) {
-    if (lighting === 'day') return 'light';
-    if (lighting === 'night') return 'dark';
-    return systemLightingQuery?.matches ? 'dark' : 'light';
+    if (lighting === 'day') return 'day';
+    if (lighting === 'night') return 'night';
+    return systemLightingQuery?.matches ? 'night' : 'day';
 }
 
 function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
-    document.body?.setAttribute('data-theme', theme);
+    document.body?.setAttribute('data-theme', theme === 'night' ? 'dark' : 'light');
 }
 
 function updateAppearanceControls() {
@@ -112,6 +112,7 @@ function applyAppearance(lighting, presentation) {
     };
     document.documentElement.setAttribute('data-lighting', appearanceState.lighting);
     document.documentElement.setAttribute('data-presentation', appearanceState.presentation);
+    document.documentElement.setAttribute('data-mode', appearanceState.presentation);
     applyTheme(effectiveTheme(appearanceState.lighting));
     updateAppearanceControls();
 }
@@ -172,13 +173,13 @@ function setupAppearanceControls() {
 
         if (event.altKey && event.key.toLowerCase() === 't') {
             event.preventDefault();
-            selectLighting(effectiveTheme(appearanceState.lighting) === 'dark' ? 'day' : 'night');
+            selectLighting(effectiveTheme(appearanceState.lighting) === 'night' ? 'day' : 'night');
         }
     });
 }
 
 function toggleTheme() {
-    selectLighting(effectiveTheme(appearanceState.lighting) === 'dark' ? 'day' : 'night');
+    selectLighting(effectiveTheme(appearanceState.lighting) === 'night' ? 'day' : 'night');
 }
 
 document.addEventListener('DOMContentLoaded', () => {

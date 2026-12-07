@@ -209,7 +209,7 @@ let siteHeader : XmlNode list =
         header [_class "site-header"; attr "role" "banner"] [
             div [_class "site-header-inner"] [
                 a [_class "site-brand"; _href "/"; attr "aria-label" "Home"] [
-                    img [_src Constants.Avatar.displayPath; _alt ""; _width "32"; _height "32"]
+                    img [_src "/assets/identity/lq9a-rounded.svg"; _alt ""; _width "32"; _height "32"]
                     span [_class "site-brand-wordmark"] [Text Constants.Author.name]
                 ]
                 nav [_class "site-header-nav"; attr "aria-label" "Main navigation"] [
