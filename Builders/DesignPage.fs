@@ -687,6 +687,11 @@ let private designView
 
 let buildDesignPage () =
     let route, groups, qrDefinitions = loadDesignConfiguration ()
+    if route <> "/design/" then
+        failwithf "The design page configuration unexpectedly targets %s" route
+    let designOutputDirectory = Path.Join(outputDir, "design")
+    if Directory.Exists(designOutputDirectory) then
+        failwithf "The /design/ route is already owned by %s" designOutputDirectory
     let assets = loadDesignAssets ()
     let assetLookup =
         assets
@@ -723,4 +728,4 @@ let buildDesignPage () =
             (designView route tokensRoot palettes groupsById groupedAssets qrAssets)
             "default"
             "Design - Luis Quintanilla"
-    writePageToDir (Path.Join(outputDir, "design")) "index.html" html
+    writePageToDir designOutputDirectory "index.html" html
