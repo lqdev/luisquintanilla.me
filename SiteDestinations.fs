@@ -65,4 +65,3 @@ let registeredStaticPages =
         match destination.Source with
         | DestinationSource.StaticPage page -> Some page
         | DestinationSource.Generated -> None)
-
