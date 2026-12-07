@@ -62,6 +62,7 @@ for (responseType, rsvpStatus) in [
 ] do
     let detail =
         LayoutViews.responsePostView
+            "responses"
             "Synthetic response"
             "<p>Full authored response body.</p>"
             "2026-01-15 08:00 -05:00"
@@ -79,6 +80,7 @@ for (responseType, rsvpStatus) in [
 
 let selfOriginResponse =
     LayoutViews.responsePostView
+        "responses"
         "Self-origin response"
         "<p>Authored body remains present.</p>"
         "2026-01-15 08:00 -05:00"
