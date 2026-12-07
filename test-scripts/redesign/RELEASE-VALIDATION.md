@@ -184,6 +184,8 @@ a follow-on issue with steps and expected output.
 A failed required row blocks the draft PR from reporting a passing release. `NOT RUN` rows name the
 capability or evidence that is missing and the owner needed to run it. No exception is implicit.
 An exception requires exact before and after evidence, a reason, an approver, and a ticket.
+Do not refresh fixtures or snapshots merely to accept the candidate, and do not mix unrelated
+cleanup into a validation defect fix.
 
 The final PR checklist reports:
 
