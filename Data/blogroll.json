@@ -152,5 +152,12 @@
         "HtmlUrl": "https://maggieappleton.com/",
         "XmlUrl": "https://maggieappleton.com/rss.xml",
         "Added": "2026-11-22"
+    },
+    {
+        "Title": "New Cartographies - Nicholas Carr",
+        "Type": "rss",
+        "HtmlUrl": "https://www.newcartographies.com/",
+        "XmlUrl": "https://www.newcartographies.com/feed",
+        "Added": "2026-12-06"
     }
 ]
