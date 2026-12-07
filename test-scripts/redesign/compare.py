@@ -281,6 +281,28 @@ def inspect_html(raw, relative_path):
             node.decompose()
     base_url = "https://lqdev.me/" + relative_path.removesuffix("index.html")
     mf2 = mf2py.Parser(doc=str(mf2_source), url=base_url).to_dict()
+    collection_parts = relative_path.split("/")
+    if (
+        len(collection_parts) == 4
+        and collection_parts[0] == "collections"
+        and collection_parts[1] in ("albums", "playlists")
+        and collection_parts[3] == "index.html"
+    ):
+        for footer in soup.select("footer.content-detail__footer"):
+            toolbars = footer.select(":scope > .content-actions-toolbar")
+            response_forms = footer.select(":scope > .response-form")
+            forms = response_forms[0].select("form") if len(response_forms) == 1 else []
+            if (
+                len(toolbars) == 1
+                and len(response_forms) == 1
+                and len(forms) == 1
+                and forms[0].get("action")
+                == "https://webmentions.lqdev.tech/api/inbox"
+            ):
+                toolbars[0].decompose()
+                response_forms[0].decompose()
+                if not footer.get_text(strip=True) and not list(footer.select(":scope > *")):
+                    footer.decompose()
     for toolbar in soup.select(".content-actions-toolbar"):
         toolbar.decompose()
     for info in soup.select(".permalink-info"):
