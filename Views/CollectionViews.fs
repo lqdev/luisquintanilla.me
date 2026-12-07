@@ -440,6 +440,7 @@ let albumCollectionDetailView (albumCollection: AlbumCollection) (processedConte
         footer [ _class "post-footer content-detail__footer" ] [
             contentActionsToolbar $"/collections/albums/{albumCollection.FileName}/"
             webmentionForm
+            webmentionForm
         ]
     ]
 
@@ -463,6 +464,7 @@ let playlistCollectionDetailView (playlistCollection: PlaylistCollection) (proce
         ]
         footer [ _class "post-footer content-detail__footer" ] [
             contentActionsToolbar $"/collections/playlists/{playlistCollection.FileName}/"
+            webmentionForm
             webmentionForm
         ]
     ]

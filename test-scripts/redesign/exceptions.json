@@ -61,5 +61,59 @@
     "reason": "PR 06 adds approved date-group, explicit Load older, empty-state, Featured, and static paging presentation while retaining PR 05 browse styles.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 06 chronology and paging"
+  },
+  {
+    "path": "collections/albums/sample-event-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "f0b064874a51719b51ae521364f4f5f9f82f6e478708916b230b50713aeffc87",
+    "reason": "PR 07 applies the approved shared detail action toolbar and Webmention response chrome to album details; authored media content stays unchanged.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 07 content details"
+  },
+  {
+    "path": "collections/albums/sample-event-2024/index.html",
+    "check": "references",
+    "before": "74ad6dd895bd404a0d2834ad50d92096066afe13b4da7226864a9cff238568d1",
+    "after": "46d44f1b3cd84268de0e4628bb991d0a8a41a9d07d9d8d90656f154963c49a8a",
+    "reason": "PR 07 applies the approved shared detail action toolbar and Webmention response chrome to album details; authored media references stay unchanged.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 07 content details"
+  },
+  {
+    "path": "collections/albums/sample-event-2024/index.html",
+    "check": "visible-text",
+    "before": "d3f5adb35e69c4051297b4b91ed9e8ba3f0aaae69873cd6bc69d6475befefbe5",
+    "after": "41b4d9d7ee53905393d8cbc6884f343c358ca1eb9e0be8054fb3ed41cf29031e",
+    "reason": "PR 07 adds only approved action and response labels to the album detail chrome; authored body text stays unchanged.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 07 content details"
+  },
+  {
+    "path": "collections/playlists/crate-finds-april-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "f0b064874a51719b51ae521364f4f5f9f82f6e478708916b230b50713aeffc87",
+    "reason": "PR 07 applies the approved shared detail action toolbar and Webmention response chrome to playlist details; authored media content stays unchanged.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 07 content details"
+  },
+  {
+    "path": "collections/playlists/crate-finds-april-2024/index.html",
+    "check": "references",
+    "before": "d9f6675ee19a7e53fa550370f1caf03e495c6c441d4931dcc53f6b2463f3bee5",
+    "after": "5069ee468c384c8db3eea4495444bf8342dc102e60030bf273697d0d6499185f",
+    "reason": "PR 07 applies the approved shared detail action toolbar and Webmention response chrome to playlist details; authored media references stay unchanged.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 07 content details"
+  },
+  {
+    "path": "collections/playlists/crate-finds-april-2024/index.html",
+    "check": "visible-text",
+    "before": "61837cb82aa4f37506cfafb1d1132d21e9385041e5a261ed92b6b0c9efce9376",
+    "after": "7dd0bef32e95cc0462eacfe278014645232114c1c8f9421839399c81e3c7c096",
+    "reason": "PR 07 adds only approved action and response labels to the playlist detail chrome; authored body text stays unchanged.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 07 content details"
   }
 ]

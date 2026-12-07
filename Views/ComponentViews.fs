@@ -213,37 +213,8 @@ let permalinkToolbar (context: PostToolbarContext) (relativeUrl: string) =
     ]
 
 let contentActionsToolbar (relativeUrl: string) =
-    let permalink = "/" + relativeUrl.Trim('/') + "/"
-    let canonicalUrl = canonicalPermalink permalink
-    div [
-        _class "post-actions-toolbar permalink-info content-actions-toolbar"
-        attr "data-post-url" canonicalUrl
-        attr "aria-label" "Post actions"
-    ] [
-        div [ _class "content-actions-toolbar__permalink" ] [
-            Text "Permalink: "
-            a [ _class "u-url permalink-link"; _href permalink ] [ Text permalink ]
-        ]
-        div [ _class "content-actions-toolbar__actions" ] [
-            copyPermalinkButton permalink
-            webShareButton permalink
-            qrCodeButton permalink
-            a [ _href "#respond"; _class "respond-action-btn permalink-action-btn" ] [
-                tag "span" [ _class "button-icon"; attr "aria-hidden" "true" ] [ str "↩" ]
-                tag "span" [ _class "button-label" ] [ Text "Respond" ]
-            ]
-        ]
-        span [ _class "post-action-status"; attr "role" "status"; attr "aria-live" "polite" ] []
-        div [ _class "post-action-url-fallback"; flag "hidden" ] [
-            label [ _class "post-action-url-label" ] [ Text "Copy this URL:" ]
-            input [
-                _type "url"
-                _class "post-action-url-input"
-                _readonly
-                _value canonicalUrl
-                attr "aria-label" "Permalink URL to copy manually"
-            ]
-        ]
+    div [ _class "content-actions-toolbar" ] [
+        permalinkToolbar PostToolbarContext.Detail relativeUrl
     ]
 
 let cardFooterFor (context: PostToolbarContext) (contentType:string) (fileName:string) (tags: string array) =
