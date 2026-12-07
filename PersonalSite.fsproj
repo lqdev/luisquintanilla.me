@@ -102,6 +102,7 @@
     <Compile Include="Builders\Rolls.fs" />
     <Compile Include="Builders\StaticPages.fs" />
     <Compile Include="Builders\ExplorePage.fs" />
+    <Compile Include="Builders\DesignPage.fs" />
     <Compile Include="Builders\ContentTypePages.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>
