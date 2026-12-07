@@ -1,9 +1,9 @@
 # Redesign release validation
 
-This is the cumulative evidence plan for PR 12 of the Desert Observatory stack. PR 12 starts from
-the PR 00 baseline and does not represent the final redesign until it is rebased onto the finalized
-PR 11 branch. A draft PR 12 may report a final result only after the complete parent stack has
-settled.
+This is the cumulative evidence plan for PR 12 of the Desert Observatory stack. PR 12 started from
+the PR 00 baseline and is now rebased onto the finalized PR 11 branch. It does not report a final
+result until every required row below has a recorded `PASS`, `FAIL`, or `NOT RUN` outcome and the
+complete parent stack has settled.
 
 The validation commands in this plan are offline and non-mutating. They do not deploy, publish,
 sync, deliver ActivityPub activities, send Webmentions, or write to Bluesky or the Fediverse.

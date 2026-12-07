@@ -61,5 +61,5 @@ A failure that exists only in B0 and has a corresponding candidate pass is repor
 does not hide candidate failures. A candidate failure or `NOT RUN` always fails the gate.
 
 [RELEASE-VALIDATION.md](RELEASE-VALIDATION.md) records the cumulative PR 12 matrix, evidence
-format, parent-handoff requirements, and final reporting rules. It is a plan until PR 12 is rebased
-onto the finalized PR 11 branch.
+format, parent-handoff requirements, and final reporting rules. PR 12 is rebased onto the finalized
+PR 11 branch; the matrix is complete only when every release row has a recorded outcome.
