@@ -126,6 +126,8 @@ let paths = svgRoot.Elements(pathName) |> Seq.map (fun path -> path.Attribute(XN
 
 check "LQ9A SVG keeps the approved hash"
     (sha256 roundedPath = "e06602fd31749211f7e6251b1333dc1053d00f0f8c8df5db09fc00c13d1ff25e")
+check "LQ9A SVG is checked out with LF line endings"
+    (not (File.ReadAllText(roundedPath).Contains("\r\n")))
 check "LQ9A SVG keeps the approved root geometry"
     (svgRoot.Name = svgNamespace
      && svgRoot.Attribute(XName.Get("viewBox")).Value = "-10 -8 125 128"

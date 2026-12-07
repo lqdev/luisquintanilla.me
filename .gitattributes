@@ -1,3 +1,12 @@
 # Shell scripts must use LF so they execute on Linux CI regardless of a
 # contributor's core.autocrlf setting (CRLF causes "set: pipefail\r" errors).
 *.sh text eol=lf
+
+# Design asset text is hashed in the generated public manifest. Keep these
+# bytes stable across Windows and Linux checkouts.
+Data/desert-observatory-assets.json text eol=lf
+_src/assets/design/*.json text eol=lf
+_src/assets/fonts/licenses/*.txt text eol=lf
+_src/assets/identity/*.svg text eol=lf
+_src/css/custom/alegreya.css text eol=lf
+_src/css/custom/desert-observatory-tokens.css text eol=lf
