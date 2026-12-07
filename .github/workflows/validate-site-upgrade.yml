@@ -34,6 +34,7 @@ jobs:
             test-rss-reply-threading \
             test-rss-semantics \
             test-social-discovery \
+            test-text-only-assets \
             test-atproto-response-mapping \
             test-atproto-media \
             test-follow-yaml \
@@ -157,6 +158,10 @@ jobs:
             --candidate _public \
             --fixtures test-scripts/redesign/fixtures.generated.json \
             --out "$REPORT_DIR/browser"
+          node test-scripts/redesign/shell-checks.mjs \
+            --public _public \
+            --fixtures test-scripts/redesign/fixtures.generated.json \
+            --out "$REPORT_DIR/shell"
       - name: Upload redesign evidence
         if: always()
         uses: actions/upload-artifact@v7
