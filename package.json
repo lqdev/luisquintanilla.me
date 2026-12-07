@@ -3,6 +3,7 @@
     "@playwright/test": "^1.65.0"
   },
   "devDependencies": {
-    "jsqr": "^1.4.0"
+    "jsqr": "^1.4.0",
+    "sharp": "^0.34.5"
   }
 }

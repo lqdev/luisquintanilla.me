@@ -67,14 +67,16 @@ why the hashes differ.
 - `test-scripts/test-qr-styled.fsx`
 - `test-docs-integrity.fsx`
 - `test-scripts/test-redesign-assets.fsx`
+- `test-scripts/test-design-page.fsx`
 - `test-follow-choice.js` and `test-follow-processing.js`, run with Node
 
 Its api job runs `npm ci`, `npm audit`, and `npm test` in `api/`. The redesign job pins B0, generates
 it twice, compares generated output, validates static routes, and runs Chromium, Firefox, and
 WebKit checks. The browser pass also checks Copy, Share, Respond, dynamic timeline cards, response
-form requests, no-JavaScript QR controls, and offline QR decoding. It uploads reports and
-screenshots. The job never publishes, deploys, delivers federation, syncs AT Protocol, or sends
-Webmentions.
+form requests, no-JavaScript QR controls, and offline QR decoding. Its design-page check also
+verifies served assets, MIME types, local font and photo requests, no-JavaScript downloads, print
+output, and QR decoding at required sizes. It uploads reports and screenshots. The job never
+publishes, deploys, delivers federation, syncs AT Protocol, or sends Webmentions.
 
 Run the same harness locally with the commands in
 [`test-scripts/redesign/README.md`](../../test-scripts/redesign/README.md). A missing browser or

@@ -79,3 +79,9 @@ To accept Webmentions, I have an [Azure Functions](https://learn.microsoft.com/a
 ### Search
 
 The [search](/search) on this site runs entirely in your browser, with no server or third-party service. At build time the generator produces a JSON index of all content, and [Fuse.js](https://www.fusejs.io/) — a lightweight fuzzy-search library — handles matching client-side. Iconography across the site uses [Bootstrap Icons](https://icons.getbootstrap.com/).
+
+### Design
+
+The public [design page](/design/) shows the approved identity files, typography, color palettes,
+contrast ratios, photo provenance, and downloadable QR proofs. It links to the exact generated files
+and the shared public asset manifest.
