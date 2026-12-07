@@ -479,8 +479,12 @@ async function checkMemexInteractions(browser, engineName, server, graph, out, a
         document.documentElement.dataset.theme = theme;
         if (mode) document.documentElement.dataset.mode = mode;
         else delete document.documentElement.dataset.mode;
+        void document.body.offsetWidth;
         const pageSurface = getComputedStyle(
           document.querySelector(".ai-memex-page"),
+        );
+        const cardSurface = getComputedStyle(
+          document.querySelector(".ai-memex-card"),
         );
         const typeColors = [...document.querySelectorAll(".ai-memex-filter .ai-memex-type-mark")]
           .map((mark) => getComputedStyle(mark).color);
@@ -489,8 +493,8 @@ async function checkMemexInteractions(browser, engineName, server, graph, out, a
         return {
           theme,
           mode,
-          surface: pageSurface.getPropertyValue("--memex-surface").trim(),
-          text: pageSurface.getPropertyValue("--memex-text").trim(),
+          surface: cardSurface.backgroundColor,
+          text: pageSurface.color,
           typeColors: [...new Set(typeColors)],
           shapes: [...new Set(shapes)],
         };

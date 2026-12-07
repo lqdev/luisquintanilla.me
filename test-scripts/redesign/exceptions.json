@@ -61,5 +61,50 @@
     "reason": "PR 06 adds approved date-group, explicit Load older, empty-state, Featured, and static paging presentation while retaining PR 05 browse styles.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 06 chronology and paging"
+  },
+  {
+    "path": "assets/css/custom/ai-memex.css",
+    "check": "bytes",
+    "before": "e9e8adeb37a25db429190b1f249e1a7e09c9508d9268128d22c9c6a24044e01e",
+    "after": "4318491954e8a59c0537f1904c872060b524fe5da649c6ff701300348b81f8aa",
+    "reason": "PR 08 changes only AI Memex presentation, controls, graph accessibility, and view chrome; graph/RDF/entity data, authored entries, routes, provenance, and schemas remain exact.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 08 AI Memex presentation"
+  },
+  {
+    "path": "assets/js/memex-graph.js",
+    "check": "bytes",
+    "before": "937c321fe250fc846696d3181247df7efb7abc67ad8bd300619e97cfbf999e08",
+    "after": "2a55d0aeb194a727749262066a28e5e8389b68f8ccf264a23f2d60777cb1e3a6",
+    "reason": "PR 08 changes only AI Memex presentation, controls, graph accessibility, and view chrome; graph/RDF/entity data, authored entries, routes, provenance, and schemas remain exact.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 08 AI Memex presentation"
+  },
+  {
+    "path": "resources/ai-memex/graph/index.html",
+    "check": "references",
+    "before": "a94dda86064bcf9be0224e7130c01607e018faa28974d9768c9766487c9c8d0e",
+    "after": "e7ceb41df5ca3e25fc7e77cff161c1264673e07b3b8931bdd31a56e7cf43a96d",
+    "reason": "PR 08 changes only AI Memex presentation, controls, graph accessibility, and view chrome; graph/RDF/entity data, authored entries, routes, provenance, and schemas remain exact.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 08 AI Memex presentation"
+  },
+  {
+    "path": "resources/ai-memex/graph/index.html",
+    "check": "visible-text",
+    "before": "017d6589f6599910d8ad18a1e064a74bfa62b02b2ce57d7b313d61551f233ad2",
+    "after": "66a4cdf6bd0c141d4fd265dbf08e4133afefd2f66a413a81b8b2877e63b8b375",
+    "reason": "PR 08 changes only AI Memex presentation, controls, graph accessibility, and view chrome; graph/RDF/entity data, authored entries, routes, provenance, and schemas remain exact.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 08 AI Memex presentation"
+  },
+  {
+    "path": "resources/ai-memex/index.html",
+    "check": "visible-text",
+    "before": "65e6c9fbe191eba23ec2744ae925825738e82cf68924693be4c13e7116892d40",
+    "after": "f607b7e06b1389570ed03172aabb837d456a5bcf116a123678ec4ef94a51ad53",
+    "reason": "PR 08 changes only AI Memex presentation, controls, graph accessibility, and view chrome; graph/RDF/entity data, authored entries, routes, provenance, and schemas remain exact.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 08 AI Memex presentation"
   }
 ]
