@@ -124,7 +124,7 @@ module AiMemexPagesBuilder
         let graphHtml =
             generatePage
                 graphMetadata
-                (CollectionViews.aiMemexGraphView entries.Length)
+                (CollectionViews.aiMemexGraphView graph)
                 "defaultindex"
                 "Knowledge Graph | AI Memex | Luis Quintanilla"
         let graphSaveDir = Path.Join(outputDir, "resources", "ai-memex", "graph")
