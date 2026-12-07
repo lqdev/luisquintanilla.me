@@ -57,6 +57,9 @@ speaker notes, resources, hash state, keyboard/touch navigation, fullscreen/over
 and CSS scope. Existing decks remain on the existing black Reveal theme. No branded presentation
 theme is enabled in this change because that requires a safe author opt-in in presentation metadata.
 
+A failure that exists only in B0 and has a corresponding candidate pass is reported as fixed but
+does not hide candidate failures. A candidate failure or `NOT RUN` always fails the gate.
+
 [RELEASE-VALIDATION.md](RELEASE-VALIDATION.md) records the cumulative PR 12 matrix, evidence
 format, parent-handoff requirements, and final reporting rules. It is a plan until PR 12 is rebased
 onto the finalized PR 11 branch.
