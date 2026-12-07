@@ -9,29 +9,11 @@
     "ticket": "PR 03 profile pages"
   },
   {
-    "path": "assets/css/custom/components.css",
-    "check": "bytes",
-    "before": "830c1b5efdc86e431753596b974274b8f0095e8a1fa0c3f068f11184771c85d8",
-    "after": "262e3b74bb813087b2fa9ee57cccc6c88987510701339275efb1b7e5460b6697",
-    "reason": "PR 03 adds only the approved compact About and Contact presentation styles.",
-    "approved_by": "Desert Observatory PR 03 handoff",
-    "ticket": "PR 03 profile pages"
-  },
-  {
     "path": "index.html",
     "check": "microformats",
     "before": "7410753bcfc43828f8847f67aeff063e0ecd51eda8f37e40257c346fde2d8048",
     "after": "4de2ec6fcce8300ed6729c0cfaa3d9d68f5a64b1278c484b6a3c02fd05ffbef1",
     "reason": "PR 03 replaces the homepage display p-note with the exact approved intro copy while preserving hidden h-card identity properties.",
-    "approved_by": "Desert Observatory PR 03 handoff",
-    "ticket": "PR 03 profile pages"
-  },
-  {
-    "path": "index.html",
-    "check": "references",
-    "before": "f72da5a7638266e1ba475b9d2245986c185c1d42d4caa54d93a449f507dd9c17",
-    "after": "35eb5c54c631b50c8ddfcac60df3db9f2465aa5d50c453b6b6229582c361f9c8",
-    "reason": "PR 03 adds only the approved original avatar path, Monument Valley responsive sources, and visible Unsplash credit reference.",
     "approved_by": "Desert Observatory PR 03 handoff",
     "ticket": "PR 03 profile pages"
   },
