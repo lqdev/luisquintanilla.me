@@ -2,13 +2,14 @@
 
 .ai-memex-page,
 .ai-memex-entry {
-    --memex-surface: var(--surface-raised, var(--card-background, #fff));
-    --memex-surface-muted: var(--surface-muted, var(--code-bg, rgba(0, 0, 0, 0.035)));
-    --memex-text: var(--text-color, #243027);
-    --memex-muted: var(--text-muted, var(--muted-text, color-mix(in srgb, var(--memex-text) 70%, transparent)));
-    --memex-border: var(--border-color, var(--card-border, #758076));
-    --memex-accent: var(--accent-color, #b84f1f);
-    --memex-focus: var(--focus-ring, var(--memex-accent));
+    --memex-surface: var(--surface-raised, var(--surface, var(--card-background, #fff)));
+    --memex-surface-muted: var(--surface-muted, color-mix(in srgb, var(--memex-surface) 92%, var(--text, var(--text-color, #243027))));
+    --memex-text: var(--text, var(--text-color, #243027));
+    --memex-muted: var(--muted, var(--text-muted, var(--muted-text, color-mix(in srgb, var(--memex-text) 70%, transparent))));
+    --memex-border: var(--border, var(--border-color, var(--card-border, #758076)));
+    --memex-accent: var(--accent, var(--accent-color, #b84f1f));
+    --memex-on-accent: var(--on-accent, var(--background, var(--background-color, #fff)));
+    --memex-focus: var(--focus, var(--focus-ring, var(--memex-accent)));
     --memex-pattern: #c75f2b;
     --memex-research: #287ea1;
     --memex-reference: #477a45;
@@ -131,7 +132,7 @@
 
 .ai-memex-filter-btn:hover,
 .ai-memex-filter-btn.active {
-    color: var(--button-text, #fff);
+    color: var(--memex-on-accent);
     background: var(--memex-accent);
     border-color: var(--memex-accent);
 }
@@ -230,7 +231,7 @@
     gap: 0.4rem;
     min-height: 2.5rem;
     padding: 0.55rem 0.85rem;
-    color: var(--button-text, #fff);
+    color: var(--memex-on-accent);
     background: var(--memex-accent);
     border: 1px solid var(--memex-accent);
     border-radius: var(--radius-control, 0.45rem);
@@ -250,6 +251,15 @@
 .ai-memex-type-reference { --memex-type-color: var(--memex-reference); }
 .ai-memex-type-project-report { --memex-type-color: var(--memex-project-report); }
 .ai-memex-type-blog-post { --memex-type-color: var(--memex-blog-post); }
+
+:root[data-mode="field"] .ai-memex-page,
+:root[data-mode="field"] .ai-memex-entry {
+    --memex-pattern: var(--type, var(--memex-text));
+    --memex-research: var(--type, var(--memex-text));
+    --memex-reference: var(--type, var(--memex-text));
+    --memex-project-report: var(--type, var(--memex-text));
+    --memex-blog-post: var(--type, var(--memex-text));
+}
 
 .ai-memex-type-mark {
     display: inline-block;

@@ -467,6 +467,55 @@ async function checkMemexInteractions(browser, engineName, server, graph, out, a
   }
 
   await page.goto(`${server.origin}/resources/ai-memex/`, { waitUntil: "load" });
+  await check("four-themes", async () => {
+    const results = await page.evaluate(() => {
+      const combinations = [
+        ["night", ""],
+        ["day", ""],
+        ["night", "field"],
+        ["day", "field"],
+      ];
+      return combinations.map(([theme, mode]) => {
+        document.documentElement.dataset.theme = theme;
+        if (mode) document.documentElement.dataset.mode = mode;
+        else delete document.documentElement.dataset.mode;
+        const pageSurface = getComputedStyle(
+          document.querySelector(".ai-memex-page"),
+        );
+        const typeColors = [...document.querySelectorAll(".ai-memex-filter .ai-memex-type-mark")]
+          .map((mark) => getComputedStyle(mark).color);
+        const shapes = [...document.querySelectorAll(".ai-memex-filter .ai-memex-type-mark")]
+          .map((mark) => [...mark.classList].find((name) => name.startsWith("ai-memex-shape-")));
+        return {
+          theme,
+          mode,
+          surface: pageSurface.getPropertyValue("--memex-surface").trim(),
+          text: pageSurface.getPropertyValue("--memex-text").trim(),
+          typeColors: [...new Set(typeColors)],
+          shapes: [...new Set(shapes)],
+        };
+      });
+    });
+    if (new Set(results.map((item) => `${item.surface}|${item.text}`)).size !== 4) {
+      throw new Error("The four theme combinations did not produce independent surfaces");
+    }
+    const standard = results.filter((item) => !item.mode);
+    if (standard.some((item) => item.typeColors.length !== 5)) {
+      throw new Error("Standard themes did not preserve five distinct entry type colors");
+    }
+    const field = results.filter((item) => item.mode === "field");
+    if (field.some((item) => item.typeColors.length !== 1 || item.shapes.length !== 5)) {
+      throw new Error("Field themes did not remain distinguishable by all five shapes");
+    }
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = "night";
+      delete document.documentElement.dataset.mode;
+    });
+    await page.screenshot({
+      path: path.join(out, `candidate-${engineName}-memex-night-theme.png`),
+      fullPage: false,
+    });
+  });
   await check("search-and-filters", async () => {
     const items = page.locator("#memex-entry-list > li");
     if ((await items.count()) !== graph.nodes.length) {
