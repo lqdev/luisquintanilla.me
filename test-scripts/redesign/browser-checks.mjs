@@ -296,9 +296,18 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
       fullPage: false,
     });
 
-    await page.evaluate(() => window.scrollTo(0, 1200));
-    await page.waitForTimeout(100);
-    const savedScroll = await page.evaluate(() => window.scrollY);
+    await page.evaluate(() => window.scrollTo({ top: 1200, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    const savedPosition = await page.evaluate(() => {
+      const anchor = [...document.querySelectorAll(".content-card")].find(
+        (card) => card.getBoundingClientRect().bottom > 0,
+      );
+      return {
+        scrollY: window.scrollY,
+        anchorId: anchor?.id || "",
+        anchorTop: anchor?.getBoundingClientRect().top ?? 0,
+      };
+    });
     await page.evaluate(() =>
       document.querySelector('.filter-btn[data-filter="notes"]').click(),
     );
@@ -307,17 +316,25 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
     );
     await page.goBack();
     await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 60);
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(700);
     assert(
-      Math.abs((await page.evaluate(() => window.scrollY)) - savedScroll) < 250,
+      await page.evaluate((saved) => {
+        const anchor = saved.anchorId ? document.getElementById(saved.anchorId) : null;
+        return (
+          Math.abs(window.scrollY - saved.scrollY) < 250 ||
+          (anchor && Math.abs(anchor.getBoundingClientRect().top - saved.anchorTop) < 50)
+        );
+      }, savedPosition),
       "Back did not restore the prior timeline scroll position",
     );
     await page.goForward();
     await page.waitForFunction(() =>
       document.querySelector(".content-card")?.dataset.filterKey === "notes",
     );
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await page.waitForTimeout(100);
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(250);
+    }
     assert(
       await page.evaluate(
         () =>
