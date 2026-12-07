@@ -1,0 +1,968 @@
+{
+  "schemaVersion": 1,
+  "collection": "Desert Observatory identity assets",
+  "status": "Approved asset foundation; Day golden/deep ochre remains proposed pending owner review",
+  "privacy": "Public provenance only. No private or session paths.",
+  "assets": [
+    {
+      "path": "/avatar.png",
+      "mediaType": "image/png",
+      "variant": "original visible avatar",
+      "source": "Existing public _src/avatar.png",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Copied byte-for-byte by the existing asset pipeline",
+      "dimensions": {
+        "width": 400,
+        "height": 400
+      }
+    },
+    {
+      "path": "/avatar-doom.png",
+      "mediaType": "image/png",
+      "variant": "legacy generated machine avatar",
+      "source": "Existing Services/RetroAvatar.fs pipeline",
+      "creator": "Luis Quintanilla",
+      "license": "Derivative of the original avatar; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Generated from /avatar.png by the unchanged existing RetroAvatar pipeline",
+      "dimensions": {
+        "width": 400,
+        "height": 400
+      }
+    },
+    {
+      "path": "/favicon.ico",
+      "mediaType": "image/x-icon",
+      "variant": "existing favicon",
+      "source": "Existing public _src/favicon.ico",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Copied byte-for-byte; PR 01 does not replace the existing favicon route"
+    },
+    {
+      "path": "/assets/identity/lq9a-day-128.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-day-128",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Approved export copied from the supplied handoff",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-day-16.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-day-16",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic Lanczos resize from the approved 512px export; geometry unchanged",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-day-256.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-day-256",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic Lanczos resize from the approved 512px export; geometry unchanged",
+      "dimensions": {
+        "width": 256,
+        "height": 256
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-day-32.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-day-32",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Approved export copied from the supplied handoff",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-day-48.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-day-48",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic Lanczos resize from the approved 512px export; geometry unchanged",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-day-512.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-day-512",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Approved export copied from the supplied handoff",
+      "dimensions": {
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-day-64.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-day-64",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic Lanczos resize from the approved 512px export; geometry unchanged",
+      "dimensions": {
+        "width": 64,
+        "height": 64
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-day.svg",
+      "mediaType": "image/svg+xml",
+      "variant": "lq9a-day",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Exact approved vector geometry copied from the supplied handoff",
+      "dimensions": {
+        "viewBox": "-10 -8 125 128"
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-favicon.ico",
+      "mediaType": "image/x-icon",
+      "variant": "lq9a-favicon",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic ICO derived from approved monochrome PNG exports",
+      "dimensions": {
+        "sizes": [
+          "16x16",
+          "32x32",
+          "48x48",
+          "64x64"
+        ]
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-mono-128.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-mono-128",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Approved export copied from the supplied handoff",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-mono-16.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-mono-16",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic Lanczos resize from the approved 512px export; geometry unchanged",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-mono-256.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-mono-256",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic Lanczos resize from the approved 512px export; geometry unchanged",
+      "dimensions": {
+        "width": 256,
+        "height": 256
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-mono-32.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-mono-32",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Approved export copied from the supplied handoff",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-mono-48.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-mono-48",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic Lanczos resize from the approved 512px export; geometry unchanged",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-mono-512.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-mono-512",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Approved export copied from the supplied handoff",
+      "dimensions": {
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-mono-64.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-mono-64",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic Lanczos resize from the approved 512px export; geometry unchanged",
+      "dimensions": {
+        "width": 64,
+        "height": 64
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-mono.svg",
+      "mediaType": "image/svg+xml",
+      "variant": "lq9a-mono",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Exact approved vector geometry copied from the supplied handoff",
+      "dimensions": {
+        "viewBox": "-10 -8 125 128"
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-night-128.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-night-128",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Approved export copied from the supplied handoff",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-night-16.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-night-16",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic Lanczos resize from the approved 512px export; geometry unchanged",
+      "dimensions": {
+        "width": 16,
+        "height": 16
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-night-256.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-night-256",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic Lanczos resize from the approved 512px export; geometry unchanged",
+      "dimensions": {
+        "width": 256,
+        "height": 256
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-night-32.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-night-32",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Approved export copied from the supplied handoff",
+      "dimensions": {
+        "width": 32,
+        "height": 32
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-night-48.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-night-48",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic Lanczos resize from the approved 512px export; geometry unchanged",
+      "dimensions": {
+        "width": 48,
+        "height": 48
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-night-512.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-night-512",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Approved export copied from the supplied handoff",
+      "dimensions": {
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-night-64.png",
+      "mediaType": "image/png",
+      "variant": "lq9a-night-64",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Deterministic Lanczos resize from the approved 512px export; geometry unchanged",
+      "dimensions": {
+        "width": 64,
+        "height": 64
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-night.svg",
+      "mediaType": "image/svg+xml",
+      "variant": "lq9a-night",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Exact approved vector geometry copied from the supplied handoff",
+      "dimensions": {
+        "viewBox": "-10 -8 125 128"
+      }
+    },
+    {
+      "path": "/assets/identity/lq9a-rounded.svg",
+      "mediaType": "image/svg+xml",
+      "variant": "lq9a-rounded",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Original artwork by Luis Quintanilla; no additional license grant added",
+      "licenseUrl": "",
+      "modification": "Exact approved vector geometry copied from the supplied handoff",
+      "dimensions": {
+        "viewBox": "-10 -8 125 128"
+      }
+    },
+    {
+      "path": "/assets/fonts/Alegreya.woff2",
+      "mediaType": "font/woff2",
+      "variant": "Alegreya 400 900 normal",
+      "source": "https://github.com/google/fonts/tree/main/ofl/alegreya",
+      "creator": "Huerta Tipografica",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+      "modification": "Subset for U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F and U+20A0-20CF; converted from upstream TTF to WOFF2",
+      "version": "2.009",
+      "style": "normal",
+      "weight": "400 900",
+      "sourceSha256": "BA5564634B93A8F8BA57B48CD4F1AE7417D2B4656FBAC779028679B00DE3CF12",
+      "licensePath": "/assets/fonts/licenses/OFL-Alegreya.txt"
+    },
+    {
+      "path": "/assets/fonts/Alegreya-Italic.woff2",
+      "mediaType": "font/woff2",
+      "variant": "Alegreya 400 900 italic",
+      "source": "https://github.com/google/fonts/tree/main/ofl/alegreya",
+      "creator": "Huerta Tipografica",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+      "modification": "Subset for U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F and U+20A0-20CF; converted from upstream TTF to WOFF2",
+      "version": "2.009",
+      "style": "italic",
+      "weight": "400 900",
+      "sourceSha256": "FA915EEC76227935DC5FB678953C94B71287C360928013CFDB441DFE52F5A391",
+      "licensePath": "/assets/fonts/licenses/OFL-Alegreya.txt"
+    },
+    {
+      "path": "/assets/fonts/AlegreyaSans-Regular.woff2",
+      "mediaType": "font/woff2",
+      "variant": "Alegreya Sans 400 normal",
+      "source": "https://github.com/google/fonts/tree/main/ofl/alegreyasans",
+      "creator": "Huerta Tipografica",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+      "modification": "Subset for U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F and U+20A0-20CF; converted from upstream TTF to WOFF2",
+      "version": "2.004",
+      "style": "normal",
+      "weight": "400",
+      "sourceSha256": "8FAB634196007AFCA839F1E5A6FB300976DAFF55D8528B590EF032F01B14EA10",
+      "licensePath": "/assets/fonts/licenses/OFL-Alegreya-Sans.txt"
+    },
+    {
+      "path": "/assets/fonts/AlegreyaSans-Italic.woff2",
+      "mediaType": "font/woff2",
+      "variant": "Alegreya Sans 400 italic",
+      "source": "https://github.com/google/fonts/tree/main/ofl/alegreyasans",
+      "creator": "Huerta Tipografica",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+      "modification": "Subset for U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F and U+20A0-20CF; converted from upstream TTF to WOFF2",
+      "version": "2.004",
+      "style": "italic",
+      "weight": "400",
+      "sourceSha256": "F49F6F2BDD84DF850B25B0F8185D8A051E1D1EB2DD08E2F91B8C7B86D9A9E1A6",
+      "licensePath": "/assets/fonts/licenses/OFL-Alegreya-Sans.txt"
+    },
+    {
+      "path": "/assets/fonts/AlegreyaSans-Medium.woff2",
+      "mediaType": "font/woff2",
+      "variant": "Alegreya Sans 500 normal",
+      "source": "https://github.com/google/fonts/tree/main/ofl/alegreyasans",
+      "creator": "Huerta Tipografica",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+      "modification": "Subset for U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F and U+20A0-20CF; converted from upstream TTF to WOFF2",
+      "version": "2.004",
+      "style": "normal",
+      "weight": "500",
+      "sourceSha256": "4B89FE7804FD1485EC2757795A53FFDB66E1206DD56F844C2D72B3C944815B43",
+      "licensePath": "/assets/fonts/licenses/OFL-Alegreya-Sans.txt"
+    },
+    {
+      "path": "/assets/fonts/AlegreyaSans-MediumItalic.woff2",
+      "mediaType": "font/woff2",
+      "variant": "Alegreya Sans 500 italic",
+      "source": "https://github.com/google/fonts/tree/main/ofl/alegreyasans",
+      "creator": "Huerta Tipografica",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+      "modification": "Subset for U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F and U+20A0-20CF; converted from upstream TTF to WOFF2",
+      "version": "2.004",
+      "style": "italic",
+      "weight": "500",
+      "sourceSha256": "0C79DA462AE637D7F95F428C935CAC7A9C22CB99655C5CD37B87080861DD73EC",
+      "licensePath": "/assets/fonts/licenses/OFL-Alegreya-Sans.txt"
+    },
+    {
+      "path": "/assets/fonts/AlegreyaSans-Bold.woff2",
+      "mediaType": "font/woff2",
+      "variant": "Alegreya Sans 700 normal",
+      "source": "https://github.com/google/fonts/tree/main/ofl/alegreyasans",
+      "creator": "Huerta Tipografica",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+      "modification": "Subset for U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F and U+20A0-20CF; converted from upstream TTF to WOFF2",
+      "version": "2.004",
+      "style": "normal",
+      "weight": "700",
+      "sourceSha256": "A3055A1893759BDBD7504BB22ABC583769E7974C49353176EAC0B03792C9FB8E",
+      "licensePath": "/assets/fonts/licenses/OFL-Alegreya-Sans.txt"
+    },
+    {
+      "path": "/assets/fonts/AlegreyaSans-BoldItalic.woff2",
+      "mediaType": "font/woff2",
+      "variant": "Alegreya Sans 700 italic",
+      "source": "https://github.com/google/fonts/tree/main/ofl/alegreyasans",
+      "creator": "Huerta Tipografica",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+      "modification": "Subset for U+0000-00FF, U+0100-024F, U+1E00-1EFF, U+2000-206F and U+20A0-20CF; converted from upstream TTF to WOFF2",
+      "version": "2.004",
+      "style": "italic",
+      "weight": "700",
+      "sourceSha256": "6A5550F0E4C3021E7E2E83AC4814E8C649A0FE20385489CE7609F00802097B4D",
+      "licensePath": "/assets/fonts/licenses/OFL-Alegreya-Sans.txt"
+    },
+    {
+      "path": "/assets/fonts/licenses/OFL-Alegreya.txt",
+      "mediaType": "text/plain",
+      "variant": "license",
+      "source": "https://github.com/google/fonts/blob/main/ofl/alegreya/OFL.txt",
+      "creator": "Alegreya Project Authors",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+      "modification": "Copied without modification from the Google Fonts upstream source"
+    },
+    {
+      "path": "/assets/fonts/licenses/OFL-Alegreya-Sans.txt",
+      "mediaType": "text/plain",
+      "variant": "license",
+      "source": "https://github.com/google/fonts/blob/main/ofl/alegreyasans/OFL.txt",
+      "creator": "Alegreya Sans Project Authors",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+      "modification": "Copied without modification from the Google Fonts upstream source"
+    },
+    {
+      "path": "/assets/css/custom/alegreya.css",
+      "mediaType": "text/css",
+      "variant": "font-face definitions",
+      "source": "lqdev.me PR 01",
+      "creator": "Luis Quintanilla",
+      "license": "Repository license",
+      "licenseUrl": "https://github.com/lqdev/luisquintanilla.me",
+      "modification": "Defines only local /assets/fonts/ WOFF2 URLs; not imported into the current site theme"
+    },
+    {
+      "path": "/assets/css/custom/desert-observatory-tokens.css",
+      "mediaType": "text/css",
+      "variant": "approved token definitions",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Repository design token definition",
+      "licenseUrl": "https://github.com/lqdev/luisquintanilla.me",
+      "modification": "Exact approved token CSS copied for future adoption; not imported into the current site theme"
+    },
+    {
+      "path": "/assets/design/tokens.json",
+      "mediaType": "application/json",
+      "variant": "approved token manifest",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Repository design token definition",
+      "licenseUrl": "https://github.com/lqdev/luisquintanilla.me",
+      "modification": "Exact approved token manifest copied without modification"
+    },
+    {
+      "path": "/assets/design/contrast.json",
+      "mediaType": "application/json",
+      "variant": "token contrast report",
+      "source": "Owner-approved Desert Observatory handoff",
+      "creator": "Luis Quintanilla",
+      "license": "Repository design token validation",
+      "licenseUrl": "https://github.com/lqdev/luisquintanilla.me",
+      "modification": "Exact approved contrast report copied without modification"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-desktop-1440.avif",
+      "mediaType": "image/avif",
+      "variant": "desktop AVIF",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x600 at x=0, y=850), resized with Lanczos and encoded as AVIF",
+      "dimensions": {
+        "width": 1440,
+        "height": 288
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-desktop-1440.jpg",
+      "mediaType": "image/jpeg",
+      "variant": "desktop JPG",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x600 at x=0, y=850), resized with Lanczos and encoded as JPG",
+      "dimensions": {
+        "width": 1440,
+        "height": 288
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-desktop-1440.webp",
+      "mediaType": "image/webp",
+      "variant": "desktop WEBP",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x600 at x=0, y=850), resized with Lanczos and encoded as WEBP",
+      "dimensions": {
+        "width": 1440,
+        "height": 288
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-desktop-1920.avif",
+      "mediaType": "image/avif",
+      "variant": "desktop AVIF",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x600 at x=0, y=850), resized with Lanczos and encoded as AVIF",
+      "dimensions": {
+        "width": 1920,
+        "height": 384
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-desktop-1920.jpg",
+      "mediaType": "image/jpeg",
+      "variant": "desktop JPG",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x600 at x=0, y=850), resized with Lanczos and encoded as JPG",
+      "dimensions": {
+        "width": 1920,
+        "height": 384
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-desktop-1920.webp",
+      "mediaType": "image/webp",
+      "variant": "desktop WEBP",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x600 at x=0, y=850), resized with Lanczos and encoded as WEBP",
+      "dimensions": {
+        "width": 1920,
+        "height": 384
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-desktop-480.avif",
+      "mediaType": "image/avif",
+      "variant": "desktop AVIF",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x600 at x=0, y=850), resized with Lanczos and encoded as AVIF",
+      "dimensions": {
+        "width": 480,
+        "height": 96
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-desktop-480.jpg",
+      "mediaType": "image/jpeg",
+      "variant": "desktop JPG",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x600 at x=0, y=850), resized with Lanczos and encoded as JPG",
+      "dimensions": {
+        "width": 480,
+        "height": 96
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-desktop-480.webp",
+      "mediaType": "image/webp",
+      "variant": "desktop WEBP",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x600 at x=0, y=850), resized with Lanczos and encoded as WEBP",
+      "dimensions": {
+        "width": 480,
+        "height": 96
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-desktop-960.avif",
+      "mediaType": "image/avif",
+      "variant": "desktop AVIF",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x600 at x=0, y=850), resized with Lanczos and encoded as AVIF",
+      "dimensions": {
+        "width": 960,
+        "height": 192
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-desktop-960.jpg",
+      "mediaType": "image/jpeg",
+      "variant": "desktop JPG",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x600 at x=0, y=850), resized with Lanczos and encoded as JPG",
+      "dimensions": {
+        "width": 960,
+        "height": 192
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-desktop-960.webp",
+      "mediaType": "image/webp",
+      "variant": "desktop WEBP",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x600 at x=0, y=850), resized with Lanczos and encoded as WEBP",
+      "dimensions": {
+        "width": 960,
+        "height": 192
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-mobile-1440.avif",
+      "mediaType": "image/avif",
+      "variant": "mobile AVIF",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x1125 at x=0, y=650), resized with Lanczos and encoded as AVIF",
+      "dimensions": {
+        "width": 1440,
+        "height": 540
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-mobile-1440.jpg",
+      "mediaType": "image/jpeg",
+      "variant": "mobile JPG",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x1125 at x=0, y=650), resized with Lanczos and encoded as JPG",
+      "dimensions": {
+        "width": 1440,
+        "height": 540
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-mobile-1440.webp",
+      "mediaType": "image/webp",
+      "variant": "mobile WEBP",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x1125 at x=0, y=650), resized with Lanczos and encoded as WEBP",
+      "dimensions": {
+        "width": 1440,
+        "height": 540
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-mobile-480.avif",
+      "mediaType": "image/avif",
+      "variant": "mobile AVIF",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x1125 at x=0, y=650), resized with Lanczos and encoded as AVIF",
+      "dimensions": {
+        "width": 480,
+        "height": 180
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-mobile-480.jpg",
+      "mediaType": "image/jpeg",
+      "variant": "mobile JPG",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x1125 at x=0, y=650), resized with Lanczos and encoded as JPG",
+      "dimensions": {
+        "width": 480,
+        "height": 180
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-mobile-480.webp",
+      "mediaType": "image/webp",
+      "variant": "mobile WEBP",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x1125 at x=0, y=650), resized with Lanczos and encoded as WEBP",
+      "dimensions": {
+        "width": 480,
+        "height": 180
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-mobile-960.avif",
+      "mediaType": "image/avif",
+      "variant": "mobile AVIF",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x1125 at x=0, y=650), resized with Lanczos and encoded as AVIF",
+      "dimensions": {
+        "width": 960,
+        "height": 360
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-mobile-960.jpg",
+      "mediaType": "image/jpeg",
+      "variant": "mobile JPG",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x1125 at x=0, y=650), resized with Lanczos and encoded as JPG",
+      "dimensions": {
+        "width": 960,
+        "height": 360
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    },
+    {
+      "path": "/assets/images/redesign/monument-valley-mobile-960.webp",
+      "mediaType": "image/webp",
+      "variant": "mobile WEBP",
+      "source": "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA",
+      "creator": "Joseph Corl",
+      "license": "Unsplash License",
+      "licenseUrl": "https://unsplash.com/license",
+      "modification": "Cropped from the approved 3000x1989 download (3000x1125 at x=0, y=650), resized with Lanczos and encoded as WEBP",
+      "dimensions": {
+        "width": 960,
+        "height": 360
+      },
+      "title": "Starry night sky over desert rock formations",
+      "creatorUrl": "https://unsplash.com/@jcorl",
+      "sourceSha256": "B22F367A7CB49771DDE2D66FD5BE06AC88725C13665FEFC974855A5717CB96C9",
+      "retrieved": "2026-12-07"
+    }
+  ]
+}
