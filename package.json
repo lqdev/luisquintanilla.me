@@ -4,6 +4,6 @@
   },
   "devDependencies": {
     "jsqr": "^1.4.0",
-    "sharp": "^0.34.5"
+    "sharp": "^0.35.6"
   }
 }
