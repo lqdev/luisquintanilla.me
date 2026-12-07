@@ -31,6 +31,7 @@ type ProgressiveContentItem =
       date: string
       url: string
       content: string
+      toolbar: string
       rsvpStatus: string
       reviewItemType: string
       tags: string[] }
@@ -336,6 +337,7 @@ let timelineHomeViewStratified (initialItems: UnifiedFeeds.UnifiedFeedItem array
                         ]
                         
                         footer [ _class "card-footer" ] [
+                            postToolbar PostToolbarContext.Browse properPermalink
                             div [ _class "card-meta" ] [
                                 if item.Tags.Length > 0 then
                                     div [ _class "p-category tags" ] [
@@ -370,6 +372,7 @@ let timelineHomeViewStratified (initialItems: UnifiedFeeds.UnifiedFeedItem array
                                   date = item.Date
                                   url = properPermalink
                                   content = item.BodyHtml.Value
+                                  toolbar = RenderView.AsString.xmlNode (postToolbar PostToolbarContext.Browse properPermalink)
                                   rsvpStatus = (match item.RsvpStatus with Some s -> s | None -> "")
                                   reviewItemType =
                                       (if item.ContentType = "reviews" then

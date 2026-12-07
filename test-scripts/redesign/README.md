@@ -24,6 +24,9 @@ It fails missing files, parse failures, protected relation loss, and unused exce
 proof of browser interaction or host response behavior.
 
 `browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
-reports Chromium, Firefox, and WebKit independently. A missing browser is `NOT RUN`, never a pass.
-Azure route headers/content negotiation, physical QR scans, screen-reader behavior, performance,
-and offline PWA behavior remain separate staged release gates.
+reports Chromium, Firefox, and WebKit independently. It checks the shared toolbar on each content
+type, delegated Copy and Share behavior, exact mocked Webmention requests, dynamic timeline cards,
+native no-JavaScript QR disclosure and download, and offline QR decoding at 160, 240, 320, and 740
+pixels. Chromium also decodes every generated per-page QR. A missing browser is `NOT RUN`, never a
+pass. Azure route headers/content negotiation, physical QR scans, screen-reader behavior,
+performance, and offline PWA behavior remain separate staged release gates.

@@ -437,6 +437,10 @@ let albumCollectionDetailView (albumCollection: AlbumCollection) (processedConte
         div [ _class "album-content mt-4" ] [
             rawText processedContent
         ]
+        footer [ _class "post-footer post-actions-added" ] [
+            permalinkToolbar PostToolbarContext.Detail $"/collections/albums/{albumCollection.FileName}/"
+            webmentionForm
+        ]
     ]
 
 // Individual playlist collection detail page (with processed content)
@@ -456,6 +460,10 @@ let playlistCollectionDetailView (playlistCollection: PlaylistCollection) (proce
             ]
         div [ _class "playlist-content mt-4" ] [
             rawText processedContent
+        ]
+        footer [ _class "post-footer post-actions-added" ] [
+            permalinkToolbar PostToolbarContext.Detail $"/collections/playlists/{playlistCollection.FileName}/"
+            webmentionForm
         ]
     ]
 
@@ -785,11 +793,7 @@ let unifiedFeedView (items: UnifiedFeeds.UnifiedFeedItem array) =
             
             // Add footer with permalink and tags
             div [ _class "mt-3 pt-2 border-top text-muted small" ] [
-                div [ _class "d-flex align-items-center mb-1" ] [
-                    Text "Permalink: " 
-                    a [_href properPermalink; _class "u-url text-decoration-none"] [Text properPermalink]
-                    copyPermalinkButton properPermalink
-                ]
+                permalinkToolbar PostToolbarContext.Browse properPermalink
                 
                 div [ _class "mt-1" ] [
                     str "Tags: "
