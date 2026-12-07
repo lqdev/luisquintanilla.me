@@ -21,6 +21,8 @@ npm ci
 npx playwright install chromium firefox webkit
 node test-scripts\redesign\browser-checks.mjs --baseline <baseline_public> --candidate <candidate_public> --fixtures test-scripts\redesign\fixtures.json --out <artifact_dir>\browser
 node test-scripts\redesign\presentation-checks.mjs --baseline <baseline_public> --candidate <candidate_public> --fixtures test-scripts\redesign\fixtures.json --out <artifact_dir>\presentation
+node test-scripts\redesign\accessibility-checks.mjs --public <candidate_public> --fixtures test-scripts\redesign\fixtures.json --out <artifact_dir>\accessibility
+node test-scripts\redesign\performance-checks.mjs --public <candidate_public> --fixtures test-scripts\redesign\fixtures.json --out <artifact_dir>\performance
 ```
 
 `compare.py` inventories every generated file and parses HTML, microformats2, JSON-LD, RDF, XML
@@ -59,6 +61,11 @@ theme is enabled in this change because that requires a safe author opt-in in pr
 
 A failure that exists only in B0 and has a corresponding candidate pass is reported as fixed but
 does not hide candidate failures. A candidate failure or `NOT RUN` always fails the gate.
+
+`accessibility-checks.mjs` runs axe across the representative route set, three engines, desktop and
+mobile viewports, and all six lighting/presentation appearances. Manual screen-reader behavior
+remains `NOT RUN`. `performance-checks.mjs` captures local cold/warm timing, bytes, requests, Web
+Vitals, long tasks, screenshots, and traces; owner-approved limits remain a separate `NOT RUN` gate.
 
 [RELEASE-VALIDATION.md](RELEASE-VALIDATION.md) records the cumulative PR 12 matrix, evidence
 format, parent-handoff requirements, and final reporting rules. PR 12 is rebased onto the finalized

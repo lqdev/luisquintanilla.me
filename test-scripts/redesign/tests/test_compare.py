@@ -172,6 +172,30 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_presentation_toolbar_is_checked_by_player_contract_not_compare(self):
+        relative = Path("resources/presentations/example/index.html")
+        for root in (self.base, self.candidate):
+            page = root / relative
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text(HTML)
+        toolbar = (
+            '<div class="presentation-toolbar">'
+            '<a class="presentation-toolbar__link" href="/deck/#/">Open</a>'
+            '<a class="presentation-toolbar__link" href="/deck/?print-pdf">Print</a>'
+            "</div>"
+        )
+        page = self.candidate / relative
+        page.write_text(HTML.replace("</body>", toolbar + "</body>"))
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+        page.write_text(
+            HTML.replace("</body>", toolbar + "<p>Unexpected deck copy</p></body>")
+        )
+        self.assertIn(
+            "visible-text",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
     def test_collection_detail_action_chrome_is_allowed(self):
         relative = Path("collections/playlists/example/index.html")
         for root in (self.base, self.candidate):
