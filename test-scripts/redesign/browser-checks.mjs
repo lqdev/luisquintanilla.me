@@ -345,15 +345,20 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
     );
     await page.goBack();
     await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 220);
-    await page.waitForTimeout(700);
-    assert(
-      await page.evaluate((saved) => {
+    let restoredScroll = false;
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      await page.waitForTimeout(300);
+      restoredScroll = await page.evaluate((saved) => {
         const anchor = saved.anchorId ? document.getElementById(saved.anchorId) : null;
         return (
           Math.abs(window.scrollY - saved.scrollY) < 250 ||
           (anchor && Math.abs(anchor.getBoundingClientRect().top - saved.anchorTop) < 50)
         );
-      }, savedPosition),
+      }, savedPosition);
+      if (restoredScroll) break;
+    }
+    assert(
+      restoredScroll,
       "Back did not restore the prior timeline scroll position",
     );
     await page.goForward();
@@ -926,7 +931,8 @@ async function main() {
 
           if (site === "candidate") {
             const detailContext = await browser.newContext({
-              viewport: { width: 1024, height: 768 },
+              viewport: { width: 512, height: 384 },
+              deviceScaleFactor: 2,
               serviceWorkers: "block",
               colorScheme: "dark",
             });
@@ -935,9 +941,6 @@ async function main() {
             try {
               await detailPage.goto(`${server.origin}${config.routes.article}`, {
                 waitUntil: "load",
-              });
-              await detailPage.evaluate(() => {
-                document.documentElement.style.zoom = "2";
               });
               const detailSidebar = detailPage.locator(".desert-nav");
               if (
@@ -974,6 +977,7 @@ async function main() {
               });
             }
             try {
+              await detailPage.setViewportSize({ width: 1024, height: 768 });
               await detailPage.goto(`${server.origin}${config.routes["media-detail"]}`, {
                 waitUntil: "load",
               });
