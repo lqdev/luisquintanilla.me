@@ -779,6 +779,11 @@ async function main() {
                 if (!(await page.locator("body").innerText()).trim()) {
                   throw new Error(`No body: ${route}`);
                 }
+                if (key === "memex-graph") {
+                  await page.locator('#memex-graph[data-loaded="true"]').waitFor({
+                    timeout: 30_000,
+                  });
+                }
                 const overflow = await page.evaluate(
                   () => document.documentElement.scrollWidth > innerWidth + 2,
                 );
