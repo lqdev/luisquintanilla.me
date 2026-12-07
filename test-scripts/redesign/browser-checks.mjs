@@ -349,9 +349,12 @@ async function main() {
                     waitUntil: "load",
                   });
                   const rootTheme = await page.locator("html").getAttribute("data-theme");
-                  const expectedTheme = theme === "light" ? "day" : "night";
-                  if (rootTheme !== expectedTheme) {
-                    throw new Error(`Theme was not applied: expected ${theme}, got ${rootTheme}`);
+                  const bodyTheme = await page.locator("body").getAttribute("data-theme");
+                  const lighting = theme === "light" ? "day" : "night";
+                  if (rootTheme !== lighting || bodyTheme !== theme) {
+                    throw new Error(
+                      `Theme was not applied: expected ${lighting}/${theme}, got ${rootTheme}/${bodyTheme}`,
+                    );
                   }
 
                   const home = page.locator("header.profile-masthead");
