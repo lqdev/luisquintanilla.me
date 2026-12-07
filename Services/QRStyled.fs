@@ -64,6 +64,12 @@ type Options = {
     /// Leave false for the homepage hero where the existing modal sizes
     /// the SVG natively at 280 px.
     IntegerGrid: bool
+    /// Number of module widths reserved as a light quiet zone around the QR.
+    /// Default zero preserves the existing contact/homepage QR behavior.
+    QuietZoneModules: int
+    /// Keep timing, format, version, alignment and finder function modules
+    /// visible above the optional center image. Enabled for per-page QRs.
+    ProtectFunctionModules: bool
 }
 
 /// Sensible defaults matching the runtime per-page modal.
@@ -77,13 +83,17 @@ let defaultOptions data centerImage = {
     CenterImageRatio = 0.25
     CenterImageMargin = 8.0
     IntegerGrid = false
+    QuietZoneModules = 0
+    ProtectFunctionModules = false
 }
 
 /// Defaults for per-page QRs: integer-grid coords for compact path data,
-/// downsized avatar still embedded. Consumer scales via CSS.
+/// a four-module quiet zone and protected function modules.
 let perPageOptions data centerImage = {
     defaultOptions data centerImage with
         IntegerGrid = true
+        QuietZoneModules = 4
+        ProtectFunctionModules = true
 }
 
 // ----- internal helpers -------------------------------------------------------
@@ -180,7 +190,9 @@ let render (opts: Options) : string =
     // Build the QR bit-matrix at the highest ECC so we can punch a hole for
     // the center image without losing scannability.
     let qr = QrCode.EncodeText(opts.Data, QrCode.Ecc.High)
-    let count = qr.Size                       // number of modules per side (square)
+    let qrSize = qr.Size
+    let quietZone = max 0 opts.QuietZoneModules
+    let count = qrSize + (quietZone * 2)       // SVG canvas modules, including quiet zone
     // In IntegerGrid mode, work in module units (cell = 1.0, viewBox = count).
     // Otherwise work in the caller-specified user-coordinate space (cell may
     // be fractional, viewBox = opts.Size).
@@ -188,13 +200,53 @@ let render (opts: Options) : string =
     let cell = canvasSize / float count
 
     // Finder pattern footprints: 7x7 modules in three corners.
-    let finderTL = (0, 0)
-    let finderTR = (count - 7, 0)
-    let finderBL = (0, count - 7)
+    let finderTL = (quietZone, quietZone)
+    let finderTR = (quietZone + qrSize - 7, quietZone)
+    let finderBL = (quietZone, quietZone + qrSize - 7)
     let isInFinder x y =
-        (x < 7 && y < 7) ||
-        (x >= count - 7 && y < 7) ||
-        (x < 7 && y >= count - 7)
+        let qrX = x - quietZone
+        let qrY = y - quietZone
+        (qrX >= 0 && qrY >= 0 && qrX < 7 && qrY < 7) ||
+        (qrX >= qrSize - 7 && qrX < qrSize && qrY >= 0 && qrY < 7) ||
+        (qrX >= 0 && qrX < 7 && qrY >= qrSize - 7 && qrY < qrSize)
+
+    let version = (qrSize - 17) / 4
+    let alignmentCenters =
+        if version = 1 then
+            [||]
+        else
+            let numAlign = version / 7 + 2
+            let step =
+                if version = 32 then 26
+                else ((version * 4 + numAlign * 2 + 1) / (numAlign * 2 - 2)) * 2
+            Array.init numAlign (fun i ->
+                if i = 0 then 6
+                else qrSize - 7 - (numAlign - 1 - i) * step)
+
+    let isFunctionModule x y =
+        let qrX = x - quietZone
+        let qrY = y - quietZone
+        if qrX < 0 || qrY < 0 || qrX >= qrSize || qrY >= qrSize then
+            false
+        else
+            let inFinderOrSeparator =
+                (qrX <= 7 && qrY <= 7) ||
+                (qrX >= qrSize - 8 && qrY <= 7) ||
+                (qrX <= 7 && qrY >= qrSize - 8)
+            let inTiming = qrX = 6 || qrY = 6
+            let inFormat = qrX = 8 || qrY = 8
+            let inVersion =
+                version >= 7 &&
+                ((qrX >= qrSize - 11 && qrX <= qrSize - 9 && qrY <= 5) ||
+                 (qrY >= qrSize - 11 && qrY <= qrSize - 9 && qrX <= 5))
+            let inAlignment =
+                alignmentCenters
+                |> Array.exists (fun centerX ->
+                    alignmentCenters
+                    |> Array.exists (fun centerY ->
+                        abs (qrX - centerX) <= 2 &&
+                        abs (qrY - centerY) <= 2))
+            inFinderOrSeparator || inTiming || inFormat || inVersion || inAlignment
 
     // Center image hole. Compute it in canvas coords, then derive which module
     // cells to suppress (any cell whose center falls inside the cleared zone).
@@ -218,9 +270,13 @@ let render (opts: Options) : string =
         cy >= imageHoleMinY && cy <= imageHoleMaxY
 
     let isDataModule x y =
+        let qrX = x - quietZone
+        let qrY = y - quietZone
         x >= 0 && y >= 0 && x < count && y < count &&
-        not (isInFinder x y) && not (isInImageHole x y) &&
-        qr.GetModule(x, y)
+        qrX >= 0 && qrY >= 0 && qrX < qrSize && qrY < qrSize &&
+        not (isInFinder x y) &&
+        (not (isInImageHole x y) || (opts.ProtectFunctionModules && isFunctionModule x y)) &&
+        qr.GetModule(qrX, qrY)
 
     // ----- Background -----
     let bgEl =
@@ -331,9 +387,14 @@ let render (opts: Options) : string =
             sprintf "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" viewBox=\"0 0 %s %s\" width=\"%s\" height=\"%s\">"
                 (fmt canvasSize) (fmt canvasSize) (fmt canvasSize) (fmt canvasSize)) |> ignore
     sb.Append(bgEl) |> ignore
-    sb.Append(dotsEl) |> ignore
-    sb.Append(cornersEl) |> ignore
-    sb.Append(imageEl) |> ignore
+    if opts.ProtectFunctionModules then
+        sb.Append(imageEl) |> ignore
+        sb.Append(dotsEl) |> ignore
+        sb.Append(cornersEl) |> ignore
+    else
+        sb.Append(dotsEl) |> ignore
+        sb.Append(cornersEl) |> ignore
+        sb.Append(imageEl) |> ignore
     sb.Append("</svg>") |> ignore
     sb.ToString()
 
@@ -363,7 +424,7 @@ let renderToFile (opts: Options) (outputPath: string) =
     hash
 
 // =============================================================================
-// Per-page QR support: downsized avatar.
+// Legacy downsized-avatar helper retained for existing QR asset paths.
 // =============================================================================
 //
 // Per-page QRs intentionally do NOT use a `?v=<hash>` cache-buster like the
@@ -378,9 +439,8 @@ let renderToFile (opts: Options) (outputPath: string) =
 /// and returns the path so callers can use it as `CenterImagePath` for
 /// every per-page render — disk cache absorbs repeated reads.
 ///
-/// Target is 64 px square (~4.6 KB PNG): the disclosure renders the QR at
-/// ~70 px in the panel, and 64 px embedded covers that comfortably while
-/// staying inside the per-page SVG size budget.
+/// Target is 64 px square (~4.6 KB PNG). Per-page QRs now use PR 01's LQ9A
+/// SVG, while the generated PNG path remains compatible with older callers.
 ///
 /// Why this exists: the full-res avatar inflates a single QR SVG to ~217 KB
 /// (base64 dominates). Multiplied across ~1,735 content pages that's ~376

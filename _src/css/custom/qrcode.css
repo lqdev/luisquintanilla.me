@@ -84,3 +84,17 @@
     box-shadow: none;
     background: #ffffff;
 }
+
+.qr-code-download {
+    display: block;
+    margin-top: 0.65rem;
+    color: var(--accent-color, #FF6347);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.qr-code-download:focus-visible {
+    outline: 2px solid var(--accent-color, #FF6347);
+    outline-offset: 2px;
+}

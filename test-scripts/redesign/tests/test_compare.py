@@ -119,6 +119,33 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_post_action_chrome_is_allowed(self):
+        toolbar = (
+            '<div class="post-actions-toolbar"><button class="copy-permalink-btn" '
+            'data-url="/post/">Copy</button><a href="/post/#respond">Respond</a></div>'
+        )
+        self.edit("</article>", toolbar + "</article>")
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+    def test_non_action_toolbar_content_still_fails(self):
+        self.edit("</article>", "<p>Unexpected visible content</p></article>")
+        self.assertIn(
+            "visible-text",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
+    def test_valid_per_page_qr_bytes_are_allowed(self):
+        for directory in (self.base, self.candidate):
+            qr = directory / "assets/images/qr/posts/example.svg"
+            qr.parent.mkdir(parents=True, exist_ok=True)
+            qr.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><path d="M0 0h1v1H0z"/></svg>'
+            )
+        (self.candidate / "assets/images/qr/posts/example.svg").write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37"><path d="M4 4h1v1H4z"/></svg>'
+        )
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
     def test_authored_body_preserves_preformatted_content(self):
         self.edit("Full authored article", "Short")
         self.assertIn(

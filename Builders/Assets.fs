@@ -194,18 +194,18 @@ module AssetsBuilder
 
     // Phase 3: pre-render a per-page styled QR SVG for every content page.
     // Same look as the homepage QR (slate dots #1a2332, orange finders
-    // #ff6b35) with a downsized embedded center avatar, written to
+    // #ff6b35) with the PR 01 LQ9A center mark, written to
     // `_public/assets/images/qr/<type>/<slug>.svg`. Replaces the runtime
     // `qr-code-styling` JS modal in `_src/js/qrcode.js`.
     //
-    // The avatar is resized once at build start (full-res ~71 KB ->
-    // 64 px / ~4.6 KB PNG) and re-read from disk by the inner renderer;
-    // OS file cache absorbs the repeated reads. See
-    // `Services/QRStyled.fs:ensureSmallAvatar`.
+    // The legacy downsized avatar path remains for compatibility. New per-page
+    // QRs embed the exact approved `/assets/identity/lq9a-rounded.svg` asset.
     let buildPerPageQRs (outputDir: string) (items: UnifiedFeeds.UnifiedFeedItem list) =
         let avatarSrc = Path.Join(outputDir, Constants.Avatar.displayFileName)
         let smallAvatarPath = Path.Join(outputDir, "assets", "images", "qr", "_avatar-sm.png")
         Services.QRStyled.ensureSmallAvatar avatarSrc smallAvatarPath |> ignore
+        let lq9aCenterPath =
+            Path.Join(outputDir, "assets", "identity", "lq9a-rounded.svg")
 
         let mutable count = 0
         let mutable totalBytes = 0L
@@ -222,7 +222,7 @@ module AssetsBuilder
                 let payload = "https://lqdev.me/" + relPath + "/"
                 let svgPath = Path.Join(outputDir, "assets", "images", "qr", relPath + ".svg")
                 let opts =
-                    Services.QRStyled.perPageOptions payload (Some smallAvatarPath)
+                    Services.QRStyled.perPageOptions payload (Some lq9aCenterPath)
                 Services.QRStyled.renderPageQR opts svgPath item.Url |> ignore
                 count <- count + 1
                 totalBytes <- totalBytes + (FileInfo svgPath).Length

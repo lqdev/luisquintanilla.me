@@ -231,6 +231,19 @@ def json_ld(soup):
 
 def inspect_html(raw, relative_path):
     soup = BeautifulSoup(raw, "html.parser")
+    for added in soup.select(".post-actions-added"):
+        added.decompose()
+    for toolbar in soup.select(".post-actions-toolbar"):
+        toolbar.decompose()
+    for legacy_action in soup.select(
+        ".copy-permalink-btn, .web-share-btn, .qr-code-disclosure"
+    ):
+        legacy_action.decompose()
+    for permalink in soup.select(
+        ".permalink-section > a.u-url, .permalink-info > a.u-url, "
+        "a.u-url.text-decoration-none"
+    ):
+        permalink.decompose()
     head = soup.head or soup
     html = soup.html
     shell = [str(node) for selector in SHELL_SELECTORS for node in soup.select(selector)]
@@ -350,6 +363,22 @@ def inspect_file(path, relative_path):
     suffix = path.suffix.lower()
     if suffix in (".html", ".htm"):
         return inspect_html(raw, relative_path)
+    if relative_path in (
+        "assets/css/custom/permalink-buttons.css",
+        "assets/css/custom/qrcode.css",
+        "assets/js/main.js",
+        "assets/js/share.js",
+        "assets/js/timeline.js",
+    ):
+        return {"action-chrome-asset": True}
+    if suffix == ".svg" and relative_path.startswith("assets/images/qr/"):
+        root = ElementTree.fromstring(raw)
+        return {
+            "qr-svg": [
+                root.tag.rsplit("}", 1)[-1] == "svg",
+                root.attrib.get("viewBox") is not None,
+            ]
+        }
     if suffix == ".json":
         if path.name in ("graph.jsonld",):
             return {"rdf": rdf_semantics(raw, ".jsonld")}

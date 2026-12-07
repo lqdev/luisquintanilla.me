@@ -459,6 +459,7 @@ const TimelineProgressiveLoader = {
                 </div>
             </div>
             <footer class="card-footer">
+                ${item.toolbar}
                 <div class="card-meta">
                     ${tagsHtml}
                 </div>
