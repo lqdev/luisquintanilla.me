@@ -197,6 +197,7 @@
             this.scrollFrame = requestAnimationFrame(() => {
                 this.scrollFrame = null;
                 this.saveHistoryState();
+                this.checkAutoLoad();
             });
         }
 
@@ -371,14 +372,32 @@
                 if (!entries.some((entry) => entry.isIntersecting) || this.loading) {
                     return;
                 }
-                this.disconnectAutoLoad();
-                this.autoUsed = true;
-                void this.loadNextPage("auto");
+                this.triggerAutoLoad();
             }, {
                 rootMargin: "160px 0px",
                 threshold: 0.01,
             });
             this.observer.observe(this.loadSection);
+            requestAnimationFrame(() => this.checkAutoLoad());
+        }
+
+        checkAutoLoad() {
+            if (this.autoUsed || this.loading || !this.hasNextPage()) {
+                return;
+            }
+            const bounds = this.loadSection?.getBoundingClientRect();
+            if (bounds && bounds.top <= window.innerHeight + 160 && bounds.bottom >= 0) {
+                this.triggerAutoLoad();
+            }
+        }
+
+        triggerAutoLoad() {
+            if (this.autoUsed || this.loading || !this.hasNextPage()) {
+                return;
+            }
+            this.disconnectAutoLoad();
+            this.autoUsed = true;
+            void this.loadNextPage("auto");
         }
 
         disconnectAutoLoad() {
@@ -469,7 +488,10 @@
         }
 
         restoreScroll(scrollY, anchorId, anchorTop) {
-            requestAnimationFrame(() => {
+            const restore = () => {
+                const root = document.documentElement;
+                const previousScrollBehavior = root.style.scrollBehavior;
+                root.style.scrollBehavior = "auto";
                 requestAnimationFrame(() => {
                     const anchor = anchorId ? document.getElementById(anchorId) : null;
                     const anchorOffset =
@@ -482,8 +504,14 @@
                         top: Number.isFinite(anchorOffset) ? anchorOffset : 0,
                         behavior: "auto",
                     });
+                    requestAnimationFrame(() => {
+                        root.style.scrollBehavior = previousScrollBehavior;
+                    });
                 });
-            });
+            };
+            requestAnimationFrame(restore);
+            window.setTimeout(restore, 100);
+            window.setTimeout(restore, 500);
         }
 
         prefersReducedMotion() {
