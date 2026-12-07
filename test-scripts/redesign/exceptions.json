@@ -97,5 +97,14 @@
     "reason": "PR 08 changes only AI Memex presentation and graph accessibility; graph/RDF/entity data, authored entries, routes, provenance, and schemas remain exact.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 08 AI Memex presentation"
+  },
+  {
+    "path": "assets/css/custom/main.css",
+    "check": "bytes",
+    "before": "6e52d66476f6545fab2b21bd9433493865410b0f3d283a1d875545a0cb6f51da",
+    "after": "58bc83f270e2383ddd19cac08b977bb3d005293cfa36186ac003af76d44e0199",
+    "reason": "PR 10 imports the scoped presentation chrome stylesheet; Reveal player CSS and authored deck behavior are unchanged.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 10 presentations"
   }
 ]

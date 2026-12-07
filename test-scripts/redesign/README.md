@@ -20,6 +20,7 @@ python test-scripts\redesign\memex_contract.py --baseline <baseline_public> --ca
 npm ci
 npx playwright install chromium firefox webkit
 node test-scripts\redesign\browser-checks.mjs --baseline <baseline_public> --candidate <candidate_public> --fixtures test-scripts\redesign\fixtures.json --out <artifact_dir>\browser
+node test-scripts\redesign\presentation-checks.mjs --baseline <baseline_public> --candidate <candidate_public> --fixtures test-scripts\redesign\fixtures.json --out <artifact_dir>\presentation
 ```
 
 `compare.py` inventories every generated file and parses HTML, microformats2, JSON-LD, RDF, XML
@@ -50,3 +51,8 @@ a pass.
 The candidate also runs at 200% zoom and uses Tab and Enter to open and close the detail-page QR
 disclosure. Azure route headers/content negotiation, physical QR scans, screen-reader behavior,
 performance, and offline PWA behavior remain separate staged release gates.
+
+`presentation-checks.mjs` compares baseline and candidate Reveal snapshots, slide counts, fragments,
+speaker notes, resources, hash state, keyboard/touch navigation, fullscreen/overview/print behavior,
+and CSS scope. Existing decks remain on the existing black Reveal theme. No branded presentation
+theme is enabled in this change because that requires a safe author opt-in in presentation metadata.

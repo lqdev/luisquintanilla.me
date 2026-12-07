@@ -49,7 +49,7 @@ module ContentTypePagesBuilder
 
     // AST-based presentation processing using GenericBuilder infrastructure
     let buildPresentations() =
-        BuildDriver.buildContentType srcDir outputDir {
+        BuildDriver.buildContentTypeWithIndexLayout "default" srcDir outputDir {
             Name = ContentTypes.Presentations
             SourceDir = [ "resources"; "presentations" ]
             OutputDir = [ "resources"; "presentations" ]
@@ -57,7 +57,7 @@ module ContentTypePagesBuilder
             Slug = fun presentation -> presentation.FileName
             ItemView = fun presentation _ -> LayoutViews.presentationPageView presentation
             ItemTitle = fun presentation -> $"{presentation.Metadata.Title} | Presentation | Luis Quintanilla"
-            Layout = "defaultindex"
+            Layout = "presentation"
             Index = Some { View = presentationsView; Title = "Presentations | Luis Quintanilla"; Sort = None }
         }
 

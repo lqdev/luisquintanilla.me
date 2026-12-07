@@ -539,9 +539,9 @@ let reviewPageView (review: Review) =
 
 let presentationPageView (presentation:Presentation) = 
     let publishDate = DateTimeOffset.Parse(presentation.Metadata.Date)
-    div [ _class "mr-auto content-detail-shell" ] [
-        article [ _class "h-entry individual-post content-detail content-detail--presentation" ] [
-            header [ _class "post-header content-detail__header" ] [
+    div [ _class "mr-auto content-detail-shell presentation-detail" ] [
+        article [ _class "h-entry individual-post content-detail content-detail--presentation presentation-shell" ] [
+            header [ _class "post-header content-detail__header presentation-header" ] [
                 h1 [ _class "p-name post-title" ] [ Text presentation.Metadata.Title ]
                 div [ _class "post-meta" ] [
                     time [ _class "dt-published"; attr "datetime" presentation.Metadata.Date ] [
@@ -555,7 +555,7 @@ let presentationPageView (presentation:Presentation) =
                 ]
             ]
             
-            div [ _class "e-content post-content content-detail__body content-prose content-prose--presentation" ] [
+            div [ _class "e-content post-content content-detail__body content-prose content-prose--presentation presentation-content" ] [
                 // Embed Reveal.js presentation in the post content
                 div [ _class "presentation-container" ] [
                     div [ _class "reveal" ] [
@@ -578,7 +578,17 @@ let presentationPageView (presentation:Presentation) =
                 ]
             ]
             
-            footer [ _class "post-footer content-detail__footer" ] [
+            footer [ _class "post-footer content-detail__footer presentation-footer" ] [
+                div [ _class "presentation-toolbar" ] [
+                    a [
+                        _class "presentation-toolbar__link"
+                        _href $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/#/"
+                    ] [ Text "Open presentation" ]
+                    a [
+                        _class "presentation-toolbar__link"
+                        _href $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/?print-pdf"
+                    ] [ Text "Print / PDF" ]
+                ]
                 contentActionsToolbar $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/"
                 webmentionForm
             ]

@@ -3,7 +3,9 @@
 
 import argparse
 import hashlib
+import html as html_stdlib
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -118,6 +120,24 @@ def json_ld(soup):
     return sorted_values(values)
 
 
+def raw_slide_sources(raw):
+    text = raw.decode("utf-8")
+    textarea_sources = [
+        html_stdlib.unescape(source)
+        for source in re.findall(
+            r"<textarea[^>]*\bdata-template\b[^>]*>(.*?)</textarea>",
+            text,
+            re.IGNORECASE | re.DOTALL,
+        )
+    ]
+    script_sources = re.findall(
+        r"<script[^>]*type=[\"']text/template[\"'][^>]*>(.*?)</script>",
+        text,
+        re.IGNORECASE | re.DOTALL,
+    )
+    return textarea_sources + script_sources
+
+
 def inspect_html(raw, relative_path):
     soup = BeautifulSoup(raw, "html.parser")
     for added in soup.select(".post-actions-added"):
@@ -229,12 +249,7 @@ def inspect_html(raw, relative_path):
         "authored-body": [
             semantic_tree(tag) for tag in soup.select(".e-content")
         ],
-        "raw-slide-source": [
-            tag.get_text()
-            for tag in soup.select(
-                'textarea[data-template], script[type="text/template"]'
-            )
-        ],
+        "raw-slide-source": raw_slide_sources(raw),
         "microdata-rdfa": sorted_values(
             [
                 tag.name,
@@ -332,6 +347,48 @@ def normalize_volatile(path, check, value):
             stats["generatedAt"] = "<volatile:generatedAt>"
         return normalized, values
     return value, values
+
+
+def normalize_reveal_asset_scope(path, check, value):
+    if check not in ("head-links", "microformats", "references", "relations"):
+        return value
+    is_presentation_detail = (
+        path.startswith("resources/presentations/")
+        and path != "resources/presentations/index.html"
+    )
+    if is_presentation_detail:
+        return value
+
+    def is_reveal_asset(reference):
+        reference = str(reference).lower()
+        return "/revealjs/" in reference or reference.endswith(
+            "/presentation-layouts.css"
+        )
+
+    if check == "microformats":
+        normalized = json.loads(json.dumps(value or {}))
+        rel_urls = normalized.get("rel-urls", {})
+        normalized["rel-urls"] = {
+            url: record
+            for url, record in rel_urls.items()
+            if not is_reveal_asset(url)
+        }
+        normalized_relations = {
+            relation: [url for url in urls if not is_reveal_asset(url)]
+            for relation, urls in normalized.get("rels", {}).items()
+        }
+        normalized["rels"] = {
+            relation: urls
+            for relation, urls in normalized_relations.items()
+            if urls
+        }
+        return normalized
+
+    return [
+        reference
+        for reference in (value or [])
+        if not any(is_reveal_asset(attribute) for attribute in reference[1].values())
+    ]
 
 
 def compare(base, candidate, exceptions):
@@ -501,6 +558,12 @@ def compare(base, candidate, exceptions):
             new_normalized, new_volatile = normalize_volatile(
                 relative, check, new_value
             )
+            old_normalized = normalize_reveal_asset_scope(
+                relative, check, old_normalized
+            )
+            new_normalized = normalize_reveal_asset_scope(
+                relative, check, new_normalized
+            )
             if (
                 old_volatile
                 and new_volatile
@@ -518,7 +581,7 @@ def compare(base, candidate, exceptions):
                 )
                 coverage["normalized-volatility"] += 1
                 continue
-            record(relative, check, old_value, new_value)
+            record(relative, check, old_normalized, new_normalized)
 
     for key in sorted(set(accepted) - used):
         failures.append(

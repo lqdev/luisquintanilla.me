@@ -468,10 +468,10 @@ let aiMemexGraphView (graph: KnowledgeGraph.KnowledgeGraph) =
     ]
 
 let presentationsView (presentations: Presentation array) = 
-    div [ _class "d-grid gap-3 content-index content-index--presentations" ] [
-        h2[] [Text "Presentations"]
-        p [] [Text "List of presentations and associated resources"]
-        ul [ _class "content-index__list" ] [
+    div [ _class "d-grid gap-3 presentation-index" ] [
+        h2 [ _class "presentation-index-title" ] [Text "Presentations"]
+        p [ _class "presentation-index-intro" ] [Text "List of presentations and associated resources"]
+        ul [ _class "presentation-index-list" ] [
             for presentation in presentations do
                 li [] [
                     a [ _href $"/resources/presentations/{presentation.FileName}"] [ Text presentation.Metadata.Title ]
