@@ -289,6 +289,7 @@ def remove_action_chrome(soup):
         ".content-actions-toolbar--passive",
         ".content-actions-toolbar",
         ".permalink-section",
+        ".presentation-toolbar",
     ):
         for node in soup.select(selector):
             if not node.select_one("form"):
