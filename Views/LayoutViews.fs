@@ -749,7 +749,7 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
             ]
             
             footer [ _class "post-footer content-detail__footer" ] [
-                contentActionsToolbar $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
+                contentActionsToolbar $"/{contentType}/{Path.GetFileNameWithoutExtension(fileName)}/"
                 postTagsSection tags
                 webmentionForm
             ]

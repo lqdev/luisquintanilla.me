@@ -879,10 +879,11 @@ async function main() {
               await detailPage.evaluate(() => {
                 document.documentElement.style.zoom = "2";
               });
-              const detailSidebar = await detailPage
-                .locator(".desert-nav")
-                .evaluate((element) => getComputedStyle(element).display);
-              if (detailSidebar !== "none") {
+              const detailSidebar = detailPage.locator(".desert-nav");
+              if (
+                (await detailSidebar.count()) > 0 &&
+                (await detailSidebar.evaluate((element) => getComputedStyle(element).display)) !== "none"
+              ) {
                 throw new Error("Detail page still shows the home sidebar");
               }
               const overflow = await detailPage.evaluate(
