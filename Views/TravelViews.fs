@@ -144,7 +144,7 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
         ]
     
     // Main page layout
-    div [ _class "mr-auto" ] [
+    div [ _class "mr-auto content-index content-index--travel-guide" ] [
         // Page header
         div [ _class "travel-header mb-4" ] [
             h2 [] [ Text collection.Title ]

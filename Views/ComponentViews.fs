@@ -5,6 +5,29 @@ open System
 open Domain
 open TagService
 
+let isSelfOriginUrl (url: string) =
+    if String.IsNullOrWhiteSpace(url) then
+        false
+    elif url.StartsWith("/", StringComparison.Ordinal) then
+        true
+    else
+        match Uri.TryCreate(url, UriKind.Absolute) with
+        | (false, _) -> false
+        | (true, uri) ->
+            let hasSameOrigin (baseUrl: string) =
+                let baseUri = Uri(baseUrl)
+                String.Equals(uri.Scheme, baseUri.Scheme, StringComparison.OrdinalIgnoreCase)
+                && String.Equals(uri.Host, baseUri.Host, StringComparison.OrdinalIgnoreCase)
+                && uri.Port = baseUri.Port
+
+            hasSameOrigin Constants.Urls.canonical || hasSameOrigin Constants.Urls.legacyWww
+
+let targetDisplayClass (baseClass: string) (url: string) =
+    if isSelfOriginUrl url then
+        baseClass + " microformat-hidden"
+    else
+        baseClass
+
 // Utility and empty views
 let emptyView () = 
     div [] []
@@ -187,6 +210,11 @@ let permalinkToolbar (context: PostToolbarContext) (relativeUrl: string) =
         Text "Permalink: "
         a [ _href relativeUrl; _class "u-url permalink-link" ] [ Text relativeUrl ]
         postToolbar context relativeUrl
+    ]
+
+let contentActionsToolbar (relativeUrl: string) =
+    div [ _class "content-actions-toolbar" ] [
+        permalinkToolbar PostToolbarContext.Detail relativeUrl
     ]
 
 let cardFooterFor (context: PostToolbarContext) (contentType:string) (fileName:string) (tags: string array) =

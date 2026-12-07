@@ -134,6 +134,11 @@ jobs:
             --baseline-sha 8f3b310e8f861fe9e8d33b09521c1baa603d9499 \
             --input-snapshot-sha 70099290e2f6e46da067b8cfd1ccb1cede724792c3f930bca944232a4c0ed125 \
             --out test-scripts/redesign/fixtures.generated.json
+          dotnet fsi test-scripts/test-content-details.fsx
+          python test-scripts/redesign/content_details.py \
+            --public _public \
+            --fixtures test-scripts/redesign/fixtures.generated.json \
+            --report "$REPORT_DIR/content-details.json"
           python test-scripts/redesign/compare.py \
             --baseline "$RUNNER_TEMP/redesign-b0-one" \
             --candidate "$RUNNER_TEMP/redesign-b0-two" \

@@ -8,7 +8,7 @@ open ContentViews
 open ComponentViews
 
 let recentPostsView (posts: Post array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--posts" ] [
         for post in posts do
             let date =
                 DateTime
@@ -30,10 +30,10 @@ let recentPostsView (posts: Post array) =
     ]
 
 let feedView (posts: Post array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--posts" ] [
         h2[] [Text "Posts"]
         p [] [Text "Long-form articles and blog posts"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for post in posts do
                 li [] [
                     a [ _href $"/posts/{post.FileName}"] [ Text post.Metadata.Title ]
@@ -44,10 +44,10 @@ let feedView (posts: Post array) =
     ]
 
 let notesView (posts: Post array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--notes" ] [
         h2[] [Text "Notes"]
         p [] [Text "Personal notes and short-form thoughts"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for post in posts do
                 li [] [
                     a [ _href $"/notes/{post.FileName}"] [ Text post.Metadata.Title ]
@@ -71,10 +71,10 @@ let private responseSubtypeLabel (r: Response) =
     | _ -> "Response"
 
 let responseView (posts: Response array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--responses" ] [
         h2[] [Text "Responses"]
         p [] [Text "Replies, bookmarks, and reactions to other content"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for post in posts do
                 li [] [
                     a [ _href $"/responses/{post.FileName}"] [ Text post.Metadata.Title ]
@@ -87,10 +87,10 @@ let responseView (posts: Response array) =
     ]    
 
 let bookmarkView (bookmarks: Bookmark array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--bookmarks" ] [
         h2[] [Text "Bookmarks"]
         p [] [Text "Links to interesting articles, tools, and resources"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for bookmark in bookmarks do
                 li [] [
                     a [ _href $"/bookmarks/{bookmark.FileName}"] [ Text bookmark.Metadata.Title ]
@@ -102,10 +102,10 @@ let bookmarkView (bookmarks: Bookmark array) =
 
 // View for bookmark responses (Response objects with bookmark type)
 let bookmarkResponseView (posts: Response array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--bookmarks" ] [
         h2[] [Text "Bookmarks"]
         p [] [Text "Links to interesting articles, tools, and resources"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for post in posts do
                 li [] [
                     a [ _href $"/bookmarks/{post.FileName}"] [ Text post.Metadata.Title ]
@@ -118,10 +118,10 @@ let bookmarkResponseView (posts: Response array) =
 // View for RSVP responses (Response objects with rsvp type) — a temporal facet of
 // responses, mirroring the bookmarks landing page. Detail pages stay at /responses/{file}/.
 let rsvpView (posts: Response array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--rsvp" ] [
         h2[] [Text "RSVPs"]
         p [] [Text "Events I've responded to — yes, no, maybe, or interested"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for post in posts do
                 li [] [
                     a [ _href $"/responses/{post.FileName}"] [ Text post.Metadata.Title ]
@@ -140,16 +140,16 @@ let libraryView (books:Book array) =
     ]
 
 let reviewsView (reviews: Review array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--reviews review-grid" ] [
         for review in reviews do
             reviewPostView review
     ]
 
 let snippetsView (snippets: Snippet array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--snippets" ] [
         h2[] [Text "Snippets"]
         p [] [Text "Code snippets and scripts"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for snippet in snippets do
                 li [] [
                     a [ _href $"/resources/snippets/{snippet.FileName}"] [ Text snippet.Metadata.Title ]
@@ -161,10 +161,10 @@ let snippetsView (snippets: Snippet array) =
     ]
 
 let wikisView (wikis: Wiki array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--wiki" ] [
         h2[] [Text "Wiki"]
         p [] [Text "Personal knowledge base and notes"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for wiki in wikis do
                 li [] [
                     a [ _href $"/resources/wiki/{wiki.FileName}"] [ Text wiki.Metadata.Title ]
@@ -260,10 +260,10 @@ let aiMemexGraphView (entryCount: int) =
     ]
 
 let presentationsView (presentations: Presentation array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--presentations" ] [
         h2[] [Text "Presentations"]
         p [] [Text "List of presentations and associated resources"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for presentation in presentations do
                 li [] [
                     a [ _href $"/resources/presentations/{presentation.FileName}"] [ Text presentation.Metadata.Title ]
@@ -272,10 +272,10 @@ let presentationsView (presentations: Presentation array) =
     ]
 
 let readLaterView (links: ReadLaterLink array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--read-later" ] [
         h2[] [Text "Read Later"]
         p [] [Text "Links saved for later reading, displayed chronologically"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             // Display in chronological order (oldest first)
             for link in links do
                 li [] [
@@ -299,10 +299,10 @@ let liveStreamsView (livestreams: Livestream array) =
     ]
 
 let albumsPageView (albums:Album array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--media" ] [
         h2[] [Text "Media"]
         p [] [Text "Photo albums and media collections"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for album in albums do
                 li [] [
                     a [ _href $"/media/{album.FileName}"] [ Text album.Metadata.Title ]
@@ -341,7 +341,7 @@ let private marketplaceCard (listing: MarketplaceListing) =
 let marketplaceIndexView (listings: MarketplaceListing array) =
     let available = listings |> Array.filter (fun l -> MarketplaceProcessor.normalizeStatus l.Metadata.Status <> "sold")
     let sold = listings |> Array.filter (fun l -> MarketplaceProcessor.normalizeStatus l.Metadata.Status = "sold")
-    div [ _class "marketplace-index" ] [
+    div [ _class "marketplace-index content-index content-index--marketplace" ] [
         h1 [] [ Text "Marketplace" ]
         p [ _class "marketplace-intro" ] [
             Text "Personal items I'm offering for sale \u2014 my own little corner store. Email to inquire; first to commit gets it."
@@ -378,10 +378,10 @@ let albumPageView (images:AlbumImage array) =
 
 // Album Collections listing page
 let albumCollectionsPageView (albumCollections: AlbumCollection array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--albums" ] [
         h2[] [Text "Albums"]
         p [] [Text "Curated photo and media collections from events, trips, and themes"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for album in albumCollections do
                 li [] [
                     a [ _href $"/collections/albums/{album.FileName}"] [ Text album.Metadata.Title ]
@@ -397,10 +397,10 @@ let albumCollectionsPageView (albumCollections: AlbumCollection array) =
 
 // Playlist Collections page (collection index)
 let playlistCollectionsPageView (playlistCollections: PlaylistCollection array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--playlists" ] [
         h2[] [Text "Playlists"]
         p [] [Text "Monthly music discoveries and favorites. Crate Finds features music I've discovered for the first time or listened to consistently throughout the month - like digging through records at your local record store. Each playlist includes YouTube and Spotify links for maximum accessibility."]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for playlist in playlistCollections do
                 li [] [
                     a [ _href $"/collections/playlists/{playlist.FileName}"] [ Text playlist.Metadata.Title ]
@@ -418,7 +418,7 @@ let playlistCollectionsPageView (playlistCollections: PlaylistCollection array) 
 
 // Individual album collection detail page (with processed media content)
 let albumCollectionDetailView (albumCollection: AlbumCollection) (processedContent: string) =
-    div [ _class "album-collection-detail" ] [
+    div [ _class "album-collection-detail content-detail content-detail--album content-detail-shell" ] [
         h1 [] [ Text albumCollection.Metadata.Title ]
         if not (String.IsNullOrEmpty(albumCollection.Metadata.Description)) then
             p [ _class "lead" ] [ Text albumCollection.Metadata.Description ]
@@ -434,18 +434,20 @@ let albumCollectionDetailView (albumCollection: AlbumCollection) (processedConte
                 for tag in albumCollection.Metadata.Tags do
                     a [ _href $"/tags/{tag}/"; _class "badge bg-secondary me-1" ] [ Text tag ]
             ]
-        div [ _class "album-content mt-4" ] [
+        div [ _class "album-content post-content mt-4 content-detail__body content-prose content-prose--media" ] [
             rawText processedContent
         ]
-        footer [ _class "post-footer post-actions-added" ] [
-            permalinkToolbar PostToolbarContext.Detail $"/collections/albums/{albumCollection.FileName}/"
-            webmentionForm
+        footer [ _class "post-footer content-detail__footer" ] [
+            div [ _class "post-actions-added" ] [
+                contentActionsToolbar $"/collections/albums/{albumCollection.FileName}/"
+                webmentionForm
+            ]
         ]
     ]
 
 // Individual playlist collection detail page (with processed content)
 let playlistCollectionDetailView (playlistCollection: PlaylistCollection) (processedContent: string) =
-    div [ _class "playlist-collection-detail" ] [
+    div [ _class "playlist-collection-detail content-detail content-detail--playlist content-detail-shell" ] [
         h1 [] [ Text playlistCollection.Metadata.Title ]
         match playlistCollection.Metadata.Description with
         | Some desc when not (String.IsNullOrEmpty(desc)) ->
@@ -458,12 +460,14 @@ let playlistCollectionDetailView (playlistCollection: PlaylistCollection) (proce
                 for tag in playlistCollection.Metadata.Tags do
                     a [ _href $"/tags/{tag}/"; _class "badge bg-secondary me-1" ] [ Text tag ]
             ]
-        div [ _class "playlist-content mt-4" ] [
+        div [ _class "playlist-content post-content mt-4 content-detail__body content-prose content-prose--playlist" ] [
             rawText processedContent
         ]
-        footer [ _class "post-footer post-actions-added" ] [
-            permalinkToolbar PostToolbarContext.Detail $"/collections/playlists/{playlistCollection.FileName}/"
-            webmentionForm
+        footer [ _class "post-footer content-detail__footer" ] [
+            div [ _class "post-actions-added" ] [
+                contentActionsToolbar $"/collections/playlists/{playlistCollection.FileName}/"
+                webmentionForm
+            ]
         ]
     ]
 
