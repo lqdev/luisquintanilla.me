@@ -26,6 +26,7 @@
             this.filterLinks = [...root.querySelectorAll(".filter-btn[data-filter]")];
             this.validFilters = new Set(this.filterLinks.map((link) => link.dataset.filter));
             this.currentFilter = root.dataset.filter || "all";
+            this.basePage = Number.parseInt(root.dataset.page || "1", 10);
             this.nextPage = Number.parseInt(root.dataset.page || "1", 10) + 1;
             this.loadedPages = 1;
             this.totalPages = Number.parseInt(root.dataset.totalPages || "1", 10);
@@ -92,6 +93,7 @@
                     ...state,
                     timeline: {
                         filter: this.currentFilter,
+                        basePage: this.basePage,
                         loadedPages: this.loadedPages,
                         scrollY,
                         anchorId: anchor?.id || "",
@@ -139,6 +141,7 @@
                 {
                     timeline: {
                         filter,
+                        basePage: 1,
                         loadedPages: 1,
                         scrollY: 0,
                     },
@@ -176,6 +179,7 @@
         async handlePopState(event) {
             const state = event.state?.timeline;
             const filter = state?.filter || this.filterFromLocation();
+            const basePage = Math.max(1, Number.parseInt(state?.basePage || "1", 10));
             const pages = Math.max(1, Number.parseInt(state?.loadedPages || "1", 10));
             const scrollY = Number.isFinite(state?.scrollY) ? state.scrollY : 0;
 
@@ -184,6 +188,7 @@
                 scrollY,
                 anchorId: state?.anchorId || "",
                 anchorTop: Number.isFinite(state?.anchorTop) ? state.anchorTop : null,
+                basePage,
                 pages,
                 allowAuto: pages === 1,
             });
@@ -206,8 +211,9 @@
             this.disconnectAutoLoad();
             this.currentFilter = filter;
             this.updateActiveFilter(filter);
+            this.basePage = Math.max(1, options.basePage || 1);
             this.loadedPages = 0;
-            this.nextPage = 1;
+            this.nextPage = this.basePage;
             this.totalPages = 0;
             this.totalItems = 0;
             this.root.dataset.filter = filter;
@@ -225,15 +231,19 @@
 
             try {
                 const requestedPages = Math.max(1, options.pages || 1);
-                const firstPage = await this.fetchPage(filter, 1);
+                const firstPage = await this.fetchPage(filter, this.basePage);
                 this.renderInitialPage(firstPage);
-                for (let page = 2; page <= Math.min(requestedPages, firstPage.totalPages); page += 1) {
+                const lastPage = Math.min(
+                    this.basePage + requestedPages - 1,
+                    firstPage.totalPages,
+                );
+                for (let page = this.basePage + 1; page <= lastPage; page += 1) {
                     const data = await this.fetchPage(filter, page);
                     this.appendPage(data);
                 }
 
-                this.loadedPages = Math.min(requestedPages, Math.max(1, firstPage.totalPages));
-                this.nextPage = this.loadedPages + 1;
+                this.loadedPages = lastPage - this.basePage + 1;
+                this.nextPage = this.basePage + this.loadedPages;
                 this.updateLoadMore();
                 this.updateEmptyState();
                 this.restoreScroll(options.scrollY, options.anchorId, options.anchorTop);
@@ -312,7 +322,8 @@
             this.totalItems = data.totalItems;
             this.appendItems(data.items, this.initialContent);
             this.loadedPages = 1;
-            this.nextPage = 2;
+            this.basePage = data.page;
+            this.nextPage = data.page + 1;
         }
 
         appendPage(data) {
@@ -510,8 +521,6 @@
                 });
             };
             requestAnimationFrame(restore);
-            window.setTimeout(restore, 100);
-            window.setTimeout(restore, 500);
         }
 
         prefersReducedMotion() {
