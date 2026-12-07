@@ -17,6 +17,7 @@ open BlogArchiveBuilder
 open RollsBuilder
 open StaticPagesBuilder
 open ExplorePageBuilder
+open DesignPageBuilder
 open GenericBuilder
 open WebmentionService
 open Domain
@@ -43,6 +44,7 @@ let main argv =
     // buildHomePage posts feedNotes responses  // Traditional homepage - replaced by timeline
     buildRegisteredStaticPages ()
     buildExplorePage ()
+    buildDesignPage ()
     buildDirectoryPage ()
     buildResumePage ()
 

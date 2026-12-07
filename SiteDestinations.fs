@@ -55,6 +55,7 @@ let registeredPublicDestinations : PublicDestination list =
 
         { Group = "Site"; Href = "/uses/"; Label = "In Real Life Stack"; Source = DestinationSource.StaticPage StaticPage.Uses }
         { Group = "Site"; Href = "/colophon/"; Label = "Colophon"; Source = DestinationSource.StaticPage StaticPage.Colophon }
+        { Group = "Site"; Href = "/design/"; Label = "Design"; Source = DestinationSource.Generated }
         { Group = "Site"; Href = "/radio/"; Label = "Radio"; Source = DestinationSource.StaticPage StaticPage.Radio }
         { Group = "Site"; Href = "/events/"; Label = "Events"; Source = DestinationSource.StaticPage StaticPage.Events }
     ]
