@@ -1,814 +1,541 @@
-// Timeline Content System - Desert Theme with Stratified Progressive Loading
-// Optimized for feed-as-homepage with type-aware chunked loading
+(() => {
+    "use strict";
 
-// DEBUG - Immediate execution logging
-console.log('🚀 Timeline.js loading - stratified version');
+    const FILTER_PARAMETER = "filter";
+    const EMPTY_STATE = "No entries found.";
 
-const TimelineFilter = {
-    // Initialize filtering system
-    init() {
-        this.setupFilterButtons();
-        this.restoreFilterState();
-        this.setupKeyboardNavigation();
-    },
+    function escapeHtml(value) {
+        return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;");
+    }
 
-    // Setup filter button event listeners
-    setupFilterButtons() {
-        const filterButtons = document.querySelectorAll('.filter-btn');
-        
-        filterButtons.forEach(button => {
-            button.addEventListener('click', (e) => {
-                e.preventDefault();
-                const filterType = button.getAttribute('data-filter');
-                this.filterContent(filterType);
-                this.updateActiveButton(button);
-                this.saveFilterState(filterType);
-            });
-        });
-    },
+    class TimelinePager {
+        constructor(root) {
+            this.root = root;
+            this.items = root.querySelector("#timelineItems");
+            this.emptyState = root.querySelector("#timelineEmpty");
+            this.loadSection = root.querySelector("#loadMoreSection");
+            this.loadLink = root.querySelector("#loadMoreBtn");
+            this.loadingIndicator = root.querySelector("#loadingIndicator");
+            this.loadStatus = root.querySelector("#timelineLoadStatus");
+            this.filterLinks = [...root.querySelectorAll(".filter-btn[data-filter]")];
+            this.validFilters = new Set(this.filterLinks.map((link) => link.dataset.filter));
+            this.currentFilter = root.dataset.filter || "all";
+            this.nextPage = Number.parseInt(root.dataset.page || "1", 10) + 1;
+            this.loadedPages = 1;
+            this.totalPages = Number.parseInt(root.dataset.totalPages || "1", 10);
+            this.totalItems = Number.parseInt(root.dataset.totalItems || "0", 10);
+            this.pageCache = new Map();
+            this.controller = null;
+            this.loading = false;
+            this.autoUsed = false;
+            this.observer = null;
+            this.scrollFrame = null;
 
-    // Main content filtering function
-    filterContent(contentType) {
-        // Get all content cards (both initial and progressively loaded)
-        const cards = document.querySelectorAll('.content-card');
-        let visibleCount = 0;
-
-        cards.forEach(card => {
-            const cardType = card.getAttribute('data-type');
-            
-            // Special handling for response types
-            let shouldShow = false;
-            if (contentType === 'all') {
-                shouldShow = true;
-            } else if (contentType === 'responses') {
-                // Show all response subtypes for "responses" filter
-                shouldShow = ['star', 'reply', 'reshare', 'rsvp', 'responses'].includes(cardType);
-            } else {
-                // Exact match for other content types
-                shouldShow = (contentType === cardType);
-            }
-            
-            if (shouldShow) {
-                // Show card with smooth transition
-                card.classList.remove('filtered-out');
-                card.classList.add('filtered-in');
-                card.style.display = 'block';
-                
-                // Smooth fade in
-                setTimeout(() => {
-                    card.style.opacity = '1';
-                    card.style.transform = 'translateY(0)';
-                }, 10);
-                
-                visibleCount++;
-            } else {
-                // Hide card with smooth transition
-                card.classList.remove('filtered-in');
-                card.classList.add('filtered-out');
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(-10px)';
-                
-                // Hide after transition
-                setTimeout(() => {
-                    card.style.display = 'none';
-                }, 300);
-            }
-        });
-
-        // Dispatch filter change event for progressive loader
-        document.dispatchEvent(new CustomEvent('filterChanged', {
-            detail: { filterType: contentType, visibleCount: visibleCount }
-        }));
-    },
-
-    // Update active filter button
-    updateActiveButton(activeButton) {
-        // Remove active class from all buttons
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.classList.remove('active');
-            btn.setAttribute('aria-pressed', 'false');
-        });
-        
-        // Add active class to clicked button
-        activeButton.classList.add('active');
-        activeButton.setAttribute('aria-pressed', 'true');
-    },
-
-    // Save filter state to localStorage
-    saveFilterState(filterType) {
-        try {
-            localStorage.setItem('timelineFilter', filterType);
-        } catch (e) {
-            console.log('localStorage not available for filter state');
+            this.handleFilterClick = this.handleFilterClick.bind(this);
+            this.handleLoadClick = this.handleLoadClick.bind(this);
+            this.handlePopState = this.handlePopState.bind(this);
+            this.handleScroll = this.handleScroll.bind(this);
         }
-    },
 
-    // Restore filter state from localStorage
-    restoreFilterState() {
-        try {
-            const savedFilter = localStorage.getItem('timelineFilter');
-            if (savedFilter) {
-                const button = document.querySelector(`[data-filter="${savedFilter}"]`);
-                if (button) {
-                    this.filterContent(savedFilter);
-                    this.updateActiveButton(button);
+        init() {
+            if ("scrollRestoration" in history) {
+                history.scrollRestoration = "manual";
+            }
+            this.filterLinks.forEach((link) => {
+                link.addEventListener("click", this.handleFilterClick);
+            });
+
+            if (this.loadLink) {
+                this.loadLink.addEventListener("click", this.handleLoadClick);
+            }
+
+            window.addEventListener("popstate", this.handlePopState);
+            window.addEventListener("scroll", this.handleScroll, { passive: true });
+
+            const requestedFilter = this.filterFromLocation();
+            if (window.location.pathname === "/" && requestedFilter !== this.currentFilter) {
+                void this.activateFilter(requestedFilter, {
+                    history: "none",
+                    scrollY: window.scrollY,
+                    pages: 1,
+                    allowAuto: false,
+                });
+            } else {
+                this.updateActiveFilter(this.currentFilter);
+                this.updateEmptyState();
+                this.saveHistoryState();
+                this.setupAutoLoad();
+            }
+        }
+
+        filterFromLocation() {
+            const requested = new URL(window.location.href).searchParams.get(FILTER_PARAMETER);
+            return requested || "all";
+        }
+
+        saveHistoryState(scrollY = window.scrollY) {
+            const state = history.state && typeof history.state === "object"
+                ? history.state
+                : {};
+            const anchor = [...this.items.querySelectorAll(".content-card")].find((card) => {
+                const bounds = card.getBoundingClientRect();
+                return bounds.bottom > 0;
+            });
+            history.replaceState(
+                {
+                    ...state,
+                    timeline: {
+                        filter: this.currentFilter,
+                        loadedPages: this.loadedPages,
+                        scrollY,
+                        anchorId: anchor?.id || "",
+                        anchorTop: anchor?.getBoundingClientRect().top ?? 0,
+                    },
+                },
+                "",
+                window.location.href,
+            );
+        }
+
+        handleFilterClick(event) {
+            if (
+                event.defaultPrevented
+                || event.button !== 0
+                || event.metaKey
+                || event.ctrlKey
+                || event.shiftKey
+                || event.altKey
+            ) {
+                return;
+            }
+
+            const filter = event.currentTarget.dataset.filter;
+            if (!filter || filter === "featured") {
+                return;
+            }
+
+            event.preventDefault();
+            if (filter === this.currentFilter && window.location.pathname === "/") {
+                window.scrollTo({ top: 0, behavior: this.prefersReducedMotion() ? "auto" : "smooth" });
+                return;
+            }
+
+            this.saveHistoryState();
+            const url = new URL(window.location.href);
+            url.pathname = "/";
+            if (filter === "all") {
+                url.searchParams.delete(FILTER_PARAMETER);
+            } else {
+                url.searchParams.set(FILTER_PARAMETER, filter);
+            }
+
+            history.pushState(
+                {
+                    timeline: {
+                        filter,
+                        loadedPages: 1,
+                        scrollY: 0,
+                    },
+                },
+                "",
+                `${url.pathname}${url.search}${url.hash}`,
+            );
+
+            void this.activateFilter(filter, {
+                history: "none",
+                scrollY: 0,
+                pages: 1,
+                allowAuto: true,
+            });
+        }
+
+        handleLoadClick(event) {
+            if (
+                event.defaultPrevented
+                || event.button !== 0
+                || event.metaKey
+                || event.ctrlKey
+                || event.shiftKey
+                || event.altKey
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+            this.disconnectAutoLoad();
+            this.autoUsed = true;
+            void this.loadNextPage("explicit");
+        }
+
+        async handlePopState(event) {
+            const state = event.state?.timeline;
+            const filter = state?.filter || this.filterFromLocation();
+            const pages = Math.max(1, Number.parseInt(state?.loadedPages || "1", 10));
+            const scrollY = Number.isFinite(state?.scrollY) ? state.scrollY : 0;
+
+            await this.activateFilter(filter, {
+                history: "none",
+                scrollY,
+                anchorId: state?.anchorId || "",
+                anchorTop: Number.isFinite(state?.anchorTop) ? state.anchorTop : null,
+                pages,
+                allowAuto: pages === 1,
+            });
+        }
+
+        handleScroll() {
+            if (this.scrollFrame !== null) {
+                return;
+            }
+
+            this.scrollFrame = requestAnimationFrame(() => {
+                this.scrollFrame = null;
+                this.saveHistoryState();
+            });
+        }
+
+        async activateFilter(filter, options) {
+            this.abortPendingRequest();
+            this.disconnectAutoLoad();
+            this.currentFilter = filter;
+            this.updateActiveFilter(filter);
+            this.loadedPages = 0;
+            this.nextPage = 1;
+            this.totalPages = 0;
+            this.totalItems = 0;
+            this.root.dataset.filter = filter;
+            this.items.replaceChildren();
+            this.setLoading(false);
+
+            if (!this.validFilters.has(filter) || filter === "featured") {
+                this.showEmptyState();
+                this.updateLoadMore();
+                this.restoreScroll(options.scrollY, options.anchorId, options.anchorTop);
+                this.saveHistoryState(options.scrollY);
+                return;
+            }
+
+            try {
+                const requestedPages = Math.max(1, options.pages || 1);
+                const firstPage = await this.fetchPage(filter, 1);
+                this.renderInitialPage(firstPage);
+                for (let page = 2; page <= Math.min(requestedPages, firstPage.totalPages); page += 1) {
+                    const data = await this.fetchPage(filter, page);
+                    this.appendPage(data);
+                }
+
+                this.loadedPages = Math.min(requestedPages, Math.max(1, firstPage.totalPages));
+                this.nextPage = this.loadedPages + 1;
+                this.updateLoadMore();
+                this.updateEmptyState();
+                this.restoreScroll(options.scrollY, options.anchorId, options.anchorTop);
+                this.saveHistoryState(options.scrollY);
+
+                this.autoUsed = !options.allowAuto;
+                if (options.allowAuto && this.hasNextPage()) {
+                    this.setupAutoLoad();
+                }
+            } catch (error) {
+                this.handleLoadError(error);
+            }
+        }
+
+        async loadNextPage(source) {
+            if (this.loading || !this.hasNextPage()) {
+                return;
+            }
+
+            const page = this.nextPage;
+            this.setLoading(true);
+
+            try {
+                const data = await this.fetchPage(this.currentFilter, page);
+                this.appendPage(data);
+                this.loadedPages += 1;
+                this.nextPage = page + 1;
+                this.updateLoadMore();
+                this.updateEmptyState();
+                this.saveHistoryState();
+                this.root.dataset.autoAppend =
+                    source === "auto" ? "true" : "false";
+            } catch (error) {
+                this.handleLoadError(error);
+            } finally {
+                this.setLoading(false);
+            }
+        }
+
+        async fetchPage(filter, page) {
+            const key = `${filter}:${page}`;
+            if (this.pageCache.has(key)) {
+                return this.pageCache.get(key);
+            }
+
+            this.controller = new AbortController();
+            const path = `/timeline/${encodeURIComponent(filter)}/page-${page}.json`;
+            const response = await fetch(path, {
+                headers: { Accept: "application/json" },
+                signal: this.controller.signal,
+            });
+            this.controller = null;
+
+            if (!response.ok) {
+                throw new Error(`Timeline page request failed with ${response.status}: ${path}`);
+            }
+
+            const data = await response.json();
+            if (
+                data.filter !== filter
+                || data.page !== page
+                || !Array.isArray(data.items)
+                || !Number.isInteger(data.totalPages)
+            ) {
+                throw new Error(`Timeline page payload did not match ${key}`);
+            }
+
+            this.pageCache.set(key, data);
+            return data;
+        }
+
+        renderInitialPage(data) {
+            this.items.replaceChildren();
+            this.totalPages = data.totalPages;
+            this.totalItems = data.totalItems;
+            this.appendItems(data.items);
+            this.loadedPages = 1;
+            this.nextPage = 2;
+        }
+
+        appendPage(data) {
+            this.totalPages = data.totalPages;
+            this.totalItems = data.totalItems;
+            this.appendItems(data.items);
+        }
+
+        appendItems(newItems) {
+            if (this.currentFilter === "all") {
+                this.appendChronologicalItems(newItems);
+                return;
+            }
+
+            const html = newItems.map((item) => this.renderCard(item, true)).join("");
+            this.items.insertAdjacentHTML("beforeend", html);
+        }
+
+        appendChronologicalItems(newItems) {
+            const initialGroups = this.items.querySelectorAll(".timeline-date-group");
+            let currentGroup = initialGroups.item(initialGroups.length - 1);
+
+            for (const item of newItems) {
+                if (
+                    !currentGroup
+                    || !currentGroup.classList.contains("timeline-date-group")
+                    || currentGroup.dataset.dateKey !== item.dateKey
+                ) {
+                    currentGroup = document.createElement("section");
+                    currentGroup.className = "timeline-date-group";
+                    currentGroup.dataset.dateKey = item.dateKey;
+                    currentGroup.setAttribute("aria-labelledby", `timeline-date-${item.dateKey}`);
+                    const heading = document.createElement("h2");
+                    heading.className = "timeline-date-heading";
+                    heading.id = `timeline-date-${item.dateKey}-${this.items.children.length + 1}`;
+                    heading.innerHTML =
+                        `<time datetime="${escapeHtml(item.dateKey)}">${escapeHtml(item.displayDate)}</time>`;
+                    currentGroup.setAttribute("aria-labelledby", heading.id);
+                    currentGroup.append(heading);
+                    this.items.append(currentGroup);
+                }
+
+                currentGroup.insertAdjacentHTML("beforeend", this.renderCard(item, false));
+            }
+        }
+
+        renderCard(item, showDate) {
+            return showDate ? (item.html || "") : (item.groupedHtml || item.html || "");
+        }
+
+        setupAutoLoad() {
+            if (this.autoUsed || !this.hasNextPage() || !("IntersectionObserver" in window)) {
+                return;
+            }
+
+            this.observer = new IntersectionObserver((entries) => {
+                if (!entries.some((entry) => entry.isIntersecting) || this.loading) {
                     return;
                 }
-            }
-        } catch (e) {
-            console.log('localStorage not available for filter restore');
-        }
-        
-        // Default to 'all' if no saved state
-        const allButton = document.querySelector('[data-filter="all"]');
-        if (allButton) {
-            this.updateActiveButton(allButton);
-        }
-    },
-
-    // Keyboard navigation support
-    setupKeyboardNavigation() {
-        document.addEventListener('keydown', (e) => {
-            // Alt + number keys for quick filtering
-            if (e.altKey && e.key >= '1' && e.key <= '9') {
-                e.preventDefault();
-                const buttons = document.querySelectorAll('.filter-btn');
-                const index = parseInt(e.key) - 1;
-                if (buttons[index]) {
-                    buttons[index].click();
-                    buttons[index].focus();
-                }
-            }
-        });
-    },
-
-    // Get current filter state
-    getCurrentFilter() {
-        const activeButton = document.querySelector('.filter-btn.active');
-        return activeButton ? activeButton.getAttribute('data-filter') : 'all';
-    }
-};
-
-// Theme Manager
-const TimelineThemeManager = {
-    init() {
-        this.initializeTheme();
-        this.setupThemeToggle();
-    },
-
-    initializeTheme() {
-        const savedTheme = localStorage.getItem('theme');
-        const systemPreference = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        const theme = savedTheme || systemPreference;
-        
-        document.documentElement.setAttribute('data-theme', theme);
-        document.body.setAttribute('data-theme', theme);
-        this.updateThemeToggleIcon(theme);
-    },
-
-    setupThemeToggle() {
-        const themeToggle = document.getElementById('theme-toggle');
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                this.toggleTheme();
+                this.disconnectAutoLoad();
+                this.autoUsed = true;
+                void this.loadNextPage("auto");
+            }, {
+                rootMargin: "160px 0px",
+                threshold: 0.01,
             });
+            this.observer.observe(this.loadSection);
         }
-    },
 
-    toggleTheme() {
-        const current = document.documentElement.getAttribute('data-theme') || 'light';
-        const newTheme = current === 'dark' ? 'light' : 'dark';
-        
-        document.body.style.transition = 'background-color 0.3s ease, color 0.3s ease';
-        document.documentElement.setAttribute('data-theme', newTheme);
-        document.body.setAttribute('data-theme', newTheme);
-        
-        this.updateThemeToggleIcon(newTheme);
-        localStorage.setItem('theme', newTheme);
-        
-        setTimeout(() => {
-            document.body.style.transition = '';
-        }, 300);
-    },
-
-    updateThemeToggleIcon(theme) {
-        const themeToggle = document.getElementById('theme-toggle-icon');
-        if (themeToggle) {
-            const icon = theme === 'dark' ? '🌙' : '☀️';
-            themeToggle.innerHTML = icon;
-            
-            const themeButton = document.getElementById('theme-toggle');
-            if (themeButton) {
-                themeButton.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
-            }
-        }
-    }
-};
-
-// Progressive Loading Manager - Stratified Content Support
-const TimelineProgressiveLoader = {
-    // Configuration
-    config: {
-        chunkSize: 10,
-        loadThreshold: 0.8
-    },
-    
-    // State
-    isLoading: false,
-    observer: null,
-    remainingContentByType: new Map(),
-    loadedCountByType: new Map(),
-    currentFilter: 'all',
-    
-    init() {
-        console.log('🔄 Initializing Progressive Loader for Stratified Timeline...');
-        this.loadRemainingContentByType();
-        this.setupIntersectionObserver();
-        this.setupLoadMoreButton();
-        this.setupFilterListener();
-        
-        // Sync with current filter state from TimelineFilter to handle cached filters
-        this.currentFilter = TimelineFilter.getCurrentFilter();
-        console.log(`🔄 Progressive loader synced with current filter: ${this.currentFilter}`);
-    },
-    
-    loadRemainingContentByType() {
-        const contentTypes = ['posts', 'notes', 'responses', 'bookmarks', 'reviews', 'media', 'snippets', 'wiki', 'presentations'];
-        
-        console.log('📊 Loading remaining content by type for stratified timeline...');
-        
-        contentTypes.forEach(contentType => {
-            const contentScript = document.getElementById(`remainingContentData-${contentType}`);
-            if (contentScript) {
-                try {
-                    const contentItems = JSON.parse(contentScript.textContent);
-                    this.remainingContentByType.set(contentType, contentItems);
-                    this.loadedCountByType.set(contentType, 0);
-                    console.log(`✅ Loaded ${contentItems.length} remaining ${contentType} items`);
-                } catch (error) {
-                    console.error(`❌ Error parsing ${contentType} content data:`, error);
-                    this.remainingContentByType.set(contentType, []);
-                    this.loadedCountByType.set(contentType, 0);
-                }
-            } else {
-                this.remainingContentByType.set(contentType, []);
-                this.loadedCountByType.set(contentType, 0);
-                console.log(`📊 No remaining ${contentType} items found`);
-            }
-        });
-        
-        const totalRemaining = Array.from(this.remainingContentByType.values())
-            .reduce((sum, items) => sum + items.length, 0);
-        console.log(`🎯 Progressive loader initialized with ${totalRemaining} total remaining items`);
-        
-        this.updateLoadMoreButton();
-    },
-    
-    setupFilterListener() {
-        document.addEventListener('filterChanged', (event) => {
-            this.currentFilter = event.detail.filterType;
-            console.log(`🔄 Filter changed to: ${this.currentFilter}`);
-            this.updateLoadMoreButton();
-        });
-    },
-    
-    setupIntersectionObserver() {
-        this.observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting && !this.isLoading && this.hasMoreContent()) {
-                    console.log('🔄 Intersection observer triggered - loading more content');
-                    this.loadMoreContent();
-                }
-            });
-        }, {
-            rootMargin: '100px',
-            threshold: 0.1
-        });
-        
-        const loadMoreSection = document.getElementById('loadMoreSection');
-        if (loadMoreSection && this.hasMoreContent()) {
-            this.observer.observe(loadMoreSection);
-            console.log('👀 Intersection observer setup');
-        }
-    },
-    
-    setupLoadMoreButton() {
-        const loadMoreBtn = document.getElementById('loadMoreBtn');
-        if (loadMoreBtn) {
-            loadMoreBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                console.log('🖱️ Load more button clicked');
-                this.loadMoreContent();
-            });
-            console.log('🖱️ Load more button event listener attached');
-        } else {
-            console.log('⚠️ Load more button not found');
-        }
-    },
-    
-    async loadMoreContent() {
-        if (this.isLoading || !this.hasMoreContent()) {
-            console.log('⏸️ Load more skipped - already loading or no content');
-            return;
-        }
-        
-        this.isLoading = true;
-        this.updateLoadingState(true);
-        
-        try {
-            console.log(`📥 Loading more content for filter: ${this.currentFilter}`);
-            
-            await new Promise(resolve => setTimeout(resolve, 300));
-            
-            const newContent = this.generateContentChunkByType();
-            
-            const progressiveContainer = document.getElementById('progressiveContent');
-            if (progressiveContainer && newContent) {
-                progressiveContainer.insertAdjacentHTML('beforeend', newContent);
-                console.log('✅ New content added to progressive container');
-                
-                this.applyFilterToNewContent(this.currentFilter);
-                this.animateNewContent();
-                document.dispatchEvent(new CustomEvent('browse:items-appended', {
-                    detail: { root: progressiveContainer }
-                }));
-            }
-            
-            this.updateLoadMoreButton();
-            
-        } catch (error) {
-            console.error('❌ Error loading more content:', error);
-        } finally {
-            this.isLoading = false;
-            this.updateLoadingState(false);
-        }
-    },
-    
-    generateContentChunkByType() {
-        let html = '';
-        let itemsLoaded = 0;
-        
-        if (this.currentFilter === 'all') {
-            const contentTypes = Array.from(this.remainingContentByType.keys()).filter(type => {
-                const items = this.remainingContentByType.get(type) || [];
-                const loadedCount = this.loadedCountByType.get(type) || 0;
-                return loadedCount < items.length;
-            });
-            
-            if (contentTypes.length === 0) {
-                console.log('📭 No more content available for "all" filter');
-                return '';
-            }
-            
-            const itemsPerType = Math.ceil(this.config.chunkSize / contentTypes.length);
-            
-            contentTypes.forEach(contentType => {
-                const items = this.remainingContentByType.get(contentType) || [];
-                const loadedCount = this.loadedCountByType.get(contentType) || 0;
-                const availableItems = items.slice(loadedCount, loadedCount + itemsPerType);
-                
-                availableItems.forEach(item => {
-                    if (itemsLoaded < this.config.chunkSize) {
-                        html += this.generateContentCard(item);
-                        itemsLoaded++;
-                    }
-                });
-                
-                this.loadedCountByType.set(contentType, loadedCount + availableItems.length);
-            });
-        } else {
-            const items = this.remainingContentByType.get(this.currentFilter) || [];
-            const loadedCount = this.loadedCountByType.get(this.currentFilter) || 0;
-            const availableItems = items.slice(loadedCount, loadedCount + this.config.chunkSize);
-            
-            if (availableItems.length === 0) {
-                console.log(`📭 No more content available for "${this.currentFilter}" filter`);
-                return '';
-            }
-            
-            availableItems.forEach(item => {
-                html += this.generateContentCard(item);
-                itemsLoaded++;
-            });
-            
-            this.loadedCountByType.set(this.currentFilter, loadedCount + availableItems.length);
-        }
-        
-        console.log(`✅ Generated ${itemsLoaded} content cards for filter: ${this.currentFilter}`);
-        return html;
-    },
-    
-    generateContentCard(item) {
-        return typeof item.html === 'string' ? item.html : '';
-    },
-    
-    hasMoreContent() {
-        if (this.currentFilter === 'all') {
-            for (const [contentType, items] of this.remainingContentByType) {
-                const loadedCount = this.loadedCountByType.get(contentType) || 0;
-                if (loadedCount < items.length) {
-                    return true;
-                }
-            }
-            return false;
-        } else {
-            const items = this.remainingContentByType.get(this.currentFilter) || [];
-            const loadedCount = this.loadedCountByType.get(this.currentFilter) || 0;
-            return loadedCount < items.length;
-        }
-    },
-    
-    updateLoadMoreButton() {
-        const loadMoreBtn = document.getElementById('loadMoreBtn');
-        const loadMoreSection = document.getElementById('loadMoreSection');
-        
-        if (!loadMoreBtn || !loadMoreSection) {
-            console.log('⚠️ Load more button or section not found');
-            return;
-        }
-        
-        const hasMore = this.hasMoreContent();
-        const totalRemaining = this.getRemainingItemCount();
-        
-        console.log(`🔄 Updating load more button - hasMore: ${hasMore}, remaining: ${totalRemaining}`);
-        
-        if (hasMore && totalRemaining > 0) {
-            loadMoreBtn.textContent = `Load More (${totalRemaining} items remaining)`;
-            loadMoreSection.style.display = 'block';
-            
-            if (this.observer && !this.isObserving) {
-                this.observer.observe(loadMoreSection);
-                this.isObserving = true;
-            }
-        } else {
-            loadMoreSection.style.display = 'none';
-            
+        disconnectAutoLoad() {
             if (this.observer) {
                 this.observer.disconnect();
-                this.isObserving = false;
+                this.observer = null;
             }
-            
-            console.log('🎉 All content loaded!');
         }
-    },
-    
-    getRemainingItemCount() {
-        if (this.currentFilter === 'all') {
-            let total = 0;
-            for (const [contentType, items] of this.remainingContentByType) {
-                const loadedCount = this.loadedCountByType.get(contentType) || 0;
-                total += Math.max(0, items.length - loadedCount);
-            }
-            return total;
-        } else {
-            const items = this.remainingContentByType.get(this.currentFilter) || [];
-            const loadedCount = this.loadedCountByType.get(this.currentFilter) || 0;
-            return Math.max(0, items.length - loadedCount);
+
+        hasNextPage() {
+            return this.nextPage <= this.totalPages;
         }
-    },
-    
-    applyFilterToNewContent(filterType) {
-        const newCards = document.querySelectorAll(
-            '#progressiveContent .content-card:not([data-browse-processed])'
-        );
-        newCards.forEach(card => {
-            const cardType = card.getAttribute('data-type');
-            
-            // Special handling for response types
-            let shouldShow = false;
-            if (filterType === 'all') {
-                shouldShow = true;
-            } else if (filterType === 'responses') {
-                // Show all response subtypes for "responses" filter
-                shouldShow = ['star', 'reply', 'reshare', 'rsvp', 'responses'].includes(cardType);
-            } else {
-                // Exact match for other content types
-                shouldShow = (filterType === cardType);
-            }
-            
-            if (!shouldShow) {
-                card.style.display = 'none';
-                card.classList.add('filtered-out');
-            } else {
-                card.classList.add('filtered-in');
+
+        updateLoadMore() {
+            if (!this.loadSection || !this.loadLink) {
+                return;
             }
 
-            card.setAttribute('data-browse-processed', 'true');
-        });
-    },
-    
-    animateNewContent() {
-        const newCards = document.querySelectorAll(
-            '#progressiveContent .content-card[data-browse-processed]:not([data-browse-animated])'
-        );
-        newCards.forEach((card, index) => {
-            setTimeout(() => {
-                card.classList.add('browse-card-entering');
-                card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-                card.style.opacity = '1';
-                card.style.transform = 'translateY(0)';
-                card.setAttribute('data-browse-animated', 'true');
-            }, index * 50);
-        });
-    },
-    
-    updateLoadingState(isLoading) {
-        const loadMoreBtn = document.getElementById('loadMoreBtn');
-        const loadingSpinner = document.getElementById('loadingIndicator');
-        
-        if (loadMoreBtn) {
-            loadMoreBtn.disabled = isLoading;
-        }
-        
-        if (loadingSpinner) {
-            loadingSpinner.style.display = isLoading ? 'block' : 'none';
-        }
-    }
-};
-
-// Mobile Navigation Manager
-const TimelineMobileNav = {
-    init() {
-        this.setupMobileToggle();
-        this.setupOverlayClose();
-    },
-
-    setupMobileToggle() {
-        const mobileToggle = document.getElementById('mobile-nav-toggle');
-        if (mobileToggle) {
-            mobileToggle.addEventListener('click', () => {
-                this.toggleMobileNav();
-            });
-            console.log('📱 Mobile toggle event listener attached');
-        } else {
-            console.warn('⚠️ Mobile toggle button not found');
-        }
-    },
-
-    setupOverlayClose() {
-        const overlay = document.getElementById('nav-overlay');
-        if (overlay) {
-            overlay.addEventListener('click', () => {
-                this.closeMobileNav();
-            });
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                this.closeMobileNav();
+            if (!this.hasNextPage()) {
+                this.loadSection.hidden = true;
+                return;
             }
-        });
-    },
 
-    toggleMobileNav() {
-        const nav = document.getElementById('sidebar-menu');
-        const overlay = document.getElementById('nav-overlay');
-        const toggle = document.getElementById('mobile-nav-toggle');
-        
-        if (nav && overlay && toggle) {
-            const isOpen = nav.classList.contains('active');
-            
-            if (isOpen) {
-                this.closeMobileNav();
-            } else {
-                this.openMobileNav();
-            }
-        } else {
-            console.warn('⚠️ Navigation elements not found for mobile toggle');
+            const base = `/timeline/${encodeURIComponent(this.currentFilter)}/page/${this.nextPage}/`;
+            this.loadLink.href = base;
+            this.loadLink.dataset.page = String(this.nextPage);
+            this.loadSection.hidden = false;
         }
-    },
 
-    openMobileNav() {
-        const nav = document.getElementById('sidebar-menu');
-        const overlay = document.getElementById('nav-overlay');
-        const toggle = document.getElementById('mobile-nav-toggle');
-        
-        if (nav && overlay && toggle) {
-            nav.classList.add('active');
-            overlay.classList.add('active');
-            toggle.classList.add('active');
-            toggle.setAttribute('aria-expanded', 'true');
-            document.body.style.overflow = 'hidden';
-            console.log('📱 Mobile navigation opened');
-        }
-    },
-
-    closeMobileNav() {
-        const nav = document.getElementById('sidebar-menu');
-        const overlay = document.getElementById('nav-overlay');
-        const toggle = document.getElementById('mobile-nav-toggle');
-        
-        if (nav && overlay && toggle) {
-            nav.classList.remove('active');
-            overlay.classList.remove('active');
-            toggle.classList.remove('active');
-            toggle.setAttribute('aria-expanded', 'false');
-            document.body.style.overflow = '';
-            console.log('📱 Mobile navigation closed');
-        }
-    }
-};
-
-// Navigation Dropdown Manager
-const TimelineDropdownNav = {
-    init() {
-        this.setupDropdownListeners();
-    },
-
-    toggleDropdown(dropdownId) {
-        const dropdown = document.getElementById(dropdownId);
-        const toggle = document.querySelector(`[data-target="${dropdownId}"]`);
-        
-        if (dropdown && toggle) {
-            const isOpen = dropdown.classList.contains('show');
-            
-            document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
-                if (menu.id !== dropdownId) {
-                    menu.classList.remove('show');
+        updateActiveFilter(filter) {
+            this.filterLinks.forEach((link) => {
+                const active = link.dataset.filter === filter;
+                link.classList.toggle("active", active);
+                if (active) {
+                    link.setAttribute("aria-current", "page");
+                } else {
+                    link.removeAttribute("aria-current");
                 }
             });
-            
-            if (isOpen) {
-                dropdown.classList.remove('show');
-                toggle.setAttribute('aria-expanded', 'false');
-            } else {
-                dropdown.classList.add('show');
-                toggle.setAttribute('aria-expanded', 'true');
+        }
+
+        updateEmptyState() {
+            if (!this.emptyState) {
+                return;
+            }
+            this.emptyState.textContent = EMPTY_STATE;
+            this.emptyState.hidden = this.totalItems > 0;
+        }
+
+        showEmptyState() {
+            if (this.emptyState) {
+                this.emptyState.textContent = EMPTY_STATE;
+                this.emptyState.hidden = false;
+            }
+            this.totalItems = 0;
+            this.totalPages = 0;
+            this.nextPage = 1;
+        }
+
+        setLoading(loading) {
+            this.loading = loading;
+            if (this.loadingIndicator) {
+                this.loadingIndicator.hidden = !loading;
+            }
+            if (this.loadLink) {
+                this.loadLink.setAttribute("aria-disabled", String(loading));
+                this.loadLink.tabIndex = loading ? -1 : 0;
             }
         }
-    },
 
-    setupDropdownListeners() {
-        const collectionsToggle = document.querySelector('[data-target="collections-dropdown"]');
-        if (collectionsToggle) {
-            collectionsToggle.addEventListener('click', (e) => {
-                e.preventDefault();
-                this.toggleDropdown('collections-dropdown');
-            });
+        handleLoadError(error) {
+            if (error?.name === "AbortError") {
+                return;
+            }
+            console.error("Timeline load failed", error);
+            if (this.loadStatus) {
+                this.loadStatus.textContent =
+                    "Could not load older entries. Use the link to open the static page.";
+            }
+            this.updateLoadMore();
         }
-        
-        const resourcesToggle = document.querySelector('[data-target="resources-dropdown"]');
-        if (resourcesToggle) {
-            resourcesToggle.addEventListener('click', (e) => {
-                e.preventDefault();
-                this.toggleDropdown('resources-dropdown');
-            });
+
+        abortPendingRequest() {
+            if (this.controller) {
+                this.controller.abort();
+                this.controller = null;
+            }
         }
-        
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('.nav-section.dropdown')) {
-                document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
-                    menu.classList.remove('show');
+
+        restoreScroll(scrollY, anchorId, anchorTop) {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    const anchor = anchorId ? document.getElementById(anchorId) : null;
+                    const anchorOffset =
+                        anchor && Number.isFinite(anchorTop)
+                            ? window.scrollY
+                              + anchor.getBoundingClientRect().top
+                              - anchorTop
+                            : scrollY;
+                    window.scrollTo({
+                        top: Number.isFinite(anchorOffset) ? anchorOffset : 0,
+                        behavior: "auto",
+                    });
                 });
-            }
-        });
-    }
-};
+            });
+        }
 
-// Back to Top Button Manager - UX Best Practices Implementation
-const BackToTopManager = {
-    button: null,
-    scrollThreshold: 200, // Pixels to scroll before showing button
-    
-    init() {
-        this.button = document.getElementById('backToTopBtn');
-        if (!this.button) {
-            console.warn('⚠️ Back to top button not found');
+        prefersReducedMotion() {
+            return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        }
+    }
+
+    function initializeBackToTop() {
+        const button = document.getElementById("backToTopBtn");
+        if (!button) {
             return;
         }
-        
-        this.setupScrollListener();
-        this.setupClickHandler();
-        this.setupKeyboardNavigation();
-        console.log('✅ Back to top button initialized');
-    },
-    
-    setupScrollListener() {
-        // Throttle scroll events for performance
-        let scrollTimeout;
-        
-        window.addEventListener('scroll', () => {
-            if (scrollTimeout) {
-                clearTimeout(scrollTimeout);
+
+        const updateVisibility = () => {
+            button.classList.toggle("visible", window.scrollY > 200);
+        };
+        let frame = null;
+
+        window.addEventListener("scroll", () => {
+            if (frame !== null) {
+                return;
             }
-            
-            scrollTimeout = setTimeout(() => {
-                this.handleScroll();
-            }, 16); // ~60fps
+            frame = requestAnimationFrame(() => {
+                frame = null;
+                updateVisibility();
+            });
         }, { passive: true });
-    },
-    
-    handleScroll() {
-        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-        
-        if (scrollTop > this.scrollThreshold) {
-            this.showButton();
-        } else {
-            this.hideButton();
-        }
-    },
-    
-    showButton() {
-        if (this.button && !this.button.classList.contains('visible')) {
-            this.button.classList.add('visible');
-        }
-    },
-    
-    hideButton() {
-        if (this.button && this.button.classList.contains('visible')) {
-            this.button.classList.remove('visible');
-        }
-    },
-    
-    setupClickHandler() {
-        this.button.addEventListener('click', (e) => {
-            e.preventDefault();
-            this.scrollToTop();
-        });
-    },
-    
-    setupKeyboardNavigation() {
-        this.button.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                this.scrollToTop();
-            }
-        });
-    },
-    
-    scrollToTop() {
-        // Check if user prefers reduced motion
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        
-        if (prefersReducedMotion) {
-            // Instant scroll for users with motion sensitivity
-            window.scrollTo(0, 0);
-        } else {
-            // Smooth scroll for other users
+
+        button.addEventListener("click", () => {
+            const heading = document.querySelector(".timeline-header h1");
             window.scrollTo({
                 top: 0,
-                behavior: 'smooth'
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ? "auto"
+                    : "smooth",
             });
-        }
-        
-        // Focus management for accessibility - focus on main content area
-        const timelineHeader = document.querySelector('.timeline-header h1');
-        if (timelineHeader) {
-            // Set focus to a logical element near the top
-            timelineHeader.focus();
-        }
-    }
-};
+            if (heading) {
+                heading.setAttribute("tabindex", "-1");
+                heading.focus({ preventScroll: true });
+            }
+        });
 
-// Initialize everything when DOM is ready
-function initializeTimeline() {
-    console.log('🔧 DOMContentLoaded event fired or DOM ready');
-    
-    try {
-        // NOTE: Theme, mobile nav, and dropdown nav are initialized by main.js
-        // We only initialize timeline-specific functionality here to avoid conflicts
-        
-        const timelineElement = document.querySelector('.unified-timeline');
-        console.log('🔧 Timeline element found:', !!timelineElement);
-        
-        if (timelineElement) {
-            TimelineFilter.init();
-            TimelineProgressiveLoader.init();
-            console.log('🌵 Timeline filtering and progressive loading initialized');
-        }
-        
-        console.log('🔧 Initializing back to top button...');
-        BackToTopManager.init();
-        console.log('✅ Back to top button initialized');
-        
-        console.log('🌵 Timeline interface initialized with desert theme');
-        
-    } catch (error) {
-        console.error('❌ Error during timeline initialization:', error);
+        updateVisibility();
     }
-}
 
-// Setup DOM event listeners
-try {
-    if (document.readyState === 'loading') {
-        console.log('🔧 DOM still loading, adding DOMContentLoaded listener');
-        document.addEventListener('DOMContentLoaded', initializeTimeline);
+    function initializeTimeline() {
+        const root = document.querySelector('[data-timeline-mode="paged"]');
+        if (root) {
+            new TimelinePager(root).init();
+        }
+        initializeBackToTop();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializeTimeline, { once: true });
     } else {
-        console.log('🔧 DOM already loaded, initializing immediately');
         initializeTimeline();
     }
-} catch (scriptError) {
-    console.error('🚨 CRITICAL ERROR during script setup:', scriptError);
-}
-
-// Export for external use
-window.TimelineInterface = {
-    filter: TimelineFilter,
-    theme: TimelineThemeManager,
-    mobile: TimelineMobileNav,
-    dropdown: TimelineDropdownNav,
-    progressive: TimelineProgressiveLoader,
-    backToTop: BackToTopManager
-};
-
-console.log('🏁 Timeline.js loaded successfully - stratified version');
+})();

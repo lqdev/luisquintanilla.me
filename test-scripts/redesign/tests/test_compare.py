@@ -198,6 +198,34 @@ class CompareTests(unittest.TestCase):
         (self.candidate / "design.html").write_text(HTML)
         self.assertEqual(self.run_compare()["new_paths"], ["design.html"])
 
+    def test_exact_exception_can_supersede_an_exact_parent_exception(self):
+        (self.candidate / "avatar.png").write_bytes(b"new")
+        report = self.run_compare()
+        failure = next(
+            item for item in report["failures"] if item["path"] == "avatar.png"
+        )
+        parent = {
+            "path": failure["path"],
+            "check": failure["check"],
+            "before": failure["before"],
+            "after": "1" * 64,
+            "reason": "approved parent output",
+            "approved_by": "test owner",
+            "ticket": "parent",
+        }
+        child = {
+            key: failure[key] for key in ("path", "check", "before", "after")
+        }
+        child.update(
+            reason="approved cumulative output",
+            approved_by="test owner",
+            ticket="child",
+            supersedes=parent["after"],
+        )
+        chained = self.run_compare([parent, child])
+        self.assertEqual(chained["status"], "PASS")
+        self.assertEqual(len(chained["approved_differences"]), 1)
+
     def test_shared_shell_change_is_classified_without_weakening_content(self):
         old = '<a rel="me" href="https://example.test/profile">Profile</a>'
         baseline_shell = '<nav class="desert-nav"><a href="/old/">Old</a></nav>'

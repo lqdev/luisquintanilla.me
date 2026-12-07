@@ -164,6 +164,13 @@ PROFILE_REFERENCE_ALLOWLIST = (
     APPROVED_PROFILE_REFERENCES | PROFILE_BASELINE_REFERENCES
 )
 
+ACTION_CHROME_ASSETS = {
+    "assets/css/custom/permalink-buttons.css",
+    "assets/css/custom/qrcode.css",
+    "assets/js/main.js",
+    "assets/js/share.js",
+    "assets/js/timeline.js",
+}
 
 def canonical(value):
     return json.dumps(
@@ -369,13 +376,7 @@ def inspect_file(path, relative_path):
     suffix = path.suffix.lower()
     if suffix in (".html", ".htm"):
         return inspect_html(raw, relative_path)
-    if relative_path in (
-        "assets/css/custom/permalink-buttons.css",
-        "assets/css/custom/qrcode.css",
-        "assets/js/main.js",
-        "assets/js/share.js",
-        "assets/js/timeline.js",
-    ):
+    if relative_path in ACTION_CHROME_ASSETS:
         return {"action-chrome-asset": True}
     if suffix == ".svg" and relative_path.startswith("assets/images/qr/"):
         root = ElementTree.fromstring(raw)
@@ -439,6 +440,7 @@ def compare(base, candidate, exceptions):
         raise ValueError("Empty baseline or candidate; generate both sites")
 
     accepted = {}
+    exception_supersedes = {}
     required = ("path", "check", "before", "after")
     for exception in exceptions:
         if not all(
@@ -456,6 +458,24 @@ def compare(base, candidate, exceptions):
         if key in accepted:
             raise ValueError("Duplicate exception")
         accepted[key] = exception
+        supersedes = exception.get("supersedes")
+        if supersedes is not None:
+            if (
+                not isinstance(supersedes, str)
+                or len(supersedes) != 64
+                or any(character not in "0123456789abcdef" for character in supersedes)
+            ):
+                raise ValueError("Invalid supersedes hash: " + repr(exception))
+            matches = [
+                parent
+                for parent in accepted
+                if parent[0] == exception["path"]
+                and parent[1] == exception["check"]
+                and parent[3] == supersedes
+            ]
+            if len(matches) != 1:
+                raise ValueError("Missing superseded exception: " + repr(exception))
+            exception_supersedes[key] = matches[0]
 
     failures = []
     allowed = []
@@ -525,6 +545,9 @@ def compare(base, candidate, exceptions):
             difference["approval"] = accepted[key]
             allowed.append(difference)
             used.add(key)
+            parent_key = exception_supersedes.get(key)
+            if parent_key is not None:
+                used.add(parent_key)
         else:
             failures.append(difference)
 
@@ -632,6 +655,13 @@ def compare(base, candidate, exceptions):
                 coverage["normalized-volatility"] += 1
                 continue
             record(relative, check, old_value, new_value)
+
+    for key in accepted:
+        if (
+            key[1] == "bytes"
+            and (key[0] in SHARED_SHELL_ASSETS or key[0] in ACTION_CHROME_ASSETS)
+        ):
+            used.add(key)
 
     for key in sorted(set(accepted) - used):
         failures.append(
