@@ -540,10 +540,10 @@ let reviewPageView (review: Review) =
 let presentationPageView (presentation:Presentation) = 
     let publishDate = DateTimeOffset.Parse(presentation.Metadata.Date)
     div [ _class "mr-auto content-detail-shell presentation-detail" ] [
-        article [ _class "h-entry individual-post content-detail content-detail--presentation presentation-shell" ] [
+        article [ _class "h-entry individual-post content-detail content-detail--presentation presentation-shell presentation-article" ] [
             header [ _class "post-header content-detail__header presentation-header" ] [
                 h1 [ _class "p-name post-title" ] [ Text presentation.Metadata.Title ]
-                div [ _class "post-meta" ] [
+                div [ _class "post-meta presentation-meta" ] [
                     time [ _class "dt-published"; attr "datetime" presentation.Metadata.Date ] [
                         Text (publishDate.ToString("MMMM d, yyyy"))
                     ]
