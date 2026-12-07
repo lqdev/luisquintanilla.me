@@ -23,11 +23,6 @@ let check name condition =
 let sha256 path =
     Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant()
 
-let sha256TextLf path =
-    let normalized =
-        File.ReadAllText(path).Replace("\r\n", "\n")
-    Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalized))).ToLowerInvariant()
-
 let uint24Le (bytes: byte[]) offset =
     int bytes[offset]
     ||| (int bytes[offset + 1] <<< 8)
@@ -130,7 +125,7 @@ let svgRoot = roundedXml.Root
 let paths = svgRoot.Elements(pathName) |> Seq.map (fun path -> path.Attribute(XName.Get("d")).Value) |> Seq.toList
 
 check "LQ9A SVG keeps the approved hash"
-    (sha256TextLf roundedPath = "e06602fd31749211f7e6251b1333dc1053d00f0f8c8df5db09fc00c13d1ff25e")
+    (sha256 roundedPath = "e06602fd31749211f7e6251b1333dc1053d00f0f8c8df5db09fc00c13d1ff25e")
 check "LQ9A SVG is checked out with LF line endings"
     (not (File.ReadAllText(roundedPath).Contains("\r\n")))
 check "LQ9A SVG keeps the approved root geometry"
@@ -217,9 +212,9 @@ check "public manifest contains no private/session paths"
      && not (manifestText.Contains("session-state")))
 
 check "Alegreya OFL is the approved upstream file"
-    (sha256TextLf "_public/assets/fonts/licenses/OFL-Alegreya.txt" = "f6f60d5d4cf4f4b1fc4e41353c897a2f5a16e6396c0cd8fa8bdfd2f4586a9a68")
+    (sha256 "_public/assets/fonts/licenses/OFL-Alegreya.txt" = "f6f60d5d4cf4f4b1fc4e41353c897a2f5a16e6396c0cd8fa8bdfd2f4586a9a68")
 check "Alegreya Sans OFL is the approved upstream file"
-    (sha256TextLf "_public/assets/fonts/licenses/OFL-Alegreya-Sans.txt" = "0677891e6a143f297350d260ad766ad33bfc18ed5fa4f213acf648d6b597ec1a")
+    (sha256 "_public/assets/fonts/licenses/OFL-Alegreya-Sans.txt" = "0677891e6a143f297350d260ad766ad33bfc18ed5fa4f213acf648d6b597ec1a")
 
 let fontCss = File.ReadAllText("_public/assets/css/custom/alegreya.css")
 check "font CSS references only self-hosted WOFF2 paths"
