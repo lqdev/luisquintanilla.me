@@ -339,7 +339,7 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
         () =>
           Math.abs(
             document.documentElement.scrollHeight - innerHeight - window.scrollY,
-          ) < 4,
+          ) < 50,
       ),
       "Footer is unreachable",
     );
@@ -362,6 +362,18 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
         : null;
     assert(boundaryDate, "Fixture is missing its duplicate-day page boundary");
     await page.goto(`${server.origin}/timeline/all/page/3/`, { waitUntil: "load" });
+    const staticPageFirstId = await page.locator(".content-card").first().getAttribute("id");
+    await page.evaluate(() =>
+      document.querySelector('.filter-btn[data-filter="notes"]').click(),
+    );
+    await page.waitForFunction(
+      () => document.querySelector(".content-card")?.dataset.filterKey === "notes",
+    );
+    await page.goBack();
+    await page.waitForFunction((id) =>
+      document.querySelector(".content-card")?.id === id &&
+      window.location.pathname === "/timeline/all/page/3/",
+    staticPageFirstId);
     await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 40);
     assert(

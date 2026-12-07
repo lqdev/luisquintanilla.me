@@ -389,6 +389,15 @@ def compare(base, candidate, exceptions):
             coverage["approved-shared-shell-change"] += 1
             return
         if path in SHARED_SHELL_ASSETS and check == "bytes" and old_hash != new_hash:
+            key = (path, check, old_hash, new_hash)
+            if key in accepted:
+                difference["approval"] = accepted[key]
+                allowed.append(difference)
+                used.add(key)
+                parent_key = exception_supersedes.get(key)
+                if parent_key is not None:
+                    used.add(parent_key)
+                return
             approved_shell_assets.append(
                 {
                     "path": path,
@@ -485,13 +494,6 @@ def compare(base, candidate, exceptions):
                 coverage["normalized-volatility"] += 1
                 continue
             record(relative, check, old_value, new_value)
-
-    for key in accepted:
-        if (
-            key[1] == "bytes"
-            and (key[0] in SHARED_SHELL_ASSETS or key[0] in ACTION_CHROME_ASSETS)
-        ):
-            used.add(key)
 
     for key in sorted(set(accepted) - used):
         failures.append(
