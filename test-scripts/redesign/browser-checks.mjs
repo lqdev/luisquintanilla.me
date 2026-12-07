@@ -152,6 +152,73 @@ function routeBlocker(origin) {
   };
 }
 
+async function assertBrowseCardContract(page) {
+  const cards = page.locator("#initialContent .browse-card");
+  const cardCount = await cards.count();
+  if (cardCount < 1) throw new Error("Missing initial browse cards");
+  if (await cards.locator(".e-content").count()) {
+    throw new Error("Browse cards expose truncated e-content instead of p-summary");
+  }
+  if ((await cards.locator(".browse-excerpt").count()) < 1) {
+    throw new Error("Initial browse cards contain no authored excerpts");
+  }
+
+  const defects = await cards.evaluateAll((items) =>
+    items
+      .map((card) => {
+        const problems = [];
+        if (!card.querySelector(".browse-type-icon")) problems.push("type icon");
+        if (!card.querySelector(".browse-type-label")) problems.push("type label");
+        if (card.querySelectorAll(".copy-permalink-btn").length !== 1) problems.push("copy");
+        if (card.querySelectorAll(".web-share-btn").length !== 1) problems.push("share");
+        if (card.querySelectorAll(".qr-code-disclosure").length !== 1) problems.push("qr");
+        return problems.length ? { type: card.dataset.type, problems } : null;
+      })
+      .filter(Boolean),
+  );
+  if (defects.length) throw new Error(`Initial browse contract failures: ${JSON.stringify(defects)}`);
+}
+
+async function assertLazyBrowseType(page, filterType, metadataSelector) {
+  const filter = page.locator(`.filter-btn[data-filter="${filterType}"]`);
+  if ((await filter.count()) !== 1) throw new Error(`Missing ${filterType} browse filter`);
+  await filter.click();
+  await page.waitForTimeout(500);
+
+  const loadMore = page.locator("#loadMoreBtn");
+  const expectedType = page.locator(
+    `#progressiveContent .browse-type-marker[data-type="${filterType}"]`,
+  );
+  if (!(await expectedType.count())
+      && (await loadMore.count()) === 1
+      && (await loadMore.isVisible())) {
+    await loadMore.click({ force: true });
+  }
+  await page.waitForTimeout(700);
+
+  const lazyCards = page.locator("#progressiveContent .browse-card");
+  if (!(await lazyCards.count())) {
+    throw new Error(`No lazy ${filterType} browse cards were appended`);
+  }
+  const typedCard = lazyCards.filter({
+    has: page.locator(`.browse-type-marker[data-type="${filterType}"]`),
+  }).first();
+  if (!(await typedCard.count())) {
+    throw new Error(`Lazy ${filterType} card used a different type projection`);
+  }
+  if (!(await typedCard.locator(".browse-type-icon").count())) {
+    throw new Error(`Lazy ${filterType} card has no type icon`);
+  }
+  if (!(await typedCard.locator(".copy-permalink-btn").count())
+      || !(await typedCard.locator(".web-share-btn").count())
+      || !(await typedCard.locator(".qr-code-disclosure").count())) {
+    throw new Error(`Lazy ${filterType} card is missing shared actions`);
+  }
+  if (metadataSelector && !(await typedCard.locator(metadataSelector).count())) {
+    throw new Error(`Lazy ${filterType} card is missing authored metadata`);
+  }
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const config = JSON.parse(await fs.readFile(args.fixtures, "utf8"));
@@ -232,6 +299,13 @@ async function main() {
                   path: path.join(out, `${site}-${engineName}-${label}-${key}.png`),
                   fullPage: false,
                 });
+                if (site === "candidate" && route === config.routes.home) {
+                  await assertBrowseCardContract(page);
+                  if (label === "390x844") {
+                    await assertLazyBrowseType(page, "reviews", ".browse-review-metadata");
+                    await assertLazyBrowseType(page, "media", ".browse-media");
+                  }
+                }
                 addResult({ site, engine: engineName, viewport: label, route, check: key, status: "PASS" });
               } catch (error) {
                 await page.screenshot({
@@ -516,6 +590,18 @@ async function main() {
             await noJsPage.keyboard.press("Space");
             if ((await flip.getAttribute("open")) !== null) {
               throw new Error("Native avatar QR did not close");
+            }
+            if (site === "candidate") {
+              const initialCards = noJsPage.locator("#initialContent .browse-card");
+              if (!(await initialCards.count())) throw new Error("Missing no-JS browse cards");
+              if (await initialCards.locator(".e-content").count()) {
+                throw new Error("No-JS browse cards truncate e-content");
+              }
+              const cardQr = initialCards.locator(".qr-code-disclosure").first();
+              await cardQr.locator("summary").click();
+              if ((await cardQr.getAttribute("open")) === null) {
+                throw new Error("No-JS browse QR did not open");
+              }
             }
             if (
               await noJsPage.evaluate(

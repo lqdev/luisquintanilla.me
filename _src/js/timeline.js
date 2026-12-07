@@ -329,6 +329,9 @@ const TimelineProgressiveLoader = {
                 
                 this.applyFilterToNewContent(this.currentFilter);
                 this.animateNewContent();
+                document.dispatchEvent(new CustomEvent('browse:items-appended', {
+                    detail: { root: progressiveContainer }
+                }));
             }
             
             this.updateLoadMoreButton();
@@ -396,75 +399,7 @@ const TimelineProgressiveLoader = {
     },
     
     generateContentCard(item) {
-        const date = new Date(item.date);
-        const formattedDate = date.toLocaleDateString('en-US', { 
-            year: 'numeric', 
-            month: 'short', 
-            day: 'numeric' 
-        });
-        
-        const contentTypeBadge = (() => {
-            if (item.contentType === 'reviews') {
-                // Structured field emitted server-side (see ProgressiveContentItem)
-                return item.reviewItemType || 'Review';
-            }
-
-            if (item.contentType === 'rsvp') {
-                // Surface the attendance status on the badge (e.g. "RSVP · Yes")
-                const s = item.rsvpStatus;
-                return s ? `RSVP · ${s.charAt(0).toUpperCase()}${s.slice(1)}` : 'RSVP';
-            }
-
-            // For other content types, use the standard mapping
-            return {
-                'posts': 'Blog Post',
-                'notes': 'Note',
-                'responses': 'Response',
-                'bookmarks': 'Bookmark',
-                'reviews': 'Review',
-                'streams': 'Stream Recording',
-                'media': 'Media',
-                'snippets': 'Snippet',
-                'wiki': 'Wiki',
-                'presentations': 'Presentation',
-                // Specific response types
-                'star': 'Star',
-                'reply': 'Reply',
-                'reshare': 'Reshare',
-                'rsvp': 'RSVP',
-                'bookmark': 'Bookmark'
-            }[item.contentType] || item.contentType;
-        })();
-        
-        const tagsHtml = item.tags && item.tags.length > 0 
-            ? `<div class="p-category tags">
-                   ${item.tags.map(tag => `<a class="tag-link" href="/tags/${tag}/">#${tag}</a>`).join('')}
-               </div>`
-            : '';
-        
-        return `
-        <article class="h-entry content-card" data-type="${item.contentType}" data-date="${item.date}" style="opacity: 0; transform: translateY(10px);">
-            <header class="card-header">
-                <time class="dt-published publication-date" datetime="${item.date}">${formattedDate}</time>
-                <div class="content-type-info">
-                    <span class="content-type-badge" data-type="${item.contentType}">${contentTypeBadge}</span>
-                </div>
-            </header>
-            <div class="card-body">
-                <h2 class="p-name card-title">
-                    <a class="u-url title-link" href="${item.url}">${item.title}</a>
-                </h2>
-                <div class="e-content card-content">
-                    ${item.content}
-                </div>
-            </div>
-            <footer class="card-footer">
-                ${item.toolbar}
-                <div class="card-meta">
-                    ${tagsHtml}
-                </div>
-            </footer>
-        </article>`;
+        return typeof item.html === 'string' ? item.html : '';
     },
     
     hasMoreContent() {
@@ -533,7 +468,9 @@ const TimelineProgressiveLoader = {
     },
     
     applyFilterToNewContent(filterType) {
-        const newCards = document.querySelectorAll('.content-card[style*="opacity: 0"]');
+        const newCards = document.querySelectorAll(
+            '#progressiveContent .content-card:not([data-browse-processed])'
+        );
         newCards.forEach(card => {
             const cardType = card.getAttribute('data-type');
             
@@ -555,16 +492,22 @@ const TimelineProgressiveLoader = {
             } else {
                 card.classList.add('filtered-in');
             }
+
+            card.setAttribute('data-browse-processed', 'true');
         });
     },
     
     animateNewContent() {
-        const newCards = document.querySelectorAll('.content-card[style*="opacity: 0"]');
+        const newCards = document.querySelectorAll(
+            '#progressiveContent .content-card[data-browse-processed]:not([data-browse-animated])'
+        );
         newCards.forEach((card, index) => {
             setTimeout(() => {
+                card.classList.add('browse-card-entering');
                 card.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
                 card.style.opacity = '1';
                 card.style.transform = 'translateY(0)';
+                card.setAttribute('data-browse-animated', 'true');
             }, index * 50);
         });
     },

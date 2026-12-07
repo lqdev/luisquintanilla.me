@@ -39,6 +39,7 @@ jobs:
             test-atproto-media \
             test-follow-yaml \
             test-qr-styled \
+            test-browse-excerpts \
             test-docs-integrity \
             test-redesign-assets \
             test-redesign-navigation \
