@@ -170,9 +170,8 @@ let private inlineImage (path: string) =
     try
         if not (File.Exists path) then None
         else
-            let bytes = File.ReadAllBytes path
+            let ext = Path.GetExtension(path).ToLowerInvariant()
             let mime =
-                let ext = Path.GetExtension(path).ToLowerInvariant()
                 match ext with
                 | ".png" -> "image/png"
                 | ".jpg" | ".jpeg" -> "image/jpeg"
@@ -180,6 +179,12 @@ let private inlineImage (path: string) =
                 | ".webp" -> "image/webp"
                 | ".svg" -> "image/svg+xml"
                 | _ -> "application/octet-stream"
+            let bytes =
+                if ext = ".svg" then
+                    File.ReadAllText(path).Replace("\r\n", "\n")
+                    |> Encoding.UTF8.GetBytes
+                else
+                    File.ReadAllBytes path
             Some (sprintf "data:%s;base64,%s" mime (Convert.ToBase64String bytes))
     with _ -> None
 
