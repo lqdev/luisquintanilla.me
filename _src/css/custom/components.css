@@ -894,6 +894,56 @@ textarea.form-control {
 .review-proscons h2 { font-size: 1.1rem; margin: 0 0 var(--spacing-xs) 0; }
 @media (max-width: 600px) { .review-page .review-hero { flex-direction: column; } .review-page .review-hero-media .review-hero-cover { width: 140px; max-width: 60vw; } }
 
+.profile-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--spacing-lg);
+}
+
+.profile-page-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-lg);
+}
+
+.profile-page-avatar {
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+  margin: 0;
+  border: 3px solid var(--accent-color);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-page-copy {
+  min-width: 0;
+}
+
+.profile-page-copy > :first-child {
+  margin-top: 0;
+}
+
+.contact-page > :first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .profile-page {
+    padding: var(--spacing-md);
+  }
+
+  .profile-page-intro {
+    gap: var(--spacing-md);
+  }
+
+  .profile-page-avatar {
+    width: 80px;
+    height: 80px;
+    flex-basis: 80px;
+  }
+}
+
 /* Review block body (emitted by the :::review renderer) */
 .custom-review-block { margin: var(--spacing-lg) 0; }
 .custom-review-block .review-header { margin-bottom: var(--spacing-sm); }

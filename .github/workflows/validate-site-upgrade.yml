@@ -40,7 +40,8 @@ jobs:
             test-follow-yaml \
             test-docs-integrity \
             test-redesign-assets \
-            test-redesign-navigation; do
+            test-redesign-navigation \
+            test-profile-pages; do
             dotnet fsi "test-scripts/$script.fsx"
           done
           node test-scripts/test-follow-choice.js
