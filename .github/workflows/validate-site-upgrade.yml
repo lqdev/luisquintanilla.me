@@ -427,6 +427,18 @@ jobs:
             --candidate _public \
             --fixtures test-scripts/redesign/fixtures.generated.json \
             --out "$REPORT_DIR/browser"
+      - name: Check presentation behavior
+        if: always()
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        run: |
+          set -euo pipefail
+          node test-scripts/redesign/presentation-checks.mjs \
+            --baseline "$RUNNER_TEMP/redesign-b0-one" \
+            --candidate _public \
+            --fixtures test-scripts/redesign/fixtures.generated.json \
+            --out "$REPORT_DIR/presentations"
       - name: Check generated shell
         if: always()
         working-directory: candidate
