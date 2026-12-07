@@ -30,8 +30,8 @@
     "path": "index.html",
     "check": "visible-text",
     "before": "520f8a27d54dd1c6073c1244b47e16aaaf6a5c1e5ba7baff169146253a1025cb",
-    "after": "835d2fa2cddb33fea1a8bfb4f8e73bf99fff83c2eb044a5e8f4ee22d9645e1b9",
-    "reason": "The cumulative approved stack adds profile and preview presentation, and PR 06 changes the visible homepage to 20 chronological items, date headings, Featured, and older paging.",
+    "after": "f0c198adab50ebf9d60fc03cf57bf2965b4c3a8e6e268cd729a96b3545394dac",
+    "reason": "The cumulative approved stack adds profile/preview presentation and PR 06 changes the visible homepage to 20 chronological items, date headings, Featured, and older paging.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 04-05 cumulative redesign"
   },
