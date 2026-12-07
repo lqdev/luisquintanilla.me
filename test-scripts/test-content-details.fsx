@@ -1,0 +1,103 @@
+#r "../bin/Debug/net11.0/PersonalSite.dll"
+#r "../bin/Debug/net11.0/Giraffe.ViewEngine.dll"
+
+open System
+open Domain
+open Giraffe.ViewEngine
+
+let fail message =
+    failwithf "content-detail regression: %s" message
+
+let assertContains (needle: string) (haystack: string) =
+    if not (haystack.Contains(needle, StringComparison.Ordinal)) then
+        fail $"expected output to contain {needle}"
+
+let assertNotContains (needle: string) (haystack: string) =
+    if haystack.Contains(needle, StringComparison.Ordinal) then
+        fail $"expected output not to contain {needle}"
+
+let metadata cover = {
+    Title = "Synthetic review"
+    PublishedDate = "2026-01-15 08:00 -05:00"
+    Tags = [| "testing" |]
+    Author = ""
+    Isbn = ""
+    Cover = cover
+    Source = ""
+    Rating = 4.0
+    DatePublished = ""
+}
+
+let review cover fileName = {
+    FileName = fileName
+    Metadata = metadata cover
+    Content = "<p>Full authored review body.</p>"
+    MarkdownSource = Some "Full authored review body."
+    ItemType = "book"
+    AdditionalFields = Map.empty
+}
+
+let render node =
+    RenderView.AsString.xmlNode node
+
+let reviewWithCover =
+    ContentViews.reviewPostView (review "https://cdn.example.test/cover.jpg" "review-with-cover")
+    |> render
+
+let reviewWithoutCover =
+    ContentViews.reviewPostView (review "" "review-without-cover")
+    |> render
+
+assertContains "review-card-media" reviewWithCover
+assertContains "cdn.example.test/cover.jpg" reviewWithCover
+assertNotContains "review-card-media" reviewWithoutCover
+assertNotContains "book-placeholder" reviewWithoutCover
+
+for (responseType, rsvpStatus) in [
+    ("reply", None)
+    ("reshare", None)
+    ("star", None)
+    ("bookmark", None)
+    ("rsvp", Some "yes")
+] do
+    let detail =
+        LayoutViews.responsePostView
+            "Synthetic response"
+            "<p>Full authored response body.</p>"
+            "2026-01-15 08:00 -05:00"
+            $"response-{responseType}"
+            "https://example.test/source"
+            [| "testing" |]
+            (Some 1)
+            responseType
+            rsvpStatus
+        |> render
+
+    assertContains $"content-detail--{responseType}" detail
+    assertContains "e-content post-content" detail
+    assertContains "content-actions-toolbar" detail
+
+let selfOriginResponse =
+    LayoutViews.responsePostView
+        "Self-origin response"
+        "<p>Authored body remains present.</p>"
+        "2026-01-15 08:00 -05:00"
+        "self-origin-response"
+        "https://lqdev.me/posts/original/"
+        [||]
+        None
+        "reply"
+        None
+    |> render
+
+assertContains "response-target content-detail__target mb-3 microformat-hidden" selfOriginResponse
+assertContains "https://lqdev.me/posts/original/" selfOriginResponse
+
+if not (ComponentViews.isSelfOriginUrl "/posts/original/") then
+    fail "relative site path was not recognized as self-origin"
+if not (ComponentViews.isSelfOriginUrl "https://www.lqdev.me/posts/original/") then
+    fail "legacy site origin was not recognized as self-origin"
+if ComponentViews.isSelfOriginUrl "https://example.test/source" then
+    fail "external origin was recognized as self-origin"
+
+printfn "content detail renderer checks passed"
