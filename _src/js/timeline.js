@@ -16,6 +16,8 @@
         constructor(root) {
             this.root = root;
             this.items = root.querySelector("#timelineItems");
+            this.initialContent = root.querySelector("#initialContent");
+            this.progressiveContent = root.querySelector("#progressiveContent");
             this.emptyState = root.querySelector("#timelineEmpty");
             this.loadSection = root.querySelector("#loadMoreSection");
             this.loadLink = root.querySelector("#loadMoreBtn");
@@ -208,7 +210,8 @@
             this.totalPages = 0;
             this.totalItems = 0;
             this.root.dataset.filter = filter;
-            this.items.replaceChildren();
+            this.initialContent.replaceChildren();
+            this.progressiveContent.replaceChildren();
             this.setLoading(false);
 
             if (!this.validFilters.has(filter) || filter === "featured") {
@@ -302,10 +305,11 @@
         }
 
         renderInitialPage(data) {
-            this.items.replaceChildren();
+            this.initialContent.replaceChildren();
+            this.progressiveContent.replaceChildren();
             this.totalPages = data.totalPages;
             this.totalItems = data.totalItems;
-            this.appendItems(data.items);
+            this.appendItems(data.items, this.initialContent);
             this.loadedPages = 1;
             this.nextPage = 2;
         }
@@ -313,20 +317,20 @@
         appendPage(data) {
             this.totalPages = data.totalPages;
             this.totalItems = data.totalItems;
-            this.appendItems(data.items);
+            this.appendItems(data.items, this.progressiveContent);
         }
 
-        appendItems(newItems) {
+        appendItems(newItems, target) {
             if (this.currentFilter === "all") {
-                this.appendChronologicalItems(newItems);
+                this.appendChronologicalItems(newItems, target);
                 return;
             }
 
             const html = newItems.map((item) => this.renderCard(item, true)).join("");
-            this.items.insertAdjacentHTML("beforeend", html);
+            target.insertAdjacentHTML("beforeend", html);
         }
 
-        appendChronologicalItems(newItems) {
+        appendChronologicalItems(newItems, target) {
             const initialGroups = this.items.querySelectorAll(".timeline-date-group");
             let currentGroup = initialGroups.item(initialGroups.length - 1);
 
@@ -347,7 +351,7 @@
                         `<time datetime="${escapeHtml(item.dateKey)}">${escapeHtml(item.displayDate)}</time>`;
                     currentGroup.setAttribute("aria-labelledby", heading.id);
                     currentGroup.append(heading);
-                    this.items.append(currentGroup);
+                    target.append(currentGroup);
                 }
 
                 currentGroup.insertAdjacentHTML("beforeend", this.renderCard(item, false));
@@ -527,8 +531,15 @@
 
     function initializeTimeline() {
         const root = document.querySelector('[data-timeline-mode="paged"]');
+        let pager = null;
         if (root) {
-            new TimelinePager(root).init();
+            pager = new TimelinePager(root);
+            pager.init();
+            window.TimelineInterface = {
+                progressive: {
+                    loadMoreContent: () => pager.loadNextPage("explicit"),
+                },
+            };
         }
         initializeBackToTop();
     }
