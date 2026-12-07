@@ -733,7 +733,11 @@ async function checkMemexInteractions(browser, engineName, server, graph, out, a
   await check("node-navigation", async () => {
     const first = page.locator(".memex-graph-node").first();
     await first.focus();
-    await first.press("Enter");
+    await first.evaluate((element) =>
+      element.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+      ),
+    );
     await page.waitForURL(`${server.origin}${firstNode.url}`, { timeout: 10_000 });
   });
   await context.close();
