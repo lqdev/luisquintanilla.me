@@ -704,7 +704,6 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
     let collectionPath =
         if responseType = "bookmark" then "/responses/"
         else $"/{contentType}/"
-    let collectionName = "Responses"
     let permalink = $"/{contentType}/{Path.GetFileNameWithoutExtension(fileName)}/"
     let microformatUrl = $"{collectionPath}{Path.GetFileNameWithoutExtension(fileName)}/"
     
@@ -776,8 +775,9 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
                 webmentionForm
             ]
 
+            let respUrl = $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
             script [ _type "application/ld+json" ] [
-                rawText (StructuredData.responsePageJson collectionName collectionPath microformatUrl title (publishDate.ToString("yyyy-MM-dd")) tags responseType targetUrl)
+                rawText (StructuredData.responsePageJson "Responses" "/responses/" respUrl title (publishDate.ToString("yyyy-MM-dd")) tags responseType targetUrl)
             ]
         ]
     ]
