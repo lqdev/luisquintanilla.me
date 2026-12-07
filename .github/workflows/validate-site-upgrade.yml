@@ -142,7 +142,6 @@ jobs:
           python test-scripts/redesign/compare.py \
             --baseline "$RUNNER_TEMP/redesign-b0-one" \
             --candidate "$RUNNER_TEMP/redesign-b0-two" \
-            --exceptions test-scripts/redesign/exceptions.json \
             --report "$REPORT_DIR/b0-self.json"
           python test-scripts/redesign/routing.py \
             --public "$RUNNER_TEMP/redesign-b0-one" \
