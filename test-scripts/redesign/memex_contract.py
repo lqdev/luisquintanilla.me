@@ -86,7 +86,7 @@ def protected_detail(page):
             node.get_text(" ", strip=True) for node in page.select(".p-summary")
         ],
         "entry-type": records(".ai-memex-type-badge"),
-        "authored-html": [str(node) for node in page.select(".e-content")],
+        "authored-html": [node.decode_contents() for node in page.select(".e-content")],
         "json-ld": json_ld,
         "published": [
             [time.get("datetime"), time.get_text(" ", strip=True)]
