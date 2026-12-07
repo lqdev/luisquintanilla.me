@@ -9,6 +9,7 @@
 open System
 open System.IO
 open System.Security.Cryptography
+open System.Text
 open System.Text.Json
 open System.Xml.Linq
 open Net.Codecrete.QrCodeGenerator
@@ -75,8 +76,10 @@ check "per-page QR has no fixed dimensions"
 
 match lq9aCenterImage with
 | Some path ->
+    let normalizedSvg =
+        File.ReadAllText(path).Replace("\r\n", "\n") |> Encoding.UTF8.GetBytes
     let hash =
-        SHA256.HashData(File.ReadAllBytes path)
+        SHA256.HashData(normalizedSvg)
         |> Convert.ToHexString
         |> _.ToLowerInvariant()
     check "LQ9A center uses the PR 01 approved SVG"
