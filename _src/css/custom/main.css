@@ -33,11 +33,10 @@ body {
   text-align: left;
   line-height: 1.6;
   
-  /* Smooth theme transitions */
   transition: background-color var(--transition-normal), color var(--transition-normal);
   
-  /* Mobile-first padding */
-  padding: var(--spacing-md);
+  /* The shared shell owns page spacing. */
+  padding: 0;
   
   /* Flexbox layout for sidebar */
   display: flex;
@@ -45,12 +44,6 @@ body {
   min-height: 100vh;
   
   /* UFO cursor now handled in cursor.css for dynamic tilting */
-}
-
-@media (min-width: 768px) {
-  body {
-    padding: 0; /* Remove padding on desktop - handled by layout components */
-  }
 }
 
 /* Content preview styles (preserving existing functionality) */

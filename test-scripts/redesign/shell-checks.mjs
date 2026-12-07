@@ -1,0 +1,337 @@
+#!/usr/bin/env node
+
+import fs from "node:fs/promises";
+import http from "node:http";
+import path from "node:path";
+import { chromium, firefox, webkit } from "playwright";
+
+const engines = { chromium, firefox, webkit };
+const mimeTypes = {
+  ".css": "text/css",
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+};
+
+function parseArgs(argv) {
+  const args = {};
+  for (let index = 0; index < argv.length; index += 2) {
+    const key = argv[index];
+    if (!key?.startsWith("--") || argv[index + 1] === undefined) {
+      throw new Error(`Invalid argument near ${key ?? "end"}`);
+    }
+    args[key.slice(2)] = argv[index + 1];
+  }
+  for (const required of ["public", "fixtures", "out"]) {
+    if (!args[required]) throw new Error(`Missing --${required}`);
+  }
+  return args;
+}
+
+async function resolveFile(root, urlPath) {
+  const pathname = decodeURIComponent(new URL(urlPath, "http://local").pathname);
+  const relative = pathname.replace(/^\/+/, "");
+  const direct = path.resolve(root, relative);
+  if (!direct.startsWith(path.resolve(root) + path.sep) && direct !== path.resolve(root)) {
+    return null;
+  }
+  for (const candidate of [direct, path.join(direct, "index.html")]) {
+    try {
+      if ((await fs.stat(candidate)).isFile()) return candidate;
+    } catch {
+      // Try the next static resolution.
+    }
+  }
+  return null;
+}
+
+async function serve(root) {
+  const server = http.createServer(async (request, response) => {
+    if (!["GET", "HEAD"].includes(request.method ?? "")) {
+      response.writeHead(405).end();
+      return;
+    }
+    const file = await resolveFile(root, request.url ?? "/");
+    if (!file) {
+      response.writeHead(404).end();
+      return;
+    }
+    const body = await fs.readFile(file);
+    response.writeHead(200, {
+      "content-type": mimeTypes[path.extname(file).toLowerCase()] ?? "application/octet-stream",
+      "content-length": body.length,
+    });
+    response.end(request.method === "HEAD" ? undefined : body);
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return {
+    origin: `http://127.0.0.1:${server.address().port}`,
+    close: () => new Promise((resolve) => server.close(resolve)),
+  };
+}
+
+function blockRequests(origin) {
+  return async (route) => {
+    const request = route.request();
+    if (
+      request.url().startsWith(`${origin}/`) ||
+      request.url() === origin ||
+      request.url().startsWith("data:")
+    ) {
+      if (["GET", "HEAD"].includes(request.method())) await route.continue();
+      else await route.abort("blockedbyclient");
+      return;
+    }
+    if (request.url().startsWith("https://cdn.jsdelivr.net/npm/mermaid/")) {
+      await route.fulfill({ contentType: "text/javascript", body: "globalThis.mermaid={initialize(){}};" });
+      return;
+    }
+    await route.abort("blockedbyclient");
+  };
+}
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+async function contextFor(browser, origin, options = {}) {
+  const context = await browser.newContext({
+    serviceWorkers: "block",
+    viewport: { width: 1440, height: 900 },
+    ...options,
+  });
+  await context.route("**/*", blockRequests(origin));
+  return context;
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const fixtures = JSON.parse(await fs.readFile(args.fixtures, "utf8"));
+  const out = path.resolve(args.out);
+  await fs.mkdir(out, { recursive: true });
+  const server = await serve(path.resolve(args.public));
+  const results = [];
+
+  const record = async (engine, check, task) => {
+    try {
+      await task();
+      results.push({ engine, check, status: "PASS" });
+    } catch (error) {
+      results.push({
+        engine,
+        check,
+        status: "FAIL",
+        error: String(error).replaceAll(process.cwd(), "<workspace>"),
+      });
+    }
+  };
+
+  try {
+    for (const [engine, browserType] of Object.entries(engines)) {
+      let browser;
+      try {
+        browser = await browserType.launch({ headless: true });
+      } catch (error) {
+        results.push({ engine, check: "launch", status: "NOT RUN", error: String(error) });
+        continue;
+      }
+
+      try {
+        await record(engine, "desktop shell and Explore directory", async () => {
+          const context = await contextFor(browser, server.origin);
+          const page = await context.newPage();
+          const pageErrors = [];
+          page.on("pageerror", (error) => pageErrors.push(String(error)));
+          await page.goto(`${server.origin}/`, { waitUntil: "load" });
+          assert(await page.locator(".site-header").isVisible(), "Shared header is not visible");
+          assert(await page.locator(".home-explore-sidebar").isVisible(), "Desktop Explore sidebar is hidden");
+          assert(await page.locator(".desert-nav").count() === 0, "Legacy sidebar shell remains");
+          assert(await page.locator(".mobile-toggle").count() === 0, "Legacy mobile shell remains");
+
+          await page.locator('.site-header-nav a[href="/explore/"]').click();
+          await page.waitForURL(`${server.origin}/explore/`);
+          const hrefs = await page.locator(".explore-directory a[href]").evaluateAll((links) =>
+            [...new Set(links.map((link) => {
+              const href = link.getAttribute("href");
+              return href === "/" || href.endsWith("/") ? href : `${href}/`;
+            }))].sort(),
+          );
+          for (const required of [
+            "/posts/",
+            "/notes/",
+            "/responses/",
+            "/bookmarks/",
+            "/rsvp/",
+            "/reviews/",
+            "/media/",
+            "/streams/",
+            "/live/",
+            "/resources/presentations/",
+            "/resources/ai-memex/",
+            "/resume/",
+            "/archive/",
+            "/text/",
+          ]) {
+            assert(hrefs.includes(required), `Explore is missing ${required}`);
+          }
+          for (const href of hrefs) {
+            if (!href?.startsWith("/") || href.startsWith("//")) continue;
+            const response = await context.request.get(`${server.origin}${href}`);
+            assert(response.ok(), `Explore destination failed: ${href}`);
+          }
+          await page.screenshot({ path: path.join(out, `${engine}-desktop-explore.png`) });
+          assert(pageErrors.length === 0, `Page errors: ${pageErrors.join("; ")}`);
+          await context.close();
+        });
+
+        await record(engine, "mobile visibility and no horizontal overflow", async () => {
+          const context = await contextFor(browser, server.origin, {
+            viewport: { width: 320, height: 800 },
+          });
+          const page = await context.newPage();
+          await page.goto(`${server.origin}/`, { waitUntil: "load" });
+          assert(
+            (await page.locator(".home-explore-sidebar").count()) === 1,
+            "Homepage must contain one shared sidebar source",
+          );
+          assert(
+            !(await page.locator(".home-explore-sidebar").isVisible()),
+            "Homepage sidebar must be desktop-only",
+          );
+          assert(await page.locator(".site-header-nav").isVisible(), "Mobile header navigation is hidden");
+          const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2);
+          assert(!overflow, "Mobile page overflows horizontally");
+          await page.screenshot({ path: path.join(out, `${engine}-mobile-home.png`) });
+          await context.close();
+        });
+
+        await record(engine, "no-JS navigation and Appearance fallback", async () => {
+          const context = await contextFor(browser, server.origin, {
+            javaScriptEnabled: false,
+            viewport: { width: 390, height: 844 },
+          });
+          const page = await context.newPage();
+          await page.goto(`${server.origin}/`, { waitUntil: "load" });
+          await page.locator(".appearance-summary").click();
+          assert(await page.locator(".appearance-panel").isVisible(), "Native Appearance disclosure did not open");
+          assert(
+            await page.locator(".appearance-choice:disabled").count() === 5,
+            "No-JS Appearance controls are not safely disabled",
+          );
+          assert(await page.locator(".appearance-noscript").isVisible(), "No-JS fallback message is missing");
+          await page.locator('.site-header-nav a[href="/explore/"]').click();
+          await page.waitForURL(`${server.origin}/explore/`);
+          assert((await page.locator("body").innerText()).includes("Explore"), "No-JS Explore navigation failed");
+          await context.close();
+        });
+
+        await record(engine, "keyboard Appearance controls", async () => {
+          const context = await contextFor(browser, server.origin);
+          const page = await context.newPage();
+          await page.goto(`${server.origin}/`, { waitUntil: "load" });
+          const summary = page.locator(".appearance-summary");
+          await summary.focus();
+          await summary.press("Enter");
+          assert(await page.locator(".appearance-control").evaluate((node) => node.hasAttribute("open")), "Enter did not open Appearance");
+          const field = page.locator('[data-appearance-presentation="field"]');
+          await field.focus();
+          await field.press("Enter");
+          assert(await page.locator("html").getAttribute("data-presentation") === "field", "Keyboard Field selection failed");
+          await page.keyboard.press("Escape");
+          assert(!(await page.locator(".appearance-control").evaluate((node) => node.hasAttribute("open"))), "Escape did not close Appearance");
+          assert(await summary.evaluate((node) => node === document.activeElement), "Focus did not return to Appearance");
+          await context.close();
+        });
+
+        await record(engine, "legacy theme migration and system preference", async () => {
+          const context = await contextFor(browser, server.origin, { colorScheme: "dark" });
+          const page = await context.newPage();
+          await page.addInitScript(() => {
+            localStorage.setItem("theme", "dark");
+          });
+          await page.goto(`${server.origin}/`, { waitUntil: "load" });
+          assert(await page.locator("html").getAttribute("data-lighting") === "night", "Legacy dark theme did not migrate to night");
+          assert(await page.locator("html").getAttribute("data-theme") === "dark", "Migrated night theme was not applied");
+          assert(await page.evaluate(() => localStorage.getItem("lighting")) === "night", "Migrated lighting was not stored");
+          assert(await page.evaluate(() => localStorage.getItem("theme")) === null, "Legacy theme key was not removed");
+          await context.close();
+
+          const systemContext = await contextFor(browser, server.origin, { colorScheme: "dark" });
+          const systemPage = await systemContext.newPage();
+          await systemPage.goto(`${server.origin}/`, { waitUntil: "load" });
+          assert(await systemPage.locator("html").getAttribute("data-lighting") === "system", "Missing storage must use system lighting");
+          assert(await systemPage.locator("html").getAttribute("data-theme") === "dark", "Dark system preference was ignored");
+          await systemPage.emulateMedia({ colorScheme: "light" });
+          await systemPage.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "light");
+          await systemContext.close();
+        });
+
+        await record(engine, "denied storage and Field mode", async () => {
+          const context = await contextFor(browser, server.origin, {
+            colorScheme: "dark",
+            reducedMotion: "reduce",
+          });
+          const page = await context.newPage();
+          const pageErrors = [];
+          page.on("pageerror", (error) => pageErrors.push(String(error)));
+          await page.addInitScript(() => {
+            Object.defineProperty(window, "localStorage", {
+              configurable: true,
+              get() {
+                throw new DOMException("Storage denied", "SecurityError");
+              },
+            });
+          });
+          await page.goto(`${server.origin}/`, { waitUntil: "load" });
+          assert(await page.locator("html").getAttribute("data-theme") === "dark", "Denied storage broke system lighting");
+          await page.locator(".appearance-summary").click();
+          await page.locator('[data-appearance-presentation="field"]').click();
+          assert(await page.locator("html").getAttribute("data-presentation") === "field", "Field mode was not applied");
+          const effects = await page.locator(".site-header").evaluate((node) => {
+            const style = getComputedStyle(node);
+            return { backdrop: style.backdropFilter, shadow: style.boxShadow };
+          });
+          assert(effects.backdrop === "none", "Field header kept backdrop effects");
+          assert(effects.shadow === "none", "Field header kept shadow effects");
+          assert(pageErrors.length === 0, `Denied storage produced page errors: ${pageErrors.join("; ")}`);
+          await context.close();
+        });
+
+        await record(engine, "PR 00 route preservation", async () => {
+          const context = await contextFor(browser, server.origin);
+          for (const route of Object.values(fixtures.routes)) {
+            if (typeof route !== "string") continue;
+            const response = await context.request.get(`${server.origin}${route}`);
+            assert(response.ok(), `PR 00 route failed: ${route}`);
+          }
+          await context.close();
+        });
+      } finally {
+        await browser.close();
+      }
+    }
+  } finally {
+    await server.close();
+  }
+
+  const counts = Object.fromEntries(
+    ["PASS", "FAIL", "NOT RUN"].map((status) => [
+      status,
+      results.filter((result) => result.status === status).length,
+    ]),
+  );
+  const report = {
+    status: counts.FAIL || counts["NOT RUN"] || !results.length ? "FAIL" : "PASS",
+    counts,
+    results,
+  };
+  await fs.writeFile(path.join(out, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
+  console.log(report.status, counts);
+  process.exitCode = report.status === "PASS" ? 0 : 1;
+}
+
+main().catch((error) => {
+  console.error("ERROR", error);
+  process.exitCode = 1;
+});

@@ -133,80 +133,155 @@ let desktopSections : NavSection list =
     ]
 
 // ---------------------------------------------------------------------------
-// Desktop navigation rendering
+// Shared Explore model
 // ---------------------------------------------------------------------------
 
-let private renderNavLink (l: NavLink) =
-    a [_class "nav-link"; _href l.Href]
-        (match l.Icon with
-         | Some icon -> [ icon; Text l.Label ]
-         | None -> [ Text l.Label ])
+type ExploreLink =
+    { Href: string
+      Label: string }
 
-let private renderMenuEntry (e: NavMenuEntry) =
-    match e with
-    | MenuLink l -> a [_class "dropdown-item"; _href l.Href] [Text l.Label]
-    | MenuDivider -> div [_class "dropdown-divider"] []
+type ExploreSection =
+    { Title: string
+      Links: ExploreLink list }
 
-let private renderSection (section: NavSection) =
-    match section with
-    | LinkGroup links ->
-        div [_class "nav-section"] (links |> List.map renderNavLink)
-    | DropdownGroup(id, label, icon, entries) ->
-        div [_class "nav-section dropdown"] [
-            button [_class "nav-link dropdown-toggle"; attr "data-target" id] [
-                icon
-                Text label
-                dropdownArrow
-            ]
-            div [_class "dropdown-menu"; _id id] (entries |> List.map renderMenuEntry)
-        ]
+let private menuLinks entries =
+    entries
+    |> List.choose (fun entry ->
+        match entry with
+        | MenuLink link -> Some { Href = link.Href; Label = link.Label }
+        | MenuDivider -> None)
 
-/// The desktop sidebar navigation, rendered as the same XmlNode list the layout
-/// spreads into the page body.
-let desertNavigation : XmlNode list =
+let private desktopExploreGroups =
+    desktopSections
+    |> List.map (fun section ->
+        match section with
+        | LinkGroup links ->
+            "Start here",
+            links
+            |> List.map (fun link -> { Href = link.Href; Label = link.Label })
+        | DropdownGroup(_, label, _, entries) ->
+            label, menuLinks entries)
+
+let private registeredExploreGroups =
+    SiteDestinations.registeredPublicDestinations
+    |> List.map (fun destination ->
+        destination.Group,
+        { Href = destination.Href; Label = destination.Label })
+
+let private hrefKey href =
+    if href = "/" then "/" else href.TrimEnd('/')
+
+/// One deduplicated directory model used by /explore/ and the homepage sidebar.
+/// Desktop editorial navigation remains the first authority; the registered
+/// destination groups fill in specialized routes that are not header links.
+let exploreSections : ExploreSection list =
+    let groups = desktopExploreGroups @ (registeredExploreGroups |> List.groupBy fst |> List.map (fun (title, links) -> title, links |> List.map snd))
+    let groupTitles = groups |> List.map fst |> List.distinct
+    let mutable seen = Set.empty
+
+    groupTitles
+    |> List.map (fun title ->
+        let links =
+            groups
+            |> List.filter (fun (groupTitle, _) -> groupTitle = title)
+            |> List.collect snd
+            |> List.filter (fun link ->
+                let key = hrefKey link.Href
+                if seen.Contains key then false
+                else
+                    seen <- seen.Add key
+                    true)
+        { Title = title; Links = links })
+    |> List.filter (fun section -> not section.Links.IsEmpty)
+
+let private appearanceChoice kind value label =
+    button [
+        _class "appearance-choice"
+        _type "button"
+        attr kind value
+        attr "aria-pressed" "false"
+        attr "disabled" ""
+    ] [ Text label ]
+
+let siteHeader : XmlNode list =
     [
-        // Mobile toggle button (hidden on desktop)
-        button [
-            _class "mobile-toggle"
-            _id "mobile-nav-toggle"
-            attr "aria-label" "Toggle navigation menu"
-            attr "aria-expanded" "false"
-        ] [
-            div [_class "hamburger"] [
-                span [] []
-                span [] []
-                span [] []
+        a [_class "skip-link"; _href "#main-content"] [Text "Skip to main content"]
+        header [_class "site-header"; attr "role" "banner"] [
+            div [_class "site-header-inner"] [
+                a [_class "site-brand"; _href "/"; attr "aria-label" "Home"] [
+                    img [_src Constants.Avatar.displayPath; _alt ""; _width "32"; _height "32"]
+                    span [_class "site-brand-wordmark"] [Text Constants.Author.name]
+                ]
+                nav [_class "site-header-nav"; attr "aria-label" "Main navigation"] [
+                    a [_href "/explore/"] [Text "Explore"]
+                    a [_href "/search/"] [Text "Search"]
+                    a [_href "/feed/"] [Text "Subscribe"]
+                ]
+                tag "details" [_class "appearance-control"] [
+                    tag "summary" [_class "appearance-summary"] [Text "Appearance"]
+                    div [_class "appearance-panel"] [
+                        fieldset [] [
+                            legend [] [Text "Lighting"]
+                            div [_class "appearance-options"] [
+                                appearanceChoice "data-appearance-lighting" "system" "System"
+                                appearanceChoice "data-appearance-lighting" "day" "Day"
+                                appearanceChoice "data-appearance-lighting" "night" "Night"
+                            ]
+                        ]
+                        fieldset [] [
+                            legend [] [Text "Presentation"]
+                            div [_class "appearance-options"] [
+                                appearanceChoice "data-appearance-presentation" "standard" "Standard"
+                                appearanceChoice "data-appearance-presentation" "field" "Field"
+                            ]
+                        ]
+                        p [_class "appearance-status"; _id "appearance-status"; attr "aria-live" "polite"] [
+                            Text "System lighting · Standard presentation"
+                        ]
+                        tag "noscript" [] [
+                            p [_class "appearance-noscript"] [
+                                Text "Appearance preferences require JavaScript. Navigation remains available."
+                            ]
+                        ]
+                    ]
+                ]
             ]
         ]
+    ]
 
-        // Navigation overlay for mobile
-        div [_class "nav-overlay"; _id "nav-overlay"] []
+/// Compatibility name for callers that still spread the shared shell nodes.
+let desertNavigation = siteHeader
 
-        // Always-visible navigation sidebar (desktop) / slide-out (mobile)
-        nav [_class "desert-nav"; _id "sidebar-menu"; attr "role" "navigation"; attr "aria-label" "Main navigation"]
-            ([
-                // Brand/Header
-                div [_class "nav-brand"] [
-                    a [_href "/"; _class "brand-text"] [
-                        img [_src Constants.Avatar.displayPath; _alt "Luis Quintanilla avatar"; attr "loading" "lazy"]
-                        Text "Luis Quintanilla"
+let exploreDirectoryView : XmlNode =
+    section [_class "explore-directory"; attr "aria-labelledby" "explore-title"] [
+        header [_class "explore-directory-header"] [
+            p [_class "eyebrow"] [Text "Site directory"]
+            h1 [_id "explore-title"] [Text "Explore"]
+            p [] [Text "Browse every major section, collection, and specialized destination on the site."]
+        ]
+        div [_class "explore-directory-grid"] [
+            for exploreSection in exploreSections do
+                section [_class "explore-section"] [
+                    h2 [] [Text exploreSection.Title]
+                    ul [] [
+                        for link in exploreSection.Links do
+                            li [] [a [_href link.Href] [Text link.Label]]
                     ]
                 ]
-             ]
-             @ (desktopSections |> List.map renderSection)
-             @ [
-                // Theme Toggle
-                div [_class "theme-toggle"] [
-                    button [
-                        _class "theme-toggle-btn"
-                        _id "theme-toggle"
-                        attr "aria-label" "Toggle dark mode"
-                    ] [
-                        span [_id "theme-toggle-icon"] [Text "☀️"]
-                        span [] [Text "Theme"]
-                    ]
+        ]
+    ]
+
+let homeExploreSidebar : XmlNode =
+    aside [_class "home-explore-sidebar"; attr "aria-labelledby" "home-explore-title"] [
+        h2 [_id "home-explore-title"] [Text "Explore"]
+        for exploreSection in exploreSections do
+            div [_class "home-explore-group"] [
+                h3 [] [Text exploreSection.Title]
+                ul [] [
+                    for link in exploreSection.Links do
+                        li [] [a [_href link.Href] [Text link.Label]]
                 ]
-             ])
+            ]
     ]
 
 // ---------------------------------------------------------------------------
