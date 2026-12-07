@@ -13,7 +13,7 @@
     "check": "microformats",
     "before": "7410753bcfc43828f8847f67aeff063e0ecd51eda8f37e40257c346fde2d8048",
     "after": "8cf5eeddbde608804ae71a97a0382883a30c418f2d06f5879ca380244b0f1d2c",
-    "reason": "The cumulative approved stack changes homepage presentation and PR 05 replaces truncated card e-content with p-summary excerpts.",
+    "reason": "The cumulative approved stack changes homepage presentation and PR 05 replaces truncated card e-content with p-summary excerpts; details retain full e-content.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 05 browse previews"
   },
@@ -40,7 +40,7 @@
     "check": "references",
     "before": "25f4d2f89209170812305ed1c5fa7477de54cc2d9b136bb7791da7b50d69c2dd",
     "after": "6a430d73c9f6e7fe6711e2ecaefbea745ea3ac0eacd2b871ff406549dc40cfd5",
-    "reason": "Inherited from finalized PR 04: approved shared post actions add the QR download reference to the About page.",
+    "reason": "Inherited from finalized PR04: approved shared post actions add the QR download reference to the About page.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 04 shared actions"
   },
@@ -49,7 +49,7 @@
     "check": "bytes",
     "before": "830c1b5efdc86e431753596b974274b8f0095e8a1fa0c3f068f11184771c85d8",
     "after": "262e3b74bb813087b2fa9ee57cccc6c88987510701339275efb1b7e5460b6697",
-    "reason": "Inherited from finalized PR 04: the approved shared post action toolbar layout and focus treatments.",
+    "reason": "Inherited from finalized PR04: the approved shared post action toolbar layout and focus treatments.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 04 shared actions"
   }
