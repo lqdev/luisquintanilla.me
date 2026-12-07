@@ -274,7 +274,8 @@ async function main() {
                     waitUntil: "load",
                   });
                   const rootTheme = await page.locator("html").getAttribute("data-theme");
-                  if (rootTheme !== theme) {
+                  const expectedTheme = theme === "light" ? "day" : "night";
+                  if (rootTheme !== expectedTheme) {
                     throw new Error(`Theme was not applied: expected ${theme}, got ${rootTheme}`);
                   }
 
