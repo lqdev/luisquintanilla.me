@@ -25,5 +25,50 @@
     "reason": "PR 03 adds the visible Unsplash credit and exact approved Chicago/interests copy, replacing only the superseded display tagline.",
     "approved_by": "Desert Observatory PR 03 handoff",
     "ticket": "PR 03 profile pages"
+  },
+  {
+    "path": "index.html",
+    "check": "authored-body",
+    "before": "b39e1579d94c40b2c5a1aed86a14a2ccd9274aae5a487284d51ed1f24918158d",
+    "after": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "reason": "PR 05 replaces homepage full e-content card bodies with deterministic browse-only p-summary excerpts; detail pages and feeds remain unchanged.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 05 browse previews"
+  },
+  {
+    "path": "index.html",
+    "check": "microformats",
+    "before": "7410753bcfc43828f8847f67aeff063e0ecd51eda8f37e40257c346fde2d8048",
+    "after": "8cf5eeddbde608804ae71a97a0382883a30c418f2d06f5879ca380244b0f1d2c",
+    "reason": "The cumulative approved stack changes homepage presentation and PR 05 replaces truncated card e-content with p-summary excerpts.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 05 browse previews"
+  },
+  {
+    "path": "index.html",
+    "check": "references",
+    "before": "f72da5a7638266e1ba475b9d2245986c185c1d42d4caa54d93a449f507dd9c17",
+    "after": "27f01fb618d8ad0b8210a4cebb2a5933b70fe1701c6892c628a1d05b34e58cbe",
+    "reason": "The finalized parent stack adds approved profile assets and shared actions; PR 05 adds only authored review/media covers to browse cards.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 04-05 cumulative redesign"
+  },
+  {
+    "path": "index.html",
+    "check": "visible-text",
+    "before": "520f8a27d54dd1c6073c1244b47e16aaaf6a5c1e5ba7baff169146253a1025cb",
+    "after": "d0314ff38e8698b89df16c34924db56553becec305a09f5d03e99059da59573b",
+    "reason": "The cumulative approved stack changes profile presentation and PR 05 adds deterministic browse excerpt labels, metadata, and actions.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 04-05 cumulative redesign"
+  },
+  {
+    "path": "assets/css/custom/components.css",
+    "check": "bytes",
+    "before": "830c1b5efdc86e431753596b974274b8f0095e8a1fa0c3f068f11184771c85d8",
+    "after": "262e3b74bb813087b2fa9ee57cccc6c88987510701339275efb1b7e5460b6697",
+    "reason": "Inherited from finalized PR 04: the approved shared post action toolbar layout and focus treatments.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 04 shared actions"
   }
 ]

@@ -46,6 +46,10 @@ module UnifiedFeeds
         // for items actually rendered, so flag-off triggers no extra convertMdToHtml
         // (no global-counter perturbation; output stays byte-identical).
         BodyHtml: Lazy<string>
+        // Browse-only authored inputs. These never replace Content and are not consumed
+        // by feeds, protocols, or detail-page rendering.
+        AuthoredDescription: string option
+        SourceMarkdown: string option
     }
 
     /// Feed configuration for different feed types
@@ -120,6 +124,8 @@ module UnifiedFeeds
                 // Phase 5D: Default to None for non-media-primary content
                 MediaData = None
                 BodyHtml = lazy (MarkdownService.convertMdToCardHtml content)
+                AuthoredDescription = None
+                SourceMarkdown = Some content
             }
         | None -> None
     
@@ -526,27 +532,39 @@ module UnifiedFeeds
     /// callers supply the content-type identity, the core fields, and any extras.
     let private toUnified
         (contentType: string)
-        (getCore: FeedData<'T> -> string * string * string * string array) // title, content, date, tags
+        (getCore: FeedData<'T> -> string * string * string * string array * string option * string option) // title, content, date, tags, authored description, source markdown
         (getExtras: FeedData<'T> -> UnifiedExtras)
         (feedDataList: FeedData<'T> list) : UnifiedFeedItem list =
         feedDataList |> List.choose (fun feedData ->
             match feedData.RssXml with
             | Some rssXml ->
-                let (title, content, date, tags) = getCore feedData
+                let (title, content, date, tags, authoredDescription, sourceMarkdown) = getCore feedData
                 let url = match rssXml.Element(XName.Get "link") with | null -> "" | e -> e.Value
                 let extras = getExtras feedData
-                Some { Title = title; Content = content; Url = url; Date = date; ContentType = contentType; Tags = tags; RssXml = rssXml; ResponseType = extras.ResponseType; TargetUrl = extras.TargetUrl; UpdatedDate = extras.UpdatedDate; RsvpStatus = extras.RsvpStatus; ReviewData = extras.ReviewData; MediaData = extras.MediaData; BodyHtml = lazy (MarkdownService.convertMdToCardHtml content) }
+                Some { Title = title; Content = content; Url = url; Date = date; ContentType = contentType; Tags = tags; RssXml = rssXml; ResponseType = extras.ResponseType; TargetUrl = extras.TargetUrl; UpdatedDate = extras.UpdatedDate; RsvpStatus = extras.RsvpStatus; ReviewData = extras.ReviewData; MediaData = extras.MediaData; BodyHtml = lazy (MarkdownService.convertMdToCardHtml content); AuthoredDescription = authoredDescription; SourceMarkdown = sourceMarkdown }
             | None -> None)
 
     let convertPostsToUnified (feedDataList: FeedData<Post> list) : UnifiedFeedItem list =
         toUnified ContentTypes.Posts
-            (fun (fd: FeedData<Post>) -> fd.Content.Metadata.Title, fd.Content.Content, fd.Content.Metadata.Date, arrayTags fd.Content.Metadata.Tags)
+            (fun (fd: FeedData<Post>) ->
+                fd.Content.Metadata.Title,
+                fd.Content.Content,
+                fd.Content.Metadata.Date,
+                arrayTags fd.Content.Metadata.Tags,
+                Some fd.Content.Metadata.Description,
+                fd.Content.MarkdownSource)
             (fun _ -> defaultExtras)
             feedDataList
 
     let convertNotesToUnified (feedDataList: FeedData<Post> list) : UnifiedFeedItem list =
         toUnified ContentTypes.Notes
-            (fun (fd: FeedData<Post>) -> fd.Content.Metadata.Title, fd.Content.Content, fd.Content.Metadata.Date, arrayTags fd.Content.Metadata.Tags)
+            (fun (fd: FeedData<Post>) ->
+                fd.Content.Metadata.Title,
+                fd.Content.Content,
+                fd.Content.Metadata.Date,
+                arrayTags fd.Content.Metadata.Tags,
+                Some fd.Content.Metadata.Description,
+                fd.Content.MarkdownSource)
             (fun _ -> defaultExtras)
             feedDataList
     
@@ -574,7 +592,7 @@ module UnifiedFeeds
                 let updatedDate = if String.IsNullOrWhiteSpace(feedData.Content.Metadata.DateUpdated) then None else Some feedData.Content.Metadata.DateUpdated
                 // Phase 6A: Extract RSVP status for event responses
                 let rsvpStatus = feedData.Content.Metadata.RsvpStatus
-                Some { Title = title; Content = content; Url = url; Date = date; ContentType = contentType; Tags = tags; RssXml = rssXml; ResponseType = responseType; TargetUrl = targetUrl; UpdatedDate = updatedDate; RsvpStatus = rsvpStatus; ReviewData = None; MediaData = None; BodyHtml = lazy (ResponseProcessor.renderResponseCardBodyClean feedData.Content) }
+                Some { Title = title; Content = content; Url = url; Date = date; ContentType = contentType; Tags = tags; RssXml = rssXml; ResponseType = responseType; TargetUrl = targetUrl; UpdatedDate = updatedDate; RsvpStatus = rsvpStatus; ReviewData = None; MediaData = None; BodyHtml = lazy (ResponseProcessor.renderResponseCardBodyClean feedData.Content); AuthoredDescription = None; SourceMarkdown = feedData.Content.MarkdownSource }
             | None -> None)
     
     let convertResponseBookmarksToUnified (feedDataList: FeedData<Response> list) : UnifiedFeedItem list =
@@ -592,30 +610,54 @@ module UnifiedFeeds
                 let responseType = Some ContentTypes.Bookmark
                 let targetUrl = Some feedData.Content.Metadata.TargetUrl
                 let updatedDate = if String.IsNullOrWhiteSpace(feedData.Content.Metadata.DateUpdated) then None else Some feedData.Content.Metadata.DateUpdated
-                Some { Title = title; Content = content; Url = url; Date = date; ContentType = ContentTypes.Bookmarks; Tags = tags; RssXml = rssXml; ResponseType = responseType; TargetUrl = targetUrl; UpdatedDate = updatedDate; RsvpStatus = None; ReviewData = None; MediaData = None; BodyHtml = lazy (ResponseProcessor.renderResponseCardBodyClean feedData.Content) }
+                Some { Title = title; Content = content; Url = url; Date = date; ContentType = ContentTypes.Bookmarks; Tags = tags; RssXml = rssXml; ResponseType = responseType; TargetUrl = targetUrl; UpdatedDate = updatedDate; RsvpStatus = None; ReviewData = None; MediaData = None; BodyHtml = lazy (ResponseProcessor.renderResponseCardBodyClean feedData.Content); AuthoredDescription = None; SourceMarkdown = feedData.Content.MarkdownSource }
             | None -> None)
     
     let convertSnippetsToUnified (feedDataList: FeedData<Snippet> list) : UnifiedFeedItem list =
         toUnified ContentTypes.Snippets
-            (fun (fd: FeedData<Snippet>) -> fd.Content.Metadata.Title, fd.Content.Content, fd.Content.Metadata.CreatedDate, splitTags fd.Content.Metadata.Tags)
+            (fun (fd: FeedData<Snippet>) ->
+                fd.Content.Metadata.Title,
+                fd.Content.Content,
+                fd.Content.Metadata.CreatedDate,
+                splitTags fd.Content.Metadata.Tags,
+                None,
+                fd.Content.MarkdownSource)
             (fun _ -> defaultExtras)
             feedDataList
 
     let convertWikisToUnified (feedDataList: FeedData<Wiki> list) : UnifiedFeedItem list =
         toUnified ContentTypes.Wiki
-            (fun (fd: FeedData<Wiki>) -> fd.Content.Metadata.Title, fd.Content.Content, fd.Content.Metadata.LastUpdatedDate, splitTags fd.Content.Metadata.Tags)
+            (fun (fd: FeedData<Wiki>) ->
+                fd.Content.Metadata.Title,
+                fd.Content.Content,
+                fd.Content.Metadata.LastUpdatedDate,
+                splitTags fd.Content.Metadata.Tags,
+                None,
+                fd.Content.MarkdownSource)
             (fun _ -> defaultExtras)
             feedDataList
 
     let convertAiMemexToUnified (feedDataList: FeedData<AiMemex> list) : UnifiedFeedItem list =
         toUnified ContentTypes.AiMemex
-            (fun (fd: FeedData<AiMemex>) -> fd.Content.Metadata.Title, fd.Content.Content, fd.Content.Metadata.PublishedDate, splitTags fd.Content.Metadata.Tags)
+            (fun (fd: FeedData<AiMemex>) ->
+                fd.Content.Metadata.Title,
+                fd.Content.Content,
+                fd.Content.Metadata.PublishedDate,
+                splitTags fd.Content.Metadata.Tags,
+                Some fd.Content.Metadata.Description,
+                fd.Content.MarkdownSource)
             (fun _ -> defaultExtras)
             feedDataList
 
     let convertPresentationsToUnified (feedDataList: FeedData<Presentation> list) : UnifiedFeedItem list =
         toUnified ContentTypes.Presentations
-            (fun (fd: FeedData<Presentation>) -> fd.Content.Metadata.Title, fd.Content.Content, fd.Content.Metadata.Date, splitTags fd.Content.Metadata.Tags)
+            (fun (fd: FeedData<Presentation>) ->
+                fd.Content.Metadata.Title,
+                fd.Content.Content,
+                fd.Content.Metadata.Date,
+                splitTags fd.Content.Metadata.Tags,
+                None,
+                fd.Content.MarkdownSource)
             (fun _ -> defaultExtras)
             feedDataList
     
@@ -638,7 +680,8 @@ module UnifiedFeeds
                     else feedData.Content.Metadata.Tags
                 // Phase 5C: Get review metadata from cache for Schema.org integration in ActivityPub
                 let reviewData = ReviewProcessor.getReviewMetadata feedData.Content.FileName
-                Some { Title = title; Content = content; Url = url; Date = date; ContentType = ContentTypes.Reviews; Tags = tags; RssXml = rssXml; ResponseType = None; TargetUrl = None; UpdatedDate = None; RsvpStatus = None; ReviewData = reviewData; MediaData = None; BodyHtml = lazy content }
+                let authoredDescription = reviewData |> Option.bind (fun review -> review.Description)
+                Some { Title = title; Content = content; Url = url; Date = date; ContentType = ContentTypes.Reviews; Tags = tags; RssXml = rssXml; ResponseType = None; TargetUrl = None; UpdatedDate = None; RsvpStatus = None; ReviewData = reviewData; MediaData = None; BodyHtml = lazy content; AuthoredDescription = authoredDescription; SourceMarkdown = feedData.Content.MarkdownSource }
             | None -> None)
     
     let convertAlbumsToUnified (feedDataList: FeedData<Album> list) : UnifiedFeedItem list =
@@ -652,7 +695,14 @@ module UnifiedFeeds
                 let tags = if isNull feedData.Content.Metadata.Tags then [||] else feedData.Content.Metadata.Tags
                 // Phase 5D: Extract media data for media-primary content
                 let mediaData = MediaExtractor.extractPrimaryMedia content
-                Some { Title = title; Content = content; Url = url; Date = date; ContentType = ContentTypes.Media; Tags = tags; RssXml = rssXml; ResponseType = None; TargetUrl = None; UpdatedDate = None; RsvpStatus = None; ReviewData = None; MediaData = mediaData; BodyHtml = lazy (MarkdownService.convertMdToCardHtml content) }
+                let authoredDescription =
+                    if isNull feedData.Content.Metadata.Images || feedData.Content.Metadata.Images.Length = 0 then
+                        mediaData |> Option.bind (fun media -> media.Caption)
+                    else
+                        let image = feedData.Content.Metadata.Images.[0]
+                        if String.IsNullOrWhiteSpace(image.Description) then Some image.AltText
+                        else Some image.Description
+                Some { Title = title; Content = content; Url = url; Date = date; ContentType = ContentTypes.Media; Tags = tags; RssXml = rssXml; ResponseType = None; TargetUrl = None; UpdatedDate = None; RsvpStatus = None; ReviewData = None; MediaData = mediaData; BodyHtml = lazy (MarkdownService.convertMdToCardHtml content); AuthoredDescription = authoredDescription; SourceMarkdown = feedData.Content.MarkdownSource }
             | None -> None)
     
     let convertMarketplaceToUnified (feedDataList: FeedData<MarketplaceListing> list) : UnifiedFeedItem list =
@@ -665,18 +715,30 @@ module UnifiedFeeds
                 let date = feedData.Content.Metadata.Date
                 let tags = if isNull feedData.Content.Metadata.Tags then [||] else feedData.Content.Metadata.Tags
                 let mediaData = MediaExtractor.extractPrimaryMedia content
-                Some { Title = title; Content = content; Url = url; Date = date; ContentType = ContentTypes.Marketplace; Tags = tags; RssXml = rssXml; ResponseType = None; TargetUrl = None; UpdatedDate = None; RsvpStatus = None; ReviewData = None; MediaData = mediaData; BodyHtml = lazy (MarkdownService.convertMdToCardHtml content) }
+                Some { Title = title; Content = content; Url = url; Date = date; ContentType = ContentTypes.Marketplace; Tags = tags; RssXml = rssXml; ResponseType = None; TargetUrl = None; UpdatedDate = None; RsvpStatus = None; ReviewData = None; MediaData = mediaData; BodyHtml = lazy (MarkdownService.convertMdToCardHtml content); AuthoredDescription = Some feedData.Content.Metadata.Description; SourceMarkdown = feedData.Content.MarkdownSource }
             | None -> None)
     
     let convertAlbumCollectionsToUnified (feedDataList: FeedData<AlbumCollection> list) : UnifiedFeedItem list =
         toUnified ContentTypes.AlbumCollection
-            (fun (fd: FeedData<AlbumCollection>) -> fd.Content.Metadata.Title, fd.Content.Content, fd.Content.Metadata.Date, arrayTags fd.Content.Metadata.Tags)
+            (fun (fd: FeedData<AlbumCollection>) ->
+                fd.Content.Metadata.Title,
+                fd.Content.Content,
+                fd.Content.Metadata.Date,
+                arrayTags fd.Content.Metadata.Tags,
+                Some fd.Content.Metadata.Description,
+                fd.Content.MarkdownSource)
             (fun _ -> defaultExtras)
             feedDataList
 
     let convertPlaylistCollectionsToUnified (feedDataList: FeedData<PlaylistCollection> list) : UnifiedFeedItem list =
         toUnified ContentTypes.PlaylistCollection
-            (fun (fd: FeedData<PlaylistCollection>) -> fd.Content.Metadata.Title, fd.Content.Content, fd.Content.Metadata.Date, arrayTags fd.Content.Metadata.Tags)
+            (fun (fd: FeedData<PlaylistCollection>) ->
+                fd.Content.Metadata.Title,
+                fd.Content.Content,
+                fd.Content.Metadata.Date,
+                arrayTags fd.Content.Metadata.Tags,
+                fd.Content.Metadata.Description,
+                fd.Content.MarkdownSource)
             (fun _ -> defaultExtras)
             feedDataList
     
@@ -692,7 +754,7 @@ module UnifiedFeeds
                 let targetUrl = 
                     if String.IsNullOrWhiteSpace(feedData.Content.Metadata.BookmarkOf) then None
                     else Some feedData.Content.Metadata.BookmarkOf
-                Some { Title = title; Content = content; Url = url; Date = date; ContentType = ContentTypes.Bookmarks; Tags = tags; RssXml = rssXml; ResponseType = None; TargetUrl = targetUrl; UpdatedDate = None; RsvpStatus = None; ReviewData = None; MediaData = None; BodyHtml = lazy (MarkdownService.convertMdToCardHtml content) }
+                Some { Title = title; Content = content; Url = url; Date = date; ContentType = ContentTypes.Bookmarks; Tags = tags; RssXml = rssXml; ResponseType = None; TargetUrl = targetUrl; UpdatedDate = None; RsvpStatus = None; ReviewData = None; MediaData = None; BodyHtml = lazy (MarkdownService.convertMdToCardHtml content); AuthoredDescription = Some feedData.Content.Metadata.Description; SourceMarkdown = feedData.Content.MarkdownSource }
             | None -> None)
 
     // Convert bookmark responses (Response objects with bookmark type) to unified feed
@@ -707,5 +769,5 @@ module UnifiedFeeds
                 let content = feedData.CardHtml  // Use CardHtml to include target URL display
                 let date = feedData.Content.Metadata.DatePublished
                 let tags = if isNull feedData.Content.Metadata.Tags then [||] else feedData.Content.Metadata.Tags
-                Some { Title = title; Content = content; Url = url; Date = date; ContentType = ContentTypes.Bookmarks; Tags = tags; RssXml = rssXml; ResponseType = Some ContentTypes.Bookmark; TargetUrl = Some feedData.Content.Metadata.TargetUrl; UpdatedDate = None; RsvpStatus = None; ReviewData = None; MediaData = None; BodyHtml = lazy (ResponseProcessor.renderResponseCardBodyClean feedData.Content) }
+                Some { Title = title; Content = content; Url = url; Date = date; ContentType = ContentTypes.Bookmarks; Tags = tags; RssXml = rssXml; ResponseType = Some ContentTypes.Bookmark; TargetUrl = Some feedData.Content.Metadata.TargetUrl; UpdatedDate = None; RsvpStatus = None; ReviewData = None; MediaData = None; BodyHtml = lazy (ResponseProcessor.renderResponseCardBodyClean feedData.Content); AuthoredDescription = None; SourceMarkdown = feedData.Content.MarkdownSource }
             | None -> None)
