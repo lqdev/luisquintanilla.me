@@ -408,6 +408,17 @@ jobs:
             --baseline "$RUNNER_TEMP/redesign-b0-one" \
             --candidate _public \
             --report "$REPORT_DIR/timeline.json"
+      - name: Check Memex contract
+        if: always()
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        run: |
+          set -euo pipefail
+          python test-scripts/redesign/memex_contract.py \
+            --baseline "$RUNNER_TEMP/redesign-b0-one" \
+            --candidate _public \
+            --report "$REPORT_DIR/memex-contract.json"
       - name: Check content details
         if: always()
         working-directory: candidate

@@ -18,6 +18,7 @@ dotnet fsi test-scripts\test-content-details.fsx
 python test-scripts\redesign\content_details.py --public <candidate_public> --fixtures test-scripts\redesign\fixtures.json --report <artifact_dir>\content-details.json
 python test-scripts\redesign\routing.py --public <baseline_public> --config staticwebapp.config.json --report <artifact_dir>\routing.json
 python test-scripts\redesign\timeline_checks.py --baseline <baseline_public> --candidate <candidate_public> --report <artifact_dir>\timeline.json
+python test-scripts\redesign\memex_contract.py --baseline <baseline_public> --candidate <candidate_public> --report <artifact_dir>\memex-contract.json
 npm ci
 npx playwright install chromium firefox webkit
 node test-scripts\redesign\browser-checks.mjs --baseline <baseline_public> --candidate <candidate_public> --fixtures test-scripts\redesign\fixtures.json --out <artifact_dir>\browser
@@ -57,6 +58,10 @@ exact, reviewed parent-to-candidate exceptions when they are needed. The workflo
 baseline, parent, candidate checkout and source-tree hashes, generated-output hashes, and tool
 versions in the redesign evidence artifact.
 
+`memex_contract.py` compares the normalized graph JSON bytes and semantics, graph Turtle/JSON-LD,
+entry routes and types, authored entry content, provenance, backlinks, entities, and schemas. It
+also checks generated index filters and the graph's no-JavaScript list.
+
 `browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
 reports Chromium, Firefox, and WebKit independently. It checks the shared toolbar on each content
 type, delegated Copy and Share behavior, exact mocked Webmention requests, dynamic browse cards,
@@ -69,7 +74,9 @@ evidence set. The home and each filter's first static page contain 20 cards; old
 pages contain up to 100 cards to stay within the file limit without dropping timeline routes. The
 pager fetches each static HTML page and appends its cards. The browser check compares loaded item
 IDs with the IDs in that page. The timeline guard checks that the generated site stays below
-15,000 files, and CI stops at the Static Web Apps limit.
-Azure route headers/content negotiation, physical QR scans, screen-reader behavior, performance,
-and offline PWA behavior remain separate staged release gates. The candidate also runs at 200%
-zoom and uses Tab and Enter to open and close the detail-page QR disclosure.
+15,000 files, and CI stops at the Static Web Apps limit. AI Memex checks cover search, filters,
+graph selection, D3 controls, drag, pan, keyboard navigation, node routes, and the no-JavaScript
+list. A missing browser is `NOT RUN`, never a pass.
+The candidate also runs at 200% zoom and uses Tab and Enter to open and close the detail-page QR
+disclosure. Azure route headers/content negotiation, physical QR scans, screen-reader behavior,
+performance, and offline PWA behavior remain separate staged release gates.
