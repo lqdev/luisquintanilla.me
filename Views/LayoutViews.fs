@@ -257,9 +257,12 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
         | _ -> "AI Memex"
     
     div [ _class "mr-auto" ] [
-        article [ _class "h-entry individual-post ai-memex-entry" ] [
+        article [
+            _class "h-entry individual-post ai-memex-entry"
+            attr "data-entry-type" entryType
+        ] [
             header [ _class "post-header" ] [
-                div [ _class "ai-memex-type-badge" ] [
+                div [ _class $"ai-memex-type-badge ai-memex-type-{entryType}" ] [
                     span [ _class entryTypeIcon ] []
                     Text $" {entryTypeLabel}"
                 ]

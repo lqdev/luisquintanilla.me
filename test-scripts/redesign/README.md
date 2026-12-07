@@ -16,6 +16,7 @@ python test-scripts\redesign\content_details.py --public <candidate_public> --fi
 python test-scripts\redesign\compare.py --baseline <baseline_public_one> --candidate <baseline_public_two> --exceptions test-scripts\redesign\exceptions.json --report <artifact_dir>\b0-self.json
 python test-scripts\redesign\routing.py --public <baseline_public> --config staticwebapp.config.json --report <artifact_dir>\routing.json
 python test-scripts\redesign\timeline_checks.py --baseline <baseline_public> --candidate <candidate_public> --report <artifact_dir>\timeline.json
+python test-scripts\redesign\memex_contract.py --baseline <baseline_public> --candidate <candidate_public> --report <artifact_dir>\memex-contract.json
 npm ci
 npx playwright install chromium firefox webkit
 node test-scripts\redesign\browser-checks.mjs --baseline <baseline_public> --candidate <candidate_public> --fixtures test-scripts\redesign\fixtures.json --out <artifact_dir>\browser
@@ -31,6 +32,10 @@ contain, including reviews with and without covers and self-origin response targ
 `content_details.py` checks the real generated detail and index routes, shared action toolbar,
 review cover grid, multi-asset media gallery, authored code, tables, and custom media blocks.
 
+`memex_contract.py` compares the normalized graph JSON bytes and semantics, graph Turtle/JSON-LD,
+entry routes and types, authored entry content, provenance, backlinks, entities, and schemas. It
+also checks generated index filters and the graph's no-JavaScript list.
+
 `browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
 reports Chromium, Firefox, and WebKit independently. It checks the shared toolbar on each content
 type, delegated Copy and Share behavior, exact mocked Webmention requests, dynamic browse cards,
@@ -39,7 +44,9 @@ pixels. Chromium also decodes every generated per-page QR. A missing browser is 
 pass.
 PR06 adds generated-registry, pinned-order, stable chronology, page/filter union, static fallback,
 bounded auto-load, history/scroll, no-JS, keyboard, date-group merge, and Featured checks to that
-evidence set.
-Azure route headers/content negotiation, physical QR scans, screen-reader behavior, performance,
-and offline PWA behavior remain separate staged release gates. The candidate also runs at 200%
-zoom and uses Tab and Enter to open and close the detail-page QR disclosure.
+evidence set. AI Memex checks cover search, filters, graph selection, D3 controls, drag, pan,
+keyboard navigation, node routes, and the no-JavaScript list. A missing browser is `NOT RUN`, never
+a pass.
+The candidate also runs at 200% zoom and uses Tab and Enter to open and close the detail-page QR
+disclosure. Azure route headers/content negotiation, physical QR scans, screen-reader behavior,
+performance, and offline PWA behavior remain separate staged release gates.
