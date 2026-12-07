@@ -42,6 +42,15 @@ module AssetsBuilder
                     File.Copy(file, destFile, true))
         )
 
+        // Keep the text-only stylesheet at the route referenced by
+        // Layouts.textOnlyLayout while storing its source with the other CSS.
+        let textOnlyAssetsPath = Path.Join(outputDir, "text", "assets")
+        Directory.CreateDirectory(textOnlyAssetsPath) |> ignore
+        File.Copy(
+            Path.Join(srcDir, "css", "text-only.css"),
+            Path.Join(textOnlyAssetsPath, "text-only.css"),
+            true)
+
         // Copy other static directories at root level
         let staticDirectories = [
             "assets/images"
