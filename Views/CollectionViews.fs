@@ -643,11 +643,9 @@ let albumCollectionDetailView (albumCollection: AlbumCollection) (processedConte
             rawText processedContent
         ]
         footer [ _class "post-footer content-detail__footer" ] [
-            div [ _class "post-actions-added" ] [
-                let permalink = $"/collections/albums/{albumCollection.FileName}/"
-                contentActionsToolbar permalink permalink
-                webmentionForm
-            ]
+            let permalink = $"/collections/albums/{albumCollection.FileName}/"
+            contentActionsToolbar permalink permalink
+            webmentionForm
         ]
     ]
 
@@ -670,11 +668,9 @@ let playlistCollectionDetailView (playlistCollection: PlaylistCollection) (proce
             rawText processedContent
         ]
         footer [ _class "post-footer content-detail__footer" ] [
-            div [ _class "post-actions-added" ] [
-                let permalink = $"/collections/playlists/{playlistCollection.FileName}/"
-                contentActionsToolbar permalink permalink
-                webmentionForm
-            ]
+            let permalink = $"/collections/playlists/{playlistCollection.FileName}/"
+            contentActionsToolbar permalink permalink
+            webmentionForm
         ]
     ]
 

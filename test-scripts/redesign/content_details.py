@@ -119,9 +119,36 @@ def validate_collection_response_controls(detail, soup, name):
         fail(f"{name}: expected one Respond action targeting #respond")
     if len(soup.select('[id="respond"]')) != 1:
         fail(f"{name}: expected one #respond target")
-    forms = soup.select(f'form[action="{WEBMENTION_ENDPOINT}"]')
-    if len(forms) != 1:
-        fail(f"{name}: expected one Webmention form, found {len(forms)}")
+    response_forms = detail.select(".response-form")
+    if len(response_forms) != 1:
+        fail(f"{name}: expected one response form container, found {len(response_forms)}")
+    forms = response_forms[0].select("form")
+    if len(forms) != 1 or forms[0].get("action") != WEBMENTION_ENDPOINT:
+        fail(f"{name}: expected one Webmention form targeting {WEBMENTION_ENDPOINT}")
+
+    form = forms[0]
+    if form.get("method", "").upper() != "POST":
+        fail(f"{name}: Webmention form must use POST")
+    if form.get("enctype") != "application/x-www-form-urlencoded":
+        fail(f"{name}: Webmention form must use URL-encoded fields")
+    named_fields = form.select("input[name], select[name], textarea[name], button[name]")
+    if [field.get("name") for field in named_fields] != ["source", "target"]:
+        fail(f"{name}: Webmention form must preserve source and target fields")
+    source_fields = form.select('input[name="source"]')
+    if (
+        len(source_fields) != 1
+        or source_fields[0].get("type") != "url"
+        or not source_fields[0].has_attr("required")
+    ):
+        fail(f"{name}: Webmention source must be a required URL")
+    target_fields = form.select('input[name="target"]')
+    if (
+        len(target_fields) != 1
+        or target_fields[0].get("type") != "hidden"
+        or target_fields[0].get("id") != "webmention-target"
+        or not target_fields[0].has_attr("readonly")
+    ):
+        fail(f"{name}: Webmention target must remain a read-only hidden field")
 
 
 def validate_detail(public, name, route, kind):

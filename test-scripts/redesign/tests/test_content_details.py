@@ -18,6 +18,14 @@ from content_details import (
 ACTION_ROUTE = "/bookmarks/example/"
 IDENTITY_ROUTE = "/responses/example/"
 IDENTITY_URL = "https://lqdev.me" + IDENTITY_ROUTE
+WEBMENTION_FORM_HTML = """
+<form action="https://webmentions.lqdev.tech/api/inbox" method="POST"
+  enctype="application/x-www-form-urlencoded">
+  <input type="url" name="source" required>
+  <input type="submit" value="Send">
+  <input type="hidden" name="target" id="webmention-target" readonly>
+</form>
+"""
 
 
 def action_detail(route):
@@ -137,13 +145,12 @@ class DetailActionRouteTests(unittest.TestCase):
 
 class CollectionResponseControlTests(unittest.TestCase):
     def test_collection_has_one_respond_action_target_and_webmention_form(self):
-        document = """
+        document = f"""
         <article class="content-detail--album">
           <div class="content-actions-toolbar">
             <a class="respond-action-btn" href="#respond">Respond</a>
           </div>
-          <form action="https://webmentions.lqdev.tech/api/inbox"></form>
-          <div id="respond"></div>
+          <div id="respond" class="response-form">{WEBMENTION_FORM_HTML}</div>
         </article>
         """
         soup = BeautifulSoup(document, "html.parser")
@@ -151,14 +158,13 @@ class CollectionResponseControlTests(unittest.TestCase):
         validate_collection_response_controls(detail, soup, "album")
 
     def test_duplicate_collection_respond_control_fails(self):
-        document = """
+        document = f"""
         <article class="content-detail--playlist">
           <div class="content-actions-toolbar">
             <a class="respond-action-btn" href="#respond">Respond</a>
             <a class="respond-action-btn" href="#respond">Respond again</a>
           </div>
-          <form action="https://webmentions.lqdev.tech/api/inbox"></form>
-          <div id="respond"></div>
+          <div id="respond" class="response-form">{WEBMENTION_FORM_HTML}</div>
         </article>
         """
         soup = BeautifulSoup(document, "html.parser")
@@ -168,14 +174,15 @@ class CollectionResponseControlTests(unittest.TestCase):
             )
 
     def test_duplicate_collection_form_fails(self):
-        document = """
+        document = f"""
         <article class="content-detail--album">
           <div class="content-actions-toolbar">
             <a class="respond-action-btn" href="#respond">Respond</a>
           </div>
-          <form action="https://webmentions.lqdev.tech/api/inbox"></form>
-          <form action="https://webmentions.lqdev.tech/api/inbox"></form>
-          <div id="respond"></div>
+          <div id="respond" class="response-form">
+            {WEBMENTION_FORM_HTML}
+            {WEBMENTION_FORM_HTML}
+          </div>
         </article>
         """
         soup = BeautifulSoup(document, "html.parser")
@@ -185,13 +192,12 @@ class CollectionResponseControlTests(unittest.TestCase):
             )
 
     def test_duplicate_collection_respond_target_fails(self):
-        document = """
+        document = f"""
         <article class="content-detail--playlist">
           <div class="content-actions-toolbar">
             <a class="respond-action-btn" href="#respond">Respond</a>
           </div>
-          <form action="https://webmentions.lqdev.tech/api/inbox"></form>
-          <div id="respond"></div>
+          <div id="respond" class="response-form">{WEBMENTION_FORM_HTML}</div>
           <div id="respond"></div>
         </article>
         """
@@ -199,6 +205,24 @@ class CollectionResponseControlTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "one #respond target"):
             validate_collection_response_controls(
                 soup.select_one(".content-detail--playlist"), soup, "playlist"
+            )
+
+    def test_mutated_collection_webmention_fields_fail(self):
+        mutated_form = WEBMENTION_FORM_HTML.replace(
+            'name="target"', 'name="wrong-target"'
+        )
+        document = f"""
+        <article class="content-detail--album">
+          <div class="content-actions-toolbar">
+            <a class="respond-action-btn" href="#respond">Respond</a>
+          </div>
+          <div id="respond" class="response-form">{mutated_form}</div>
+        </article>
+        """
+        soup = BeautifulSoup(document, "html.parser")
+        with self.assertRaisesRegex(AssertionError, "source and target fields"):
+            validate_collection_response_controls(
+                soup.select_one(".content-detail--album"), soup, "album"
             )
 
 
