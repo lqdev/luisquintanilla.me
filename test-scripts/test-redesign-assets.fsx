@@ -224,10 +224,10 @@ check "font CSS references only self-hosted WOFF2 paths"
 
 let tokenCss = File.ReadAllText("_public/assets/css/custom/desert-observatory-tokens.css")
 let mainCss = File.ReadAllText("_public/assets/css/custom/main.css")
-check "PR 01 does not activate font definitions in the current theme"
-    (not (mainCss.Contains("alegreya.css")))
-check "PR 01 does not activate Observatory tokens in the current theme"
-    (not (mainCss.Contains("desert-observatory-tokens.css")))
+check "PR 02 activates the approved font definitions"
+    (mainCss.Contains("alegreya.css"))
+check "PR 02 activates the Observatory token exports"
+    (mainCss.Contains("desert-observatory-tokens.css"))
 check "token CSS covers all four approved appearances"
     (tokenCss.Contains("[data-theme=\"night\"]")
      && tokenCss.Contains("[data-theme=\"day\"]")
