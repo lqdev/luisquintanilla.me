@@ -20,7 +20,9 @@ let private emptyNode = rawText ""
 
 let private safeMediaUrl (value: string) =
     if String.IsNullOrWhiteSpace(value) then false
-    elif value.StartsWith("/", StringComparison.Ordinal) then true
+    elif value.StartsWith("/", StringComparison.Ordinal)
+         && not (value.StartsWith("//", StringComparison.Ordinal)) then
+        true
     else
         match Uri.TryCreate(value, UriKind.Absolute) with
         | true, uri -> uri.Scheme = Uri.UriSchemeHttp || uri.Scheme = Uri.UriSchemeHttps
