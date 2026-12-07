@@ -213,9 +213,17 @@ module Layouts
                     navElement
 
                 main [attr "role" "main"; _class "main-content"; _id "main-content"] [
-                    div [_class "content-wrapper"] [
-                        rawText content
-                    ]
+                    if metadata.CanonicalPath = "/" then
+                        div [_class "home-page-layout"] [
+                            div [_class "content-wrapper home-page-content"] [
+                                rawText content
+                            ]
+                            Navigation.homeExploreSidebar
+                        ]
+                    else
+                        div [_class "content-wrapper"] [
+                            rawText content
+                        ]
                 ]
 
                 for scr in scripts do

@@ -16,6 +16,7 @@ open HomepageBuilder
 open BlogArchiveBuilder
 open RollsBuilder
 open StaticPagesBuilder
+open ExplorePageBuilder
 open GenericBuilder
 open WebmentionService
 open Domain
@@ -40,17 +41,9 @@ let main argv =
 
     // Build static pages
     // buildHomePage posts feedNotes responses  // Traditional homepage - replaced by timeline
-    buildAboutPage ()
-    buildCollectionsPage ()
-    buildContactPage ()
-    buildSearchPage ()
+    buildRegisteredStaticPages ()
+    buildExplorePage ()
     buildDirectoryPage ()
-    buildStarterPackPage ()
-    buildTravelGuidesPage ()
-    buildIRLStackPage ()
-    buildColophonPage ()
-    buildToolsPage ()
-    buildOnlineRadioPage ()
     buildResumePage ()
 
     // =============================================================================
@@ -298,9 +291,6 @@ let main argv =
     // =============================================================================
     let loadedCollections = buildUnifiedCollections ()
     buildDirectoryIndex loadedCollections
-
-    // Build event page
-    buildEventPage ()
 
     // Build livestream pages
     buildLiveStreamPage ()

@@ -165,6 +165,30 @@ class CompareTests(unittest.TestCase):
         (self.candidate / "design.html").write_text(HTML)
         self.assertEqual(self.run_compare()["new_paths"], ["design.html"])
 
+    def test_shared_shell_change_is_classified_without_weakening_content(self):
+        old = '<a rel="me" href="https://example.test/profile">Profile</a>'
+        baseline_shell = '<nav class="desert-nav"><a href="/old/">Old</a></nav>'
+        candidate_shell = (
+            '<header class="site-header"><a href="/explore/">Explore</a></header>'
+        )
+        (self.base / "index.html").write_text(
+            HTML.replace(old, baseline_shell + old)
+        )
+        (self.candidate / "index.html").write_text(
+            HTML.replace(old, candidate_shell + old)
+        )
+        report = self.run_compare()
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["approved_shell_change_count"], 1)
+
+        (self.candidate / "index.html").write_text(
+            HTML.replace(
+                old,
+                candidate_shell + old.replace("Profile", "Changed profile"),
+            )
+        )
+        self.assertEqual(self.run_compare()["status"], "FAIL")
+
 
 if __name__ == "__main__":
     unittest.main()
