@@ -275,6 +275,7 @@ def remove_action_chrome(soup):
     for selector in (
         ".post-actions-added",
         ".post-actions-toolbar",
+        ".content-actions-toolbar--passive",
         ".copy-permalink-btn, .web-share-btn, .qr-code-disclosure",
         ".permalink-section > a.u-url, .permalink-info > a.u-url, "
         "a.u-url.text-decoration-none",
