@@ -38,7 +38,8 @@ jobs:
             test-atproto-response-mapping \
             test-atproto-media \
             test-follow-yaml \
-            test-docs-integrity; do
+            test-docs-integrity \
+            test-redesign-assets; do
             dotnet fsi "test-scripts/$script.fsx"
           done
           node test-scripts/test-follow-choice.js
