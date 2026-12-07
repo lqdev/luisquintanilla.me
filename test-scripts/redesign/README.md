@@ -56,3 +56,7 @@ performance, and offline PWA behavior remain separate staged release gates.
 speaker notes, resources, hash state, keyboard/touch navigation, fullscreen/overview/print behavior,
 and CSS scope. Existing decks remain on the existing black Reveal theme. No branded presentation
 theme is enabled in this change because that requires a safe author opt-in in presentation metadata.
+
+[RELEASE-VALIDATION.md](RELEASE-VALIDATION.md) records the cumulative PR 12 matrix, evidence
+format, parent-handoff requirements, and final reporting rules. It is a plan until PR 12 is rebased
+onto the finalized PR 11 branch.
