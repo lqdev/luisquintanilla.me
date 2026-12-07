@@ -10,6 +10,13 @@ type ProgressiveBrowseItem =
     { contentType: string
       html: string }
 
+type TimelineBrowseContext =
+    { Id: string
+      FilterKey: string
+      DateKey: string
+      Url: string
+      ShowDate: bool }
+
 let private sanitizeTagForUrl (tag: string) =
     tag.Replace("#", "sharp").Replace("/", "-").Replace(" ", "-").Replace("\"", "")
 
@@ -90,17 +97,34 @@ let private pinIndicator =
         span [ _class "pin-label" ] [ escapedText "Pinned" ]
     ]
 
-let renderCard (model: BrowseCardModel) =
+let private renderCardWithContext
+    (model: BrowseCardModel)
+    (timelineContext: TimelineBrowseContext option)
+    =
+    let showDate =
+        match timelineContext with
+        | Some context -> context.ShowDate
+        | None -> true
+
     article [
         _class (if model.IsPinned then "h-entry content-card browse-card pinned-post" else "h-entry content-card browse-card")
+        if timelineContext.IsSome then
+            _id timelineContext.Value.Id
         attr "data-type" model.ContentType
+        if timelineContext.IsSome then
+            attr "data-filter-key" timelineContext.Value.FilterKey
+            attr "data-date-key" timelineContext.Value.DateKey
+            attr "data-url" timelineContext.Value.Url
         attr "data-date" model.Date
     ] [
         if model.IsPinned then pinIndicator
 
         header [ _class "card-header" ] [
             time [
-                _class "dt-published publication-date"
+                _class (
+                    if showDate then "dt-published publication-date"
+                    else "dt-published publication-date microformat-hidden"
+                )
                 attr "datetime" model.Date
             ] [ escapedText model.DisplayDate ]
             div [ _class "content-type-info" ] [
@@ -153,5 +177,14 @@ let renderCard (model: BrowseCardModel) =
         ]
     ]
 
+let renderCard (model: BrowseCardModel) =
+    renderCardWithContext model None
+
+let renderTimelineCard (model: BrowseCardModel) (context: TimelineBrowseContext) =
+    renderCardWithContext model (Some context)
+
 let renderCardHtml (model: BrowseCardModel) =
     RenderView.AsString.xmlNode (renderCard model)
+
+let renderTimelineCardHtml (model: BrowseCardModel) (context: TimelineBrowseContext) =
+    RenderView.AsString.xmlNode (renderTimelineCard model context)

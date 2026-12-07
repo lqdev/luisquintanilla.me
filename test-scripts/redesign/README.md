@@ -13,6 +13,7 @@ python -m unittest discover -s test-scripts\redesign\tests -v
 python test-scripts\redesign\inventory.py --public <baseline_public> --baseline-sha <40-char-sha> --input-snapshot-sha <input-hash> --out test-scripts\redesign\fixtures.json
 python test-scripts\redesign\compare.py --baseline <baseline_public_one> --candidate <baseline_public_two> --exceptions test-scripts\redesign\exceptions.json --report <artifact_dir>\b0-self.json
 python test-scripts\redesign\routing.py --public <baseline_public> --config staticwebapp.config.json --report <artifact_dir>\routing.json
+python test-scripts\redesign\timeline_checks.py --baseline <baseline_public> --candidate <candidate_public> --report <artifact_dir>\timeline.json
 npm ci
 npx playwright install chromium firefox webkit
 node test-scripts\redesign\browser-checks.mjs --baseline <baseline_public> --candidate <candidate_public> --fixtures test-scripts\redesign\fixtures.json --out <artifact_dir>\browser
@@ -25,8 +26,12 @@ proof of browser interaction or host response behavior.
 
 `browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
 reports Chromium, Firefox, and WebKit independently. It checks the shared toolbar on each content
-type, delegated Copy and Share behavior, exact mocked Webmention requests, dynamic timeline cards,
+type, delegated Copy and Share behavior, exact mocked Webmention requests, dynamic browse cards,
 native no-JavaScript QR disclosure and download, and offline QR decoding at 160, 240, 320, and 740
 pixels. Chromium also decodes every generated per-page QR. A missing browser is `NOT RUN`, never a
-pass. Azure route headers/content negotiation, physical QR scans, screen-reader behavior,
-performance, and offline PWA behavior remain separate staged release gates.
+pass.
+PR06 adds generated-registry, pinned-order, stable chronology, page/filter union, static fallback,
+bounded auto-load, history/scroll, no-JS, keyboard, date-group merge, and Featured checks to that
+evidence set.
+Azure route headers/content negotiation, physical QR scans, screen-reader behavior, performance,
+and offline PWA behavior remain separate staged release gates.

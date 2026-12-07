@@ -184,37 +184,184 @@ async function assertLazyBrowseType(page, filterType, metadataSelector) {
   await filter.click();
   await page.waitForTimeout(500);
 
-  const loadMore = page.locator("#loadMoreBtn");
-  const expectedType = page.locator(
-    `#progressiveContent .browse-type-marker[data-type="${filterType}"]`,
-  );
-  if (!(await expectedType.count())
-      && (await loadMore.count()) === 1
-      && (await loadMore.isVisible())) {
-    await loadMore.click({ force: true });
-  }
-  await page.waitForTimeout(700);
-
-  const lazyCards = page.locator("#progressiveContent .browse-card");
+  const lazyCards = page.locator("#timelineItems .browse-card");
   if (!(await lazyCards.count())) {
-    throw new Error(`No lazy ${filterType} browse cards were appended`);
+    throw new Error(`No ${filterType} browse cards were rendered`);
   }
   const typedCard = lazyCards.filter({
     has: page.locator(`.browse-type-marker[data-type="${filterType}"]`),
   }).first();
   if (!(await typedCard.count())) {
-    throw new Error(`Lazy ${filterType} card used a different type projection`);
+    throw new Error(`${filterType} card used a different type projection`);
   }
   if (!(await typedCard.locator(".browse-type-icon").count())) {
-    throw new Error(`Lazy ${filterType} card has no type icon`);
+    throw new Error(`${filterType} card has no type icon`);
   }
   if (!(await typedCard.locator(".copy-permalink-btn").count())
       || !(await typedCard.locator(".web-share-btn").count())
       || !(await typedCard.locator(".qr-code-disclosure").count())) {
-    throw new Error(`Lazy ${filterType} card is missing shared actions`);
+    throw new Error(`${filterType} card is missing shared actions`);
   }
   if (metadataSelector && !(await typedCard.locator(metadataSelector).count())) {
-    throw new Error(`Lazy ${filterType} card is missing authored metadata`);
+    throw new Error(`${filterType} card is missing authored metadata`);
+  }
+}
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+async function timelineInteractionChecks(browser, server, candidateRoot, out, engineName) {
+  for (const viewport of [[1440, 900], [390, 844]]) {
+    const label = `${viewport[0]}x${viewport[1]}`;
+    const context = await browser.newContext({
+      viewport: { width: viewport[0], height: viewport[1] },
+      serviceWorkers: "block",
+      colorScheme: "dark",
+    });
+    await context.route("**/*", routeBlocker(server.origin));
+    const page = await context.newPage();
+
+    await page.goto(`${server.origin}/?campaign=keep#timeline`, { waitUntil: "load" });
+    assert((await page.locator(".content-card").count()) === 20, "Expected 20 initial items");
+    assert(
+      (await page.locator('script[type="application/json"]').count()) === 0,
+      "Homepage embedded an all-content payload",
+    );
+    await page.screenshot({
+      path: path.join(out, `candidate-${engineName}-${label}-timeline-20.png`),
+      fullPage: false,
+    });
+
+    const postsFilter = page.locator('.filter-btn[data-filter="posts"]');
+    await postsFilter.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll(".content-card").length === 20 &&
+        [...document.querySelectorAll(".content-card")].every(
+          (card) => card.dataset.filterKey === "posts",
+        ),
+    );
+    const filteredUrl = new URL(page.url());
+    assert(filteredUrl.pathname === "/", "Enhanced filter did not return to the home route");
+    assert(
+      filteredUrl.searchParams.get("campaign") === "keep"
+        && filteredUrl.searchParams.get("filter") === "posts"
+        && filteredUrl.hash === "#timeline",
+      "Enhanced filter did not preserve query and fragment state",
+    );
+    assert(
+      await page.evaluate(() => {
+        const cards = [...document.querySelectorAll(".content-card")];
+        return new Set(cards.map((card) => card.id)).size === cards.length &&
+          cards.every((card) =>
+            card.querySelector(".title-link")?.getAttribute("href") === card.dataset.url,
+          );
+      }),
+      "Enhanced entries did not preserve stable IDs and canonical actions",
+    );
+
+    await page.goBack();
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll(".content-card").length === 20 &&
+        document.querySelector('.filter-btn[data-filter="all"]')
+          ?.getAttribute("aria-current") === "page",
+    );
+    await page.goForward();
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll(".content-card").length === 20 &&
+        [...document.querySelectorAll(".content-card")].every(
+          (card) => card.dataset.filterKey === "posts",
+        ),
+    );
+
+    await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 40);
+    await page.waitForTimeout(500);
+    await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    assert(
+      (await page.locator(".content-card").count()) === 40,
+      "Intersection loading appended more than one automatic batch",
+    );
+
+    await page.locator("#loadMoreBtn").click();
+    await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 60);
+    await page.screenshot({
+      path: path.join(out, `candidate-${engineName}-${label}-timeline-paged.png`),
+      fullPage: false,
+    });
+
+    await page.evaluate(() => window.scrollTo(0, 1200));
+    await page.waitForTimeout(100);
+    const savedScroll = await page.evaluate(() => window.scrollY);
+    await page.evaluate(() =>
+      document.querySelector('.filter-btn[data-filter="notes"]').click(),
+    );
+    await page.waitForFunction(() =>
+      document.querySelector(".content-card")?.dataset.filterKey === "notes",
+    );
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 60);
+    await page.waitForTimeout(500);
+    assert(
+      Math.abs((await page.evaluate(() => window.scrollY)) - savedScroll) < 100,
+      "Back did not restore the prior timeline scroll position",
+    );
+    await page.goForward();
+    await page.waitForFunction(() =>
+      document.querySelector(".content-card")?.dataset.filterKey === "notes",
+    );
+    await page.locator("body > footer").scrollIntoViewIfNeeded();
+    assert(await page.locator("body > footer").isVisible(), "Footer is unreachable");
+
+    await page.goto(`${server.origin}/?filter=not-a-real-filter&campaign=keep#deep`);
+    await page.waitForFunction(
+      () => document.querySelector("#timelineEmpty")?.textContent.trim() === "No entries found.",
+    );
+    assert(await page.locator("#timelineEmpty").isVisible(), "Missing exact empty state");
+
+    const pageThree = JSON.parse(
+      await fs.readFile(path.join(candidateRoot, "timeline", "all", "page-3.json"), "utf8"),
+    );
+    const pageFour = JSON.parse(
+      await fs.readFile(path.join(candidateRoot, "timeline", "all", "page-4.json"), "utf8"),
+    );
+    const boundaryDate =
+      pageThree.items.at(-1).dateKey === pageFour.items[0].dateKey
+        ? pageThree.items.at(-1).dateKey
+        : null;
+    assert(boundaryDate, "Fixture is missing its duplicate-day page boundary");
+    await page.goto(`${server.origin}/timeline/all/page/3/`, { waitUntil: "load" });
+    await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 40);
+    assert(
+      (await page.locator(
+        `.timeline-date-group[data-date-key="${boundaryDate}"]`,
+      ).count()) === 1,
+      "Same-day groups duplicated across an appended page boundary",
+    );
+
+    await page.goto(`${server.origin}/`, { waitUntil: "load" });
+    await page.locator('.filter-btn[data-filter="featured"]').click();
+    await page.waitForURL(`${server.origin}/featured/`);
+    assert((await page.locator(".content-card").count()) === 5, "Expected five Featured items");
+    assert(
+      (await page.locator(".timeline-date-group").count()) === 0,
+      "Featured was rendered as chronological date groups",
+    );
+    assert(
+      (await page.locator(".publication-date:visible").count()) === 5,
+      "Featured did not show a date on every item",
+    );
+    await page.screenshot({
+      path: path.join(out, `candidate-${engineName}-${label}-featured.png`),
+      fullPage: false,
+    });
+    await context.close();
   }
 }
 
@@ -591,7 +738,9 @@ async function main() {
             }
             if (site === "candidate") {
               const initialCards = noJsPage.locator("#initialContent .browse-card");
-              if (!(await initialCards.count())) throw new Error("Missing no-JS browse cards");
+              if ((await initialCards.count()) !== 20) {
+                throw new Error("No-JS homepage did not render 20 browse cards");
+              }
               if (await initialCards.locator(".e-content").count()) {
                 throw new Error("No-JS browse cards truncate e-content");
               }
@@ -599,6 +748,20 @@ async function main() {
               await cardQr.locator("summary").click();
               if ((await cardQr.getAttribute("open")) === null) {
                 throw new Error("No-JS browse QR did not open");
+              }
+              const loadOlder = noJsPage.locator("#loadMoreBtn");
+              if ((await loadOlder.getAttribute("href")) !== "/timeline/all/page/2/") {
+                throw new Error("No-JS homepage does not expose static pagination");
+              }
+              await loadOlder.click();
+              await noJsPage.waitForLoadState("load");
+              if ((await noJsPage.locator(".content-card").count()) !== 20) {
+                throw new Error("No-JS older page did not render 20 items");
+              }
+              await noJsPage.locator('.filter-btn[data-filter="featured"]').click();
+              await noJsPage.waitForLoadState("load");
+              if ((await noJsPage.locator(".content-card").count()) !== 5) {
+                throw new Error("No-JS Featured route did not render configured items");
               }
             }
             if (
@@ -626,6 +789,30 @@ async function main() {
             });
           }
           await noJsContext.close();
+        }
+
+        try {
+          await timelineInteractionChecks(
+            browser,
+            candidateServer,
+            path.resolve(args.candidate),
+            out,
+            engineName,
+          );
+          addResult({
+            site: "candidate",
+            engine: engineName,
+            check: "timeline-interactions",
+            status: "PASS",
+          });
+        } catch (error) {
+          addResult({
+            site: "candidate",
+            engine: engineName,
+            check: "timeline-interactions",
+            status: "FAIL",
+            error: String(error),
+          });
         }
 
         try {
@@ -702,7 +889,7 @@ async function main() {
     })),
     results,
     scope:
-      "Static B0 smoke plus candidate profile presentation, shared post-action interactions, and offline QR decoding. Hosting, accessibility, performance, physical QR scans, and PWA behavior require later gates.",
+      "Static B0 smoke plus candidate profile presentation, shared post actions, offline QR decoding, and PR06 no-JS, keyboard, chronology, bounded paging, date grouping, history, scroll, and Featured checks. Hosting, accessibility, performance, physical QR scans, and PWA behavior require later gates.",
   };
   await fs.writeFile(
     path.join(out, "report.json"),

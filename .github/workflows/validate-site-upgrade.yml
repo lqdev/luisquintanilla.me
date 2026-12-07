@@ -34,12 +34,12 @@ jobs:
             test-rss-reply-threading \
             test-rss-semantics \
             test-social-discovery \
-            test-text-only-assets \
             test-atproto-response-mapping \
             test-atproto-media \
             test-follow-yaml \
             test-qr-styled \
             test-browse-excerpts \
+            test-timeline-data \
             test-docs-integrity \
             test-redesign-assets \
             test-redesign-navigation \
@@ -147,15 +147,15 @@ jobs:
             --candidate _public \
             --exceptions test-scripts/redesign/exceptions.json \
             --report "$REPORT_DIR/cumulative.json"
+          python test-scripts/redesign/timeline_checks.py \
+            --baseline "$RUNNER_TEMP/redesign-b0-one" \
+            --candidate _public \
+            --report "$REPORT_DIR/timeline.json"
           node test-scripts/redesign/browser-checks.mjs \
             --baseline "$RUNNER_TEMP/redesign-b0-one" \
             --candidate _public \
             --fixtures test-scripts/redesign/fixtures.generated.json \
             --out "$REPORT_DIR/browser"
-          node test-scripts/redesign/shell-checks.mjs \
-            --public _public \
-            --fixtures test-scripts/redesign/fixtures.generated.json \
-            --out "$REPORT_DIR/shell"
       - name: Upload redesign evidence
         if: always()
         uses: actions/upload-artifact@v7

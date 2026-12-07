@@ -12,8 +12,8 @@
     "path": "index.html",
     "check": "microformats",
     "before": "7410753bcfc43828f8847f67aeff063e0ecd51eda8f37e40257c346fde2d8048",
-    "after": "8cf5eeddbde608804ae71a97a0382883a30c418f2d06f5879ca380244b0f1d2c",
-    "reason": "The cumulative approved stack changes homepage presentation and PR 05 replaces truncated card e-content with p-summary excerpts; details retain full e-content.",
+    "after": "dd730843038ea3f7d12a4bf426d8e0f27e5c115b4990f85d6df2190ebe062210",
+    "reason": "The cumulative approved stack adds PR 05 p-summary excerpts and PR 06's chronological 20-item/date-grouped h-feed projection; details retain full e-content.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 05 browse previews"
   },
@@ -21,8 +21,8 @@
     "path": "index.html",
     "check": "references",
     "before": "f72da5a7638266e1ba475b9d2245986c185c1d42d4caa54d93a449f507dd9c17",
-    "after": "27f01fb618d8ad0b8210a4cebb2a5933b70fe1701c6892c628a1d05b34e58cbe",
-    "reason": "The finalized parent stack adds approved profile assets and shared actions; PR 05 adds only authored review/media covers to browse cards.",
+    "after": "909b072cb06cc1cbc013580ee82ab240dbb4ac5d46fbfe7cb046c6cb2dc34294",
+    "reason": "The finalized parent stack adds approved profile assets and shared actions; PR 06 references Featured and static timeline paging while PR 05 retains authored review/media covers.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 04-05 cumulative redesign"
   },
@@ -30,8 +30,8 @@
     "path": "index.html",
     "check": "visible-text",
     "before": "520f8a27d54dd1c6073c1244b47e16aaaf6a5c1e5ba7baff169146253a1025cb",
-    "after": "d0314ff38e8698b89df16c34924db56553becec305a09f5d03e99059da59573b",
-    "reason": "The cumulative approved stack changes profile presentation and PR 05 adds deterministic browse excerpt labels, metadata, and actions.",
+    "after": "835d2fa2cddb33fea1a8bfb4f8e73bf99fff83c2eb044a5e8f4ee22d9645e1b9",
+    "reason": "The cumulative approved stack adds profile/preview presentation and PR 06 changes the visible homepage to 20 chronological items, date headings, Featured, and older paging.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 04-05 cumulative redesign"
   },
@@ -52,5 +52,14 @@
     "reason": "Inherited from finalized PR04: the approved shared post action toolbar layout and focus treatments.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "assets/css/custom/timeline.css",
+    "check": "bytes",
+    "before": "8482d40ae42fd1b6b9bcf97270974a963957b786d89be51e4ca8855c3a3627c1",
+    "after": "3ec016eb54d522c1d70ead65c26531280ccb7dfc04375ccae166e52da51d04e0",
+    "reason": "PR 06 adds approved date-group, explicit Load older, empty-state, Featured, and static paging presentation while retaining PR 05 browse styles.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 06 chronology and paging"
   }
 ]
