@@ -701,6 +701,12 @@ let notePostView (title:string) (content:string) (date:string) (fileName:string)
 
 let responsePostView (contentType: string) (title:string) (content:string) (date:string) (fileName:string) (targetUrl:string) (tags: string array) (readingTimeMinutes: int option) (responseType: string) (rsvpStatus: string option) =
     let publishDate = DateTimeOffset.Parse(date)
+    let collectionPath =
+        if responseType = "bookmark" then "/responses/"
+        else $"/{contentType}/"
+    let collectionName = "Responses"
+    let permalink = $"/{contentType}/{Path.GetFileNameWithoutExtension(fileName)}/"
+    let microformatUrl = $"{collectionPath}{Path.GetFileNameWithoutExtension(fileName)}/"
     
     // Phase 6A: Choose appropriate icon and microformat class based on response type
     let (iconClass, iconColor, targetClass) =
@@ -765,20 +771,13 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
             ]
             
             footer [ _class "post-footer content-detail__footer" ] [
-                let permalink = $"/{contentType}/{Path.GetFileNameWithoutExtension(fileName)}/"
-                let microformatUrl =
-                    if responseType = "bookmark" then
-                        $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    else
-                        permalink
                 contentActionsToolbar permalink microformatUrl
                 postTagsSection tags
                 webmentionForm
             ]
 
-            let respUrl = $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
             script [ _type "application/ld+json" ] [
-                rawText (StructuredData.responsePageJson "Responses" "/responses/" respUrl title (publishDate.ToString("yyyy-MM-dd")) tags responseType targetUrl)
+                rawText (StructuredData.responsePageJson collectionName collectionPath microformatUrl title (publishDate.ToString("yyyy-MM-dd")) tags responseType targetUrl)
             ]
         ]
     ]
