@@ -1,0 +1,71 @@
+/* Reference token exports; integrate with existing CSS and theme selectors. No font binaries included. */
+:root {
+  --font-heading: Alegreya, Georgia, serif;
+  --font-body: "Alegreya Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --reading-measure: 70ch;
+}
+:root[data-theme="night"], :root:not([data-theme]) {
+  --background: #111720;
+  --surface: #1A232E;
+  --text: #E6E2D8;
+  --muted: #A5AFBC;
+  --accent: #D9A458;
+  --decorative-accent: #D9A458;
+  --type: #BFA58A;
+  --tag: #829B85;
+  --border: #35404A;
+  --focus: #D9A458;
+}
+:root[data-theme="day"] {
+  --background: #F4EFE5;
+  --surface: #EBE4D7;
+  --text: #303332;
+  --muted: #68665F;
+  --accent: #8B5A12;
+  --decorative-accent: #C18A32;
+  --type: #755F48;
+  --earth-decorative: #806A51;
+  --tag: #49664F;
+  --border: #CBC2B3;
+  --focus: #8B5A12;
+}
+:root[data-theme="night"][data-mode="field"] {
+  --background: #101010;
+  --surface: #181818;
+  --text: #E2E2E2;
+  --muted: #AAAAAA;
+  --accent: #E2E2E2;
+  --decorative-accent: #E2E2E2;
+  --type: #B5B5B5;
+  --tag: #B5B5B5;
+  --border: #414141;
+  --focus: #E2E2E2;
+}
+:root[data-theme="day"][data-mode="field"] {
+  --background: #FFFFFF;
+  --surface: #F4F4F4;
+  --text: #171717;
+  --muted: #555555;
+  --accent: #171717;
+  --decorative-accent: #171717;
+  --type: #444444;
+  --tag: #444444;
+  --border: #BBBBBB;
+  --focus: #171717;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --background: #F4EFE5;
+    --surface: #EBE4D7;
+    --text: #303332;
+    --muted: #68665F;
+    --accent: #8B5A12;
+    --decorative-accent: #C18A32;
+    --type: #755F48;
+  --earth-decorative: #806A51;
+    --tag: #49664F;
+    --border: #CBC2B3;
+    --focus: #8B5A12;
+  }
+}
