@@ -21,6 +21,7 @@ dotnet fsi test-scripts/test-atproto-response-mapping.fsx # AT Protocol response
 dotnet fsi test-scripts/test-atproto-media.fsx        # AT Protocol media
 dotnet fsi test-scripts/test-follow-yaml.fsx          # Follow workflow YAML
 dotnet fsi test-scripts/test-docs-integrity.fsx       # Links, file paths, and voice in README and docs
+dotnet fsi test-scripts/test-profile-pages.fsx       # Homepage, About, and Contact presentation
 dotnet fsi test-scripts/test-docs-integrity.fsx --self-test # Docs integrity checks against planted problems in fixtures/docs-integrity
 
 # Parser checks

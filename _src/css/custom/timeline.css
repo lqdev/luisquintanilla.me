@@ -34,13 +34,14 @@
 /* (back, QR) during the flip — this gives the QR its natural square real  */
 /* estate so the corner finder patterns aren't clipped.                    */
 /*                                                                         */
-/* Markup is produced by `avatarFlipCard` in `Views/LayoutViews.fs`.       */
+/* Markup is produced by `avatarFlipCard` in `Views/TimelineViews.fs`.      */
 /* ----------------------------------------------------------------------- */
 
 details.avatar-flip {
   display: inline-block;
-  width: 150px;
-  height: 150px;
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
   /* `perspective` gives the rotation real depth; without it the flip looks
      like a 2D scaleX. */
   perspective: 1000px;
@@ -206,6 +207,90 @@ details.avatar-flip .avatar-flip-image:hover {
   color: var(--text-muted);
   font-size: 1.1rem;
   margin: var(--spacing-sm) 0 0 0;
+}
+
+.profile-masthead {
+  margin: 0 0 var(--spacing-xl);
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.profile-masthead-banner {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  height: clamp(10rem, 26vw, 15rem);
+  margin: calc(var(--spacing-xl) * -1) auto var(--spacing-lg);
+  overflow: hidden;
+  border-radius: var(--border-radius-lg);
+  background: var(--card-background);
+}
+
+.profile-masthead .profile-masthead-image {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.profile-masthead-banner picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.profile-masthead-caption {
+  position: absolute;
+  right: var(--spacing-sm);
+  bottom: var(--spacing-sm);
+  max-width: calc(100% - 1rem);
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--border-radius-sm);
+  background: rgba(17, 24, 39, 0.78);
+  color: #ffffff;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.profile-masthead-credit {
+  color: #ffffff;
+  text-underline-offset: 0.15em;
+}
+
+.profile-masthead-credit:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.profile-masthead-identity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-lg);
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.profile-masthead-copy {
+  min-width: 0;
+}
+
+.profile-masthead-copy h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.profile-location {
+  margin-top: var(--spacing-sm);
+}
+
+.profile-interests {
+  max-width: 48rem;
+  font-size: 1rem;
+  line-height: 1.55;
 }
 
 /* Content Filters */
@@ -536,15 +621,32 @@ details.avatar-flip .avatar-flip-image:hover {
   }
   
   .avatar-section img {
-    width: 120px;
-    height: 120px;
+    width: 80px;
+    height: 80px;
   }
 
-  /* Match the avatar-section img sizing for the flip-card on small screens
-     so the homepage hero stays compact on phones. */
   details.avatar-flip {
-    width: 120px;
-    height: 120px;
+    width: 80px;
+    height: 80px;
+    flex-basis: 80px;
+  }
+
+  .profile-masthead-identity {
+    align-items: flex-start;
+    gap: var(--spacing-md);
+  }
+
+  .profile-masthead-banner {
+    height: 9rem;
+    margin-top: calc(var(--spacing-md) * -1);
+  }
+
+  .profile-masthead-copy h1 {
+    font-size: 1.5rem;
+  }
+
+  .profile-interests {
+    font-size: 0.95rem;
   }
   
   .content-filters {

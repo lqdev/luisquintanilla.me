@@ -13,6 +13,28 @@ const viewports = [
   [390, 844],
   [320, 800],
 ];
+const profileViewports = [
+  { label: "desktop", width: 1440, height: 900, avatarSize: 96 },
+  { label: "mobile", width: 390, height: 844, avatarSize: 80 },
+];
+
+const contactDestinations = [
+  "/gravatar",
+  "/linkedin",
+  "/assets/images/contact/qr-linkedin.png",
+  "/mastodon",
+  "/assets/images/contact/qr-mastodon.png",
+  "/github",
+  "/assets/images/contact/qr-github.png",
+  "/twitter",
+  "/assets/images/contact/qr-twitter.png",
+  "/bluesky",
+  "/assets/images/contact/qr-bluesky.png",
+  "/vcard.vcf",
+  "/assets/images/contact/qr-vcard.png",
+  "/mecard.txt",
+  "/assets/images/contact/qr-mecard.png",
+];
 
 const mimeTypes = {
   ".css": "text/css",
@@ -231,6 +253,225 @@ async function main() {
             await context.close();
           }
 
+          if (site === "candidate") {
+            for (const viewport of profileViewports) {
+              for (const theme of ["light", "dark"]) {
+                const label = `${engineName}-${viewport.label}-${theme}`;
+                const context = await browser.newContext({
+                  viewport: { width: viewport.width, height: viewport.height },
+                  serviceWorkers: "block",
+                  colorScheme: theme,
+                });
+                await context.route("**/*", routeBlocker(server.origin));
+                const page = await context.newPage();
+                try {
+                  await page.goto(`${server.origin}${config.routes.home}`, {
+                    waitUntil: "load",
+                  });
+                  const rootTheme = await page.locator("html").getAttribute("data-theme");
+                  if (rootTheme !== theme) {
+                    throw new Error(`Theme was not applied: expected ${theme}, got ${rootTheme}`);
+                  }
+
+                  const home = page.locator("header.profile-masthead");
+                  const homeText = await home.innerText();
+                  for (const copy of [
+                    "Hi, I'm Luis",
+                    "Creator based in Chicago.",
+                    "Interested in AI, open source, the open web, nature and the relationship between humanity and technology.",
+                  ]) {
+                    if (!homeText.includes(copy)) throw new Error(`Missing approved copy: ${copy}`);
+                  }
+                  if (homeText.includes("Latest updates from across the site")) {
+                    throw new Error("Old homepage intro remains");
+                  }
+
+                  const banner = home.locator("img.profile-masthead-image");
+                  if ((await banner.count()) !== 1) throw new Error("Missing masthead image");
+                  if (
+                    (await banner.getAttribute("src")) !==
+                    "/assets/images/redesign/monument-valley-mobile-480.jpg"
+                  ) {
+                    throw new Error("Masthead fallback is not the approved PR 01 asset");
+                  }
+                  const bannerState = await banner.evaluate((image) => ({
+                    complete: image.complete,
+                    currentSrc: image.currentSrc,
+                    naturalWidth: image.naturalWidth,
+                    objectFit: getComputedStyle(image).objectFit,
+                  }));
+                  if (
+                    !bannerState.complete ||
+                    bannerState.naturalWidth === 0 ||
+                    !bannerState.currentSrc.includes("/assets/images/redesign/monument-valley-")
+                  ) {
+                    throw new Error("Masthead image did not load");
+                  }
+                  if (bannerState.objectFit !== "cover") {
+                    throw new Error("Masthead image is not cropped with object-fit: cover");
+                  }
+                  const credit = home.locator("a.profile-masthead-credit");
+                  if (
+                    (await credit.count()) !== 1 ||
+                    (await credit.innerText()).trim() !== "Photo by Joseph Corl on Unsplash" ||
+                    (await credit.getAttribute("href")) !==
+                      "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA" ||
+                    !(await credit.isVisible())
+                  ) {
+                    throw new Error("Missing visible masthead credit");
+                  }
+
+                  const avatar = home.locator("details.avatar-flip .avatar-flip-image");
+                  if ((await avatar.getAttribute("src")) !== "/avatar.png") {
+                    throw new Error("Homepage does not display /avatar.png");
+                  }
+                  const avatarBox = await avatar.boundingBox();
+                  if (
+                    !avatarBox ||
+                    Math.abs(avatarBox.width - viewport.avatarSize) > 0.5 ||
+                    Math.abs(avatarBox.height - viewport.avatarSize) > 0.5
+                  ) {
+                    throw new Error(
+                      `Unexpected avatar size at ${viewport.label}: ${JSON.stringify(avatarBox)}`,
+                    );
+                  }
+
+                  const flip = home.locator("details.avatar-flip");
+                  const summary = flip.locator("summary");
+                  const beforeFlip = await flip.boundingBox();
+                  const beforeMasthead = await home.boundingBox();
+                  await summary.focus();
+                  await page.keyboard.press("Enter");
+                  if ((await flip.getAttribute("open")) === null) {
+                    throw new Error("Avatar QR did not open from the keyboard");
+                  }
+                  const afterFlip = await flip.boundingBox();
+                  const afterMasthead = await home.boundingBox();
+                  if (
+                    !beforeFlip ||
+                    !afterFlip ||
+                    !beforeMasthead ||
+                    !afterMasthead ||
+                    Math.abs(beforeFlip.width - afterFlip.width) > 0.5 ||
+                    Math.abs(beforeFlip.height - afterFlip.height) > 0.5 ||
+                    Math.abs(beforeMasthead.height - afterMasthead.height) > 0.5
+                  ) {
+                    throw new Error("Avatar flip reflowed the masthead");
+                  }
+                  await page.keyboard.press("Space");
+                  if ((await flip.getAttribute("open")) !== null) {
+                    throw new Error("Avatar QR did not close from the keyboard");
+                  }
+
+                  await page.goto(`${server.origin}${config.routes.about}`, {
+                    waitUntil: "load",
+                  });
+                  const aboutAvatar = page.locator(".about-page .profile-page-avatar");
+                  if ((await aboutAvatar.getAttribute("src")) !== "/avatar.png") {
+                    throw new Error("About page does not display /avatar.png");
+                  }
+                  const aboutAvatarState = await aboutAvatar.evaluate((image) => ({
+                    borderRadius: getComputedStyle(image).borderRadius,
+                    objectFit: getComputedStyle(image).objectFit,
+                  }));
+                  if (
+                    aboutAvatarState.borderRadius === "0px" ||
+                    aboutAvatarState.objectFit !== "cover"
+                  ) {
+                    throw new Error("About avatar is not compact and circular");
+                  }
+                  const aboutAvatarBox = await aboutAvatar.boundingBox();
+                  if (
+                    !aboutAvatarBox ||
+                    Math.abs(aboutAvatarBox.width - viewport.avatarSize) > 0.5 ||
+                    Math.abs(aboutAvatarBox.height - viewport.avatarSize) > 0.5
+                  ) {
+                    throw new Error(
+                      `Unexpected About avatar size: ${JSON.stringify(aboutAvatarBox)}`,
+                    );
+                  }
+                  const aboutText = await page.locator(".about-page").innerText();
+                  for (const copy of [
+                    "I'm Luis Quintanilla. I'm a creator based out of Chicago.",
+                    "Currently at Microsoft working on Machine Learning and AI for .NET.",
+                    "I'm passionate about:",
+                  ]) {
+                    if (!aboutText.includes(copy)) {
+                      throw new Error(`About biography changed: ${copy}`);
+                    }
+                  }
+
+                  await page.goto(`${server.origin}${config.routes.contact}`, {
+                    waitUntil: "load",
+                  });
+                  const contact = page.locator(".contact-page");
+                  const hrefs = await contact.locator("a[href]").evaluateAll((anchors) =>
+                    anchors.map((anchor) => anchor.getAttribute("href")),
+                  );
+                  for (const destination of contactDestinations) {
+                    if (!hrefs.includes(destination)) {
+                      throw new Error(`Missing Contact destination: ${destination}`);
+                    }
+                  }
+                  if ((await contact.locator("form").count()) !== 0) {
+                    throw new Error("Unexpected fake Contact form");
+                  }
+                  const contactText = await contact.innerText();
+                  if (contactText.includes("Explore")) {
+                    throw new Error("Explore pseudo-breadcrumb leaked into Contact");
+                  }
+                  for (const path of contactDestinations.filter(
+                    (destination) =>
+                      destination.endsWith(".vcf") ||
+                      destination.endsWith(".txt") ||
+                      destination.endsWith(".png"),
+                  )) {
+                    const response = await page.request.get(`${server.origin}${path}`);
+                    if (!response.ok()) throw new Error(`Missing Contact asset: ${path}`);
+                  }
+
+                  for (const route of [
+                    config.routes.home,
+                    config.routes.about,
+                    config.routes.contact,
+                  ]) {
+                    await page.goto(`${server.origin}${route}`, { waitUntil: "load" });
+                    const overflow = await page.evaluate(
+                      () => document.documentElement.scrollWidth > innerWidth + 2,
+                    );
+                    if (overflow) throw new Error(`Profile overflow: ${route}`);
+                  }
+                  await page.screenshot({
+                    path: path.join(out, `candidate-profile-${label}.png`),
+                    fullPage: false,
+                  });
+                  addResult({
+                    site,
+                    engine: engineName,
+                    viewport: `${viewport.width}x${viewport.height}-${theme}`,
+                    check: "profile-pages",
+                    status: "PASS",
+                  });
+                } catch (error) {
+                  await page.screenshot({
+                    path: path.join(out, `FAIL-candidate-profile-${label}.png`),
+                    fullPage: false,
+                  }).catch(() => {});
+                  addResult({
+                    site,
+                    engine: engineName,
+                    viewport: `${viewport.width}x${viewport.height}-${theme}`,
+                    check: "profile-pages",
+                    status: "FAIL",
+                    error: String(error),
+                  });
+                } finally {
+                  await context.close();
+                }
+              }
+            }
+          }
+
           const noJsContext = await browser.newContext({
             javaScriptEnabled: false,
             viewport: { width: 390, height: 844 },
@@ -245,13 +486,36 @@ async function main() {
             const flip = noJsPage.locator(config.selectors.avatar_flip).first();
             if ((await flip.count()) !== 1) throw new Error("Missing native avatar disclosure");
             const summary = flip.locator("summary").first();
-            await summary.click();
+            const avatar = flip.locator(".avatar-flip-image");
+            if ((await avatar.getAttribute("src")) !== "/avatar.png" && site === "candidate") {
+              throw new Error("No-JS profile avatar is not /avatar.png");
+            }
+            const beforeFlip = await flip.boundingBox();
+            await summary.focus();
+            await noJsPage.keyboard.press("Enter");
             if ((await flip.getAttribute("open")) === null) {
               throw new Error("Native avatar QR did not open");
             }
-            await summary.click();
+            const afterFlip = await flip.boundingBox();
+            if (
+              site === "candidate" &&
+              (!beforeFlip ||
+                !afterFlip ||
+                Math.abs(beforeFlip.width - afterFlip.width) > 0.5 ||
+                Math.abs(beforeFlip.height - afterFlip.height) > 0.5)
+            ) {
+              throw new Error("No-JS avatar flip reflowed the masthead");
+            }
+            await noJsPage.keyboard.press("Space");
             if ((await flip.getAttribute("open")) !== null) {
               throw new Error("Native avatar QR did not close");
+            }
+            if (
+              await noJsPage.evaluate(
+                () => document.documentElement.scrollWidth > innerWidth + 2,
+              )
+            ) {
+              throw new Error("Horizontal overflow without JavaScript");
             }
             addResult({
               site,
@@ -326,7 +590,7 @@ async function main() {
     })),
     results,
     scope:
-      "Static B0 smoke: route/viewport/engine/no-JS. Hosting, accessibility, performance, QR decoding, PWA, and interaction depth require later gates.",
+      "Static B0 smoke plus candidate profile presentation: routes, viewports, engines, no-JS, themes, and keyboard. Hosting, accessibility, performance, QR decoding, PWA, and interaction depth require later gates.",
   };
   await fs.writeFile(
     path.join(out, "report.json"),
