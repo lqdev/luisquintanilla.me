@@ -310,6 +310,18 @@ def main():
             "entry-protected-contract",
             f"{node.get('id')} authored, provenance, relation, entity, or schema data changed",
         )
+        for selector in (
+            ".content-detail--ai-memex",
+            ".content-detail__header",
+            ".content-detail__body.e-content",
+            ".content-detail__footer .content-actions-toolbar",
+        ):
+            require(
+                candidate_page.select_one(selector) is not None,
+                failures,
+                "entry-shared-detail",
+                f"{node.get('id')} is missing shared detail/toolbar selector {selector}",
+            )
 
     report = {
         "status": "FAIL" if failures else "PASS",

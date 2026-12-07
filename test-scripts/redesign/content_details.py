@@ -16,6 +16,7 @@ DETAIL_ROUTES = {
     "review-detail": "review",
     "media-detail": "media",
     "presentation-detail": "presentation",
+    "memex-detail": "ai-memex",
     "snippet": "snippet",
     "wiki": "wiki",
     "album": "album",
