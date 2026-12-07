@@ -1665,6 +1665,37 @@ async function main() {
               });
             }
             await keyboardContext.close();
+            try {
+              await checkCandidateSpecialized(
+                browser,
+                engineName,
+                server,
+                config,
+                addResult,
+              );
+            } catch (error) {
+              addResult({
+                site: "candidate",
+                engine: engineName,
+                check: "specialized-interactions-suite",
+                status: "FAIL",
+                error: String(error),
+              });
+            }
+            await checkSpecializedNoJs(
+              browser,
+              engineName,
+              server,
+              config,
+              addResult,
+            );
+            await checkSpecializedOffline(
+              browser,
+              engineName,
+              server,
+              config,
+              addResult,
+            );
           }
         }
         try {
