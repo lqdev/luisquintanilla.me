@@ -229,6 +229,15 @@ class CompareTests(unittest.TestCase):
             report["failures"],
         )
 
+    def test_presentation_toolbar_is_allowed_chrome_only(self):
+        (self.candidate / "index.html").write_text(
+            HTML.replace(
+                "</body>",
+                '<div class="presentation-toolbar"><a href="#/">Open presentation</a></div></body>',
+            )
+        )
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
     def test_player_reveal_assets_remain_protected(self):
         references = [
             ["link", {"href": "/lib/revealjs/dist/reveal.css"}],

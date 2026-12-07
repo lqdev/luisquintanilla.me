@@ -504,6 +504,16 @@ async function main() {
           const route = routeBlocker(server.origin);
           await presentationContext.route("**/*", route);
           const presentationPage = await presentationContext.newPage();
+          if (site === "candidate") {
+            await presentationPage.goto(
+              `${server.origin}${config.routes.presentations}`,
+              { waitUntil: "load", timeout: 30_000 },
+            );
+            await presentationPage.screenshot({
+              path: path.join(out, `${site}-${engineName}-presentation-index.png`),
+              fullPage: false,
+            });
+          }
           for (const fixture of config.presentations) {
             try {
               const response = await presentationPage.goto(
@@ -522,6 +532,13 @@ async function main() {
                 site === "candidate" &&
                 fixture.route.endsWith("/fsharp-static-site-demo/")
               ) {
+                await presentationPage.screenshot({
+                  path: path.join(
+                    out,
+                    `${site}-${engineName}-presentation-detail.png`,
+                  ),
+                  fullPage: false,
+                });
                 await presentationPage
                   .locator(".content-actions-toolbar")
                   .screenshot({

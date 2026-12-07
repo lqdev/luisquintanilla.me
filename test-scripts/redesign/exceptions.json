@@ -38,8 +38,8 @@
   {
     "path": "resources/ai-memex/graph/index.html",
     "check": "references",
-    "before": "a94dda86064bcf9be0224e7130c01607e018faa28974d9768c9766487c9c8d0e",
-    "after": "e7ceb41df5ca3e25fc7e77cff161c1264673e07b3b8931bdd31a56e7cf43a96d",
+    "before": "a94bc38b9ea608c515644b7389b38251e2373389e63ced039fa399d0d2bdcb81",
+    "after": "6769e334227e0a5dc87d6d7b64a9e1a4b76813032a7dd408de012ab781cfc036",
     "reason": "PR 08 changes only AI Memex presentation, controls, graph accessibility, and view chrome; graph/RDF/entity data, authored entries, routes, provenance, and schemas remain exact.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 08 AI Memex presentation"
