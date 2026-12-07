@@ -252,7 +252,8 @@ async function main() {
           });
           await page.goto(`${server.origin}/`, { waitUntil: "load" });
           assert(await page.locator("html").getAttribute("data-lighting") === "night", "Legacy dark theme did not migrate to night");
-          assert(await page.locator("html").getAttribute("data-theme") === "dark", "Migrated night theme was not applied");
+          assert(await page.locator("html").getAttribute("data-theme") === "night", "Migrated night theme was not applied");
+          assert(await page.locator("body").getAttribute("data-theme") === "dark", "Legacy shell styles did not receive dark compatibility mode");
           assert(await page.evaluate(() => localStorage.getItem("lighting")) === "night", "Migrated lighting was not stored");
           assert(await page.evaluate(() => localStorage.getItem("theme")) === null, "Legacy theme key was not removed");
           await context.close();
@@ -261,9 +262,9 @@ async function main() {
           const systemPage = await systemContext.newPage();
           await systemPage.goto(`${server.origin}/`, { waitUntil: "load" });
           assert(await systemPage.locator("html").getAttribute("data-lighting") === "system", "Missing storage must use system lighting");
-          assert(await systemPage.locator("html").getAttribute("data-theme") === "dark", "Dark system preference was ignored");
+          assert(await systemPage.locator("html").getAttribute("data-theme") === "night", "Dark system preference was ignored");
           await systemPage.emulateMedia({ colorScheme: "light" });
-          await systemPage.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "light");
+          await systemPage.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "day");
           await systemContext.close();
         });
 
@@ -284,10 +285,11 @@ async function main() {
             });
           });
           await page.goto(`${server.origin}/`, { waitUntil: "load" });
-          assert(await page.locator("html").getAttribute("data-theme") === "dark", "Denied storage broke system lighting");
+          assert(await page.locator("html").getAttribute("data-theme") === "night", "Denied storage broke system lighting");
           await page.locator(".appearance-summary").click();
           await page.locator('[data-appearance-presentation="field"]').click();
           assert(await page.locator("html").getAttribute("data-presentation") === "field", "Field mode was not applied");
+          assert(await page.locator("html").getAttribute("data-mode") === "field", "PR 01 Field token mode was not applied");
           const effects = await page.locator(".site-header").evaluate((node) => {
             const style = getComputedStyle(node);
             return { backdrop: style.backdropFilter, shadow: style.boxShadow };

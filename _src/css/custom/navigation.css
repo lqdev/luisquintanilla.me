@@ -6,8 +6,8 @@
   z-index: 1200;
   transform: translateY(-200%);
   padding: 0.5rem 0.75rem;
-  background: var(--button-background);
-  color: var(--button-text);
+  background: var(--accent);
+  color: var(--background);
   border-radius: var(--border-radius-sm);
 }
 
@@ -20,8 +20,8 @@
   top: 0;
   z-index: 1000;
   width: 100%;
-  background: color-mix(in srgb, var(--card-background) 94%, transparent);
-  border-bottom: 1px solid var(--card-border);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border-bottom: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
   backdrop-filter: blur(0.75rem);
 }
@@ -40,7 +40,8 @@
   align-items: center;
   gap: 0.625rem;
   min-width: max-content;
-  color: var(--text-color);
+  color: var(--text);
+  font-family: var(--font-body);
   font-weight: 700;
   text-decoration: none;
 }
@@ -49,7 +50,7 @@
   width: 2rem;
   height: 2rem;
   margin: 0;
-  border: 1px solid var(--card-border);
+  border: 1px solid var(--border);
   border-radius: 50%;
 }
 
@@ -66,7 +67,7 @@
   align-items: center;
   min-height: 2.5rem;
   padding: 0.375rem 0.625rem;
-  color: var(--text-color);
+  color: var(--text);
   font-weight: 600;
   text-decoration: none;
   border-radius: var(--border-radius-sm);
@@ -74,8 +75,8 @@
 
 .site-header-nav a:hover,
 .appearance-summary:hover {
-  color: var(--accent-color);
-  background: color-mix(in srgb, var(--accent-color) 10%, transparent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .appearance-control {
@@ -108,9 +109,9 @@
   z-index: 1100;
   width: min(22rem, calc(100vw - 2rem));
   padding: 1rem;
-  background: var(--card-background);
-  color: var(--text-color);
-  border: 1px solid var(--card-border);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: var(--border-radius-md);
   box-shadow: var(--shadow-lg);
 }
@@ -136,18 +137,18 @@
   flex: 1 1 auto;
   min-width: 4.5rem;
   padding: 0.45rem 0.65rem;
-  background: var(--background-color);
-  color: var(--text-color);
-  border: 1px solid var(--card-border);
+  background: var(--background);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: var(--border-radius-sm);
   cursor: pointer;
 }
 
 .appearance-choice:hover:not(:disabled),
 .appearance-choice[aria-pressed="true"] {
-  color: var(--button-text);
-  background: var(--button-background);
-  border-color: var(--button-background);
+  color: var(--background);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .appearance-choice:disabled {
@@ -171,7 +172,7 @@
 .appearance-choice:focus-visible,
 .home-explore-sidebar a:focus-visible,
 .explore-directory a:focus-visible {
-  outline: 3px solid var(--accent-color);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -196,7 +197,7 @@
 
 .explore-directory-header .eyebrow {
   margin-bottom: 0.25rem;
-  color: var(--accent-color);
+  color: var(--accent);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -213,8 +214,8 @@
 
 .explore-section,
 .home-explore-sidebar {
-  background: var(--card-background);
-  border: 1px solid var(--card-border);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--border-radius-md);
 }
 
@@ -242,7 +243,7 @@
 
 .explore-section a,
 .home-explore-sidebar a {
-  color: var(--text-color);
+  color: var(--text);
   text-underline-offset: 0.2em;
 }
 
@@ -276,7 +277,7 @@
   .home-explore-group + .home-explore-group {
     padding-top: 1rem;
     margin-top: 1rem;
-    border-top: 1px solid var(--card-border);
+    border-top: 1px solid var(--border);
   }
 
   .home-explore-group h3 {
@@ -305,7 +306,7 @@
     width: 100%;
     justify-content: space-between;
     margin-left: 0;
-    border-top: 1px solid var(--card-border);
+    border-top: 1px solid var(--border);
   }
 
   .site-header-nav a {

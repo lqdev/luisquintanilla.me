@@ -51,6 +51,10 @@ SHARED_SHELL_ASSETS = {
     "assets/css/custom/layout.css",
     "assets/css/custom/main.css",
     "assets/css/custom/navigation.css",
+    "assets/css/custom/cursor.css",
+    "assets/css/custom/timeline.css",
+    "assets/css/custom/typography.css",
+    "assets/css/custom/variables.css",
     "assets/js/main.js",
     "assets/js/link-preview.js",
 }
