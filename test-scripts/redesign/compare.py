@@ -334,6 +334,8 @@ def inspect_html(raw, relative_path):
         section.decompose()
     for toolbar in soup.select(".post-actions-toolbar"):
         toolbar.decompose()
+    for toolbar in soup.select(".presentation-toolbar"):
+        toolbar.decompose()
     for legacy_action in soup.select(
         ".copy-permalink-btn, .web-share-btn, .qr-code-disclosure"
     ):
