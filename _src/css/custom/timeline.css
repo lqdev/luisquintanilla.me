@@ -775,10 +775,10 @@ body[data-theme="dark"] .card-content blockquote {
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .post-content blockquote,
-  :root:not([data-theme="light"]) .post-content .blockquote,
-  :root:not([data-theme="light"]) .response-content .blockquote,
-  :root:not([data-theme="light"]) .card-content blockquote {
+  :root:not([data-theme="day"]) .post-content blockquote,
+  :root:not([data-theme="day"]) .post-content .blockquote,
+  :root:not([data-theme="day"]) .response-content .blockquote,
+  :root:not([data-theme="day"]) .card-content blockquote {
     font-weight: 500 !important;
     color: #E8E8E8 !important;
     background: #3A4A5C !important;
