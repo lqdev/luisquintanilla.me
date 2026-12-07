@@ -133,6 +133,29 @@ def inspect_html(raw, relative_path):
         "a.u-url.text-decoration-none"
     ):
         permalink.decompose()
+    collection_parts = relative_path.split("/")
+    if (
+        len(collection_parts) == 4
+        and collection_parts[0] == "collections"
+        and collection_parts[1] in ("albums", "playlists")
+        and collection_parts[3] == "index.html"
+    ):
+        for footer in soup.select("footer.content-detail__footer"):
+            toolbars = footer.select(":scope > .content-actions-toolbar")
+            response_forms = footer.select(":scope > .response-form")
+            if (
+                len(toolbars) == 1
+                and len(response_forms) == 1
+                and len(
+                    response_forms[0].select(
+                        'form[action="https://webmentions.lqdev.tech/api/inbox"]'
+                    )
+                ) == 1
+            ):
+                toolbars[0].decompose()
+                response_forms[0].decompose()
+                if not footer.get_text(strip=True) and not list(footer.select(":scope > *")):
+                    footer.decompose()
     head = soup.head or soup
     html = soup.html
     shell = [str(node) for selector in SHELL_SELECTORS for node in soup.select(selector)]

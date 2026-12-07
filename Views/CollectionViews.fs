@@ -640,10 +640,8 @@ let albumCollectionDetailView (albumCollection: AlbumCollection) (processedConte
             rawText processedContent
         ]
         footer [ _class "post-footer content-detail__footer" ] [
-            div [ _class "post-actions-added" ] [
-                contentActionsToolbar $"/collections/albums/{albumCollection.FileName}/"
-                webmentionForm
-            ]
+            contentActionsToolbar $"/collections/albums/{albumCollection.FileName}/"
+            webmentionForm
         ]
     ]
 
@@ -666,10 +664,8 @@ let playlistCollectionDetailView (playlistCollection: PlaylistCollection) (proce
             rawText processedContent
         ]
         footer [ _class "post-footer content-detail__footer" ] [
-            div [ _class "post-actions-added" ] [
-                contentActionsToolbar $"/collections/playlists/{playlistCollection.FileName}/"
-                webmentionForm
-            ]
+            contentActionsToolbar $"/collections/playlists/{playlistCollection.FileName}/"
+            webmentionForm
         ]
     ]
 

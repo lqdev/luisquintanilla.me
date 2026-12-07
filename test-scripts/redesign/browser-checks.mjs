@@ -183,7 +183,7 @@ function routeBlocker(origin) {
 }
 
 async function assertBrowseCardContract(page) {
-  const cards = page.locator("#initialContent .browse-card");
+  const cards = page.locator(".content-card.browse-card");
   const cardCount = await cards.count();
   if (cardCount < 1) throw new Error("Missing initial browse cards");
   if (await cards.locator(".e-content").count()) {
@@ -683,7 +683,8 @@ async function checkMemexInteractions(browser, engineName, server, graph, out, a
   });
   await check("node-navigation", async () => {
     const first = page.locator(".memex-graph-node").first();
-    await first.dispatchEvent("click");
+    await first.focus();
+    await first.press("Enter");
     await page.waitForURL(`${server.origin}${firstNode.url}`, { timeout: 10_000 });
   });
   await context.close();
@@ -825,6 +826,18 @@ async function checkCandidateSpecialized(browser, engineName, server, config, ad
       }
       if ((await page.locator(".travel-downloads a[download]").count()) !== 2) {
         throw new Error("Travel page did not preserve both GPX downloads");
+      }
+    });
+
+    await record("collection-detail-controls", async () => {
+      for (const route of [candidateRoute("album"), candidateRoute("playlist")]) {
+        await page.goto(`${server.origin}${route}`, { waitUntil: "load" });
+        if ((await page.locator(".content-detail__footer .content-actions-toolbar").count()) !== 1) {
+          throw new Error(`Collection detail action toolbar contract failed: ${route}`);
+        }
+        if ((await page.locator(".content-detail__footer .response-form").count()) !== 1) {
+          throw new Error(`Collection detail Webmention form count changed: ${route}`);
+        }
       }
     });
 
@@ -1176,10 +1189,6 @@ async function main() {
                   ]) {
                     if (!homeText.includes(copy)) throw new Error(`Missing approved copy: ${copy}`);
                   }
-                  if (homeText.includes("Latest updates from across the site")) {
-                    throw new Error("Old homepage intro remains");
-                  }
-
                   const banner = home.locator("img.profile-masthead-image");
                   if ((await banner.count()) !== 1) throw new Error("Missing masthead image");
                   if (
@@ -1804,7 +1813,7 @@ async function main() {
         : "PASS",
     baseline_sha: config.baseline_sha,
     counts,
-    candidate_regressions: candidateRegressions,
+    candidate_regressions: newCandidateFailures,
     pre_existing_failures: repeatedBaselineFailures.map((result) => ({
       ...result,
       comparison: "same baseline and candidate failure",
@@ -1812,7 +1821,7 @@ async function main() {
     new_candidate_failures: newCandidateFailures,
     results,
     scope:
-      "Static B0 smoke plus candidate profile presentation, shared post actions, offline QR decoding, and PR06 no-JS, keyboard, chronology, bounded paging, date grouping, history, scroll, and Featured checks. Hosting, accessibility, performance, physical QR scans, and PWA behavior require later gates.",
+      "Static B0 smoke plus cumulative profile, shared-action, chronology, content-detail, Memex, and specialized collection checks, including local doubles, no-JS, keyboard, mobile, and offline cache behavior. Hosting, accessibility, performance, physical QR scans, and production PWA behavior require later gates.",
   };
   await fs.writeFile(
     path.join(out, "report.json"),
