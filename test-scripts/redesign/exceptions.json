@@ -36,15 +36,6 @@
     "ticket": "PR 04 shared actions"
   },
   {
-    "path": "assets/css/custom/timeline.css",
-    "check": "bytes",
-    "before": "8482d40ae42fd1b6b9bcf97270974a963957b786d89be51e4ca8855c3a3627c1",
-    "after": "3ec016eb54d522c1d70ead65c26531280ccb7dfc04375ccae166e52da51d04e0",
-    "reason": "PR 06 adds approved date-group, explicit Load older, empty-state, Featured, and static paging presentation while retaining PR 05 browse styles.",
-    "approved_by": "Desert Observatory redesign approval",
-    "ticket": "PR 06 chronology and paging"
-  },
-  {
     "path": "resources/ai-memex/graph/index.html",
     "check": "references",
     "before": "a94dda86064bcf9be0224e7130c01607e018faa28974d9768c9766487c9c8d0e",
