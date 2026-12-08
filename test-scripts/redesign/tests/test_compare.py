@@ -1,11 +1,17 @@
+import json
 import sys
 import tempfile
 import unittest
+from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from compare import compare
+from compare import (
+    APPROVED_PROFILE_REFERENCES,
+    PROFILE_BASELINE_REFERENCES,
+    compare,
+)
 
 
 HTML = """<!doctype html><html lang="en"><head><title>Test</title>
@@ -187,6 +193,58 @@ class CompareTests(unittest.TestCase):
                 candidate_shell + old.replace("Profile", "Changed profile"),
             )
         )
+        self.assertEqual(self.run_compare()["status"], "FAIL")
+
+    def test_profile_references_are_exactly_classified(self):
+        baseline_references = []
+        for tag, encoded_attributes in PROFILE_BASELINE_REFERENCES:
+            attributes = " ".join(
+                f'{name}="{escape(value, quote=True)}"'
+                for name, value in json.loads(encoded_attributes).items()
+            )
+            baseline_references.append(f"<{tag} {attributes}></{tag}>")
+        (self.base / "index.html").write_text(
+            HTML.replace("</body>", "".join(baseline_references) + "</body>")
+        )
+        references = []
+        for tag, encoded_attributes in APPROVED_PROFILE_REFERENCES:
+            attributes = " ".join(
+                f'{name}="{escape(value, quote=True)}"'
+                for name, value in json.loads(encoded_attributes).items()
+            )
+            references.append(f"<{tag} {attributes}></{tag}>")
+        (self.candidate / "index.html").write_text(
+            HTML.replace("</body>", "".join(references) + "</body>")
+        )
+        report = self.run_compare()
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(len(report["approved_profile_references"]), 1)
+
+        (self.candidate / "index.html").write_text(
+            HTML.replace(
+                "</body>",
+                "".join(references) + '<a href="/unexpected-profile-link">Link</a></body>',
+            )
+        )
+        self.assertEqual(self.run_compare()["status"], "FAIL")
+
+    def test_profile_presentation_asset_is_classified_exactly_by_path(self):
+        for root in (self.base, self.candidate):
+            asset = root / "assets" / "css" / "custom" / "components.css"
+            asset.parent.mkdir(parents=True, exist_ok=True)
+            asset.write_text(".old {}\n")
+        (self.candidate / "assets" / "css" / "custom" / "components.css").write_text(
+            ".profile-page {}\n"
+        )
+        report = self.run_compare()
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(len(report["approved_profile_assets"]), 1)
+
+        for root in (self.base, self.candidate):
+            other = root / "assets" / "css" / "custom" / "other.css"
+            other.write_text(".other {}\n")
+        unexpected = self.candidate / "assets" / "css" / "custom" / "other.css"
+        unexpected.write_text(".profile-page {}\n")
         self.assertEqual(self.run_compare()["status"], "FAIL")
 
 

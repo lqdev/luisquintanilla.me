@@ -59,6 +59,109 @@ SHARED_SHELL_ASSETS = {
     "assets/js/link-preview.js",
 }
 
+PROFILE_PRESENTATION_ASSETS = {
+    "assets/css/custom/components.css",
+}
+
+PROFILE_CREDIT_URL = (
+    "https://unsplash.com/photos/"
+    "milky-way-over-monument-valley-buttes-BMhglVdk3lA"
+)
+APPROVED_PROFILE_REFERENCES = {
+    (
+        "a",
+        json.dumps(
+            {"href": PROFILE_CREDIT_URL},
+            sort_keys=True,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ),
+    ),
+    ("img", json.dumps(
+        {"src": "/avatar.png"},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+    ("source", json.dumps(
+        {"srcset": (
+            "/assets/images/redesign/monument-valley-desktop-480.avif 480w, "
+            "/assets/images/redesign/monument-valley-desktop-960.avif 960w, "
+            "/assets/images/redesign/monument-valley-desktop-1440.avif 1440w, "
+            "/assets/images/redesign/monument-valley-desktop-1920.avif 1920w"
+        )},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+    ("source", json.dumps(
+        {"srcset": (
+            "/assets/images/redesign/monument-valley-desktop-480.webp 480w, "
+            "/assets/images/redesign/monument-valley-desktop-960.webp 960w, "
+            "/assets/images/redesign/monument-valley-desktop-1440.webp 1440w, "
+            "/assets/images/redesign/monument-valley-desktop-1920.webp 1920w"
+        )},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+    ("source", json.dumps(
+        {"srcset": (
+            "/assets/images/redesign/monument-valley-desktop-480.jpg 480w, "
+            "/assets/images/redesign/monument-valley-desktop-960.jpg 960w, "
+            "/assets/images/redesign/monument-valley-desktop-1440.jpg 1440w, "
+            "/assets/images/redesign/monument-valley-desktop-1920.jpg 1920w"
+        )},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+    ("source", json.dumps(
+        {"srcset": (
+            "/assets/images/redesign/monument-valley-mobile-480.avif 480w, "
+            "/assets/images/redesign/monument-valley-mobile-960.avif 960w, "
+            "/assets/images/redesign/monument-valley-mobile-1440.avif 1440w"
+        )},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+    ("source", json.dumps(
+        {"srcset": (
+            "/assets/images/redesign/monument-valley-mobile-480.webp 480w, "
+            "/assets/images/redesign/monument-valley-mobile-960.webp 960w, "
+            "/assets/images/redesign/monument-valley-mobile-1440.webp 1440w"
+        )},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+    ("img", json.dumps(
+        {
+            "src": "/assets/images/redesign/monument-valley-mobile-480.jpg",
+            "srcset": (
+                "/assets/images/redesign/monument-valley-mobile-480.jpg 480w, "
+                "/assets/images/redesign/monument-valley-mobile-960.jpg 960w, "
+                "/assets/images/redesign/monument-valley-mobile-1440.jpg 1440w"
+            ),
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+}
+PROFILE_BASELINE_REFERENCES = {
+    ("img", json.dumps(
+        {"src": "/avatar-doom.png"},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+}
+PROFILE_REFERENCE_ALLOWLIST = (
+    APPROVED_PROFILE_REFERENCES | PROFILE_BASELINE_REFERENCES
+)
+
 
 def canonical(value):
     return json.dumps(
@@ -76,6 +179,22 @@ def sha256_bytes(value):
 
 def sorted_values(values):
     return sorted(values, key=canonical)
+
+
+def profile_reference_key(reference):
+    tag, attributes = reference
+    return tag, canonical(attributes)
+
+
+def partition_profile_references(references):
+    approved = []
+    remaining = []
+    for reference in references:
+        if profile_reference_key(reference) in PROFILE_REFERENCE_ALLOWLIST:
+            approved.append(reference)
+        else:
+            remaining.append(reference)
+    return sorted_values(approved), remaining
 
 
 def clean_attributes(tag, skip=()):
@@ -311,6 +430,8 @@ def compare(base, candidate, exceptions):
     parse_limitations = []
     approved_shell_changes = []
     approved_shell_assets = []
+    approved_profile_references = []
+    approved_profile_assets = []
 
     def record(path, check, old, new, force=False):
         coverage[check] += 1
@@ -348,6 +469,21 @@ def compare(base, candidate, exceptions):
                 }
             )
             coverage["approved-shared-shell-asset"] += 1
+            return
+        if (
+            path in PROFILE_PRESENTATION_ASSETS
+            and check == "bytes"
+            and old_hash != new_hash
+        ):
+            approved_profile_assets.append(
+                {
+                    "path": path,
+                    "before": old_hash,
+                    "after": new_hash,
+                    "approval": "PR 03 profile presentation asset",
+                }
+            )
+            coverage["approved-profile-presentation-asset"] += 1
             return
         key = (path, check, old_hash, new_hash)
         if not force and key in accepted:
@@ -408,6 +544,35 @@ def compare(base, candidate, exceptions):
                     )
             old_value = old.get(check)
             new_value = new.get(check)
+            if (
+                relative == "index.html"
+                and check == "references"
+                and old_value != new_value
+            ):
+                old_profile, old_remaining = partition_profile_references(old_value)
+                new_profile, new_remaining = partition_profile_references(new_value)
+                if (
+                    old_remaining == new_remaining
+                    and set(map(profile_reference_key, old_profile))
+                    == PROFILE_BASELINE_REFERENCES
+                    and len(old_profile) == len(PROFILE_BASELINE_REFERENCES)
+                    and set(map(profile_reference_key, new_profile))
+                    == APPROVED_PROFILE_REFERENCES
+                    and len(new_profile) == len(APPROVED_PROFILE_REFERENCES)
+                ):
+                    approved_profile_references.append(
+                        {
+                            "path": relative,
+                            "before": digest(old_value),
+                            "after": digest(new_value),
+                            "approval": (
+                                "PR 03 original avatar, responsive Monument "
+                                "Valley sources, and visible credit"
+                            ),
+                        }
+                    )
+                    coverage["approved-profile-reference"] += 1
+                    continue
             old_normalized, old_volatile = normalize_volatile(
                 relative, check, old_value
             )
@@ -452,6 +617,8 @@ def compare(base, candidate, exceptions):
         "approved_shell_changes": approved_shell_changes,
         "approved_shell_change_count": coverage.get("approved-shared-shell-change", 0),
         "approved_shell_assets": approved_shell_assets,
+        "approved_profile_references": approved_profile_references,
+        "approved_profile_assets": approved_profile_assets,
         "normalized_volatility": volatility,
         "pre_existing_parse_limitations": parse_limitations,
         "status": "FAIL" if failures else "PASS",

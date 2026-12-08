@@ -1,1 +1,29 @@
-[]
+[
+  {
+    "path": "about/index.html",
+    "check": "references",
+    "before": "25f4d2f89209170812305ed1c5fa7477de54cc2d9b136bb7791da7b50d69c2dd",
+    "after": "6a430d73c9f6e7fe6711e2ecaefbea745ea3ac0eacd2b871ff406549dc40cfd5",
+    "reason": "PR 03 adds the approved original /avatar.png reference to the About presentation wrapper without changing its authored biography.",
+    "approved_by": "Desert Observatory PR 03 handoff",
+    "ticket": "PR 03 profile pages"
+  },
+  {
+    "path": "index.html",
+    "check": "microformats",
+    "before": "7410753bcfc43828f8847f67aeff063e0ecd51eda8f37e40257c346fde2d8048",
+    "after": "4de2ec6fcce8300ed6729c0cfaa3d9d68f5a64b1278c484b6a3c02fd05ffbef1",
+    "reason": "PR 03 replaces the homepage display p-note with the exact approved intro copy while preserving hidden h-card identity properties.",
+    "approved_by": "Desert Observatory PR 03 handoff",
+    "ticket": "PR 03 profile pages"
+  },
+  {
+    "path": "index.html",
+    "check": "visible-text",
+    "before": "520f8a27d54dd1c6073c1244b47e16aaaf6a5c1e5ba7baff169146253a1025cb",
+    "after": "ef5ca775a36a87dfd1ff870ead4fa7caa36a397e519b4a9e5d8d10c0a386bbed",
+    "reason": "PR 03 adds the visible Unsplash credit and exact approved Chicago/interests copy, replacing only the superseded display tagline.",
+    "approved_by": "Desert Observatory PR 03 handoff",
+    "ticket": "PR 03 profile pages"
+  }
+]
