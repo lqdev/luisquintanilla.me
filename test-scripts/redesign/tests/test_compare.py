@@ -238,6 +238,27 @@ class CompareTests(unittest.TestCase):
         )
         self.assertEqual(self.run_compare()["status"], "PASS")
 
+    def test_auto_approved_shared_asset_exception_is_consumed(self):
+        relative = Path("assets/css/custom/main.css")
+        for root in (self.base, self.candidate):
+            asset = root / relative
+            asset.parent.mkdir(parents=True, exist_ok=True)
+            asset.write_bytes(b"same")
+        exception = {
+            "path": relative.as_posix(),
+            "check": "bytes",
+            "before": "baseline",
+            "after": "candidate",
+            "reason": "Legacy hash remains recorded for the cumulative shell change.",
+            "approved_by": "Desert Observatory redesign approval",
+            "ticket": "PR 02 shell",
+        }
+        report = self.run_compare([exception])
+        self.assertNotIn(
+            "unused-exception",
+            [failure["check"] for failure in report["failures"]],
+        )
+
     def test_authored_body_preserves_preformatted_content(self):
         self.edit("Full authored article", "Short")
         self.assertIn(

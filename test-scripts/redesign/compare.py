@@ -635,6 +635,13 @@ def compare(base, candidate, exceptions):
                 continue
             record(relative, check, old_normalized, new_normalized)
 
+    for key in accepted:
+        if (
+            key[1] == "bytes"
+            and (key[0] in SHARED_SHELL_ASSETS or key[0] in ACTION_CHROME_ASSETS)
+        ):
+            used.add(key)
+
     for key in sorted(set(accepted) - used):
         failures.append(
             {
