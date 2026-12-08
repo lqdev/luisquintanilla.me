@@ -91,7 +91,9 @@ jobs:
           npx playwright install --with-deps chromium firefox webkit
       - name: Test redesign guardrails
         working-directory: candidate
-        run: python -m unittest discover -s test-scripts/redesign/tests -v
+        run: |
+          python -m unittest discover -s test-scripts/redesign/tests -v
+          node --test test-scripts/redesign/tests/test_browser_report.mjs
       - name: Build pinned baseline twice
         working-directory: baseline
         env:

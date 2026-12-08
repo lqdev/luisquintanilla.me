@@ -16,7 +16,8 @@ HTML = """<!doctype html><html lang="en"><head><title>Test</title>
 <script type="application/ld+json">{"@type":"Person","@id":"https://lqdev.me/#person"}</script>
 </head><body><div class="h-card"><a class="u-url p-name" href="https://lqdev.me/">Luis</a></div>
 <article class="h-entry"><time class="dt-published" datetime="2026-01-01">Jan 1</time>
-<div class="e-content"><p>Full authored article</p><pre> x\n y</pre></div></article>
+<div class="e-content"><p>Full authored article</p><pre> x\n y</pre></div>
+<div class="permalink-section"><a class="u-url" href="https://lqdev.me/responses/x/">Permalink</a></div></article>
 <a rel="me" href="https://example.test/profile">Profile</a>
 <form action="https://example.test/inbox"><input name="source"><input name="target"></form>
 <textarea data-template># Slide</textarea></body></html>"""
@@ -90,6 +91,16 @@ class CompareTests(unittest.TestCase):
 
     def test_microformats(self):
         self.edit('datetime="2026-01-01"', 'datetime="2026-01-02"')
+        self.assertIn(
+            "microformats",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
+    def test_permalink_microformat_url(self):
+        self.edit(
+            'href="https://lqdev.me/responses/x/"',
+            'href="https://lqdev.me/bookmarks/x/"',
+        )
         self.assertIn(
             "microformats",
             [failure["check"] for failure in self.run_compare()["failures"]],
