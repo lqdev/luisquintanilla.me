@@ -3,13 +3,22 @@
   "input_snapshot_sha256": "70099290e2f6e46da067b8cfd1ccb1cede724792c3f930bca944232a4c0ed125",
   "generated_file_count": 14710,
   "generated_bytes": 172612913,
-  "generated_tree_sha256": "d91ceb6a67ad1d12ed7c968910e7d6caa2959dc038873bc737ac0d4d7c47b604",
+  "generated_tree_sha256": "4a6d066d3a30adb9c8b3eddfe51f9311b9a0f7b1f584588544b4777a4875aacf",
   "routes": {
     "home": "/",
     "about": "/about/",
     "contact": "/contact/",
     "subscribe": "/feed/",
     "search": "/search/",
+    "collections": "/collections/",
+    "starter-packs": "/collections/starter-packs/",
+    "travel-guides": "/collections/travel-guides/",
+    "blogroll": "/collections/blogroll/",
+    "podroll": "/collections/podroll/",
+    "forums": "/collections/forums/",
+    "youtube-roll": "/collections/youtube/",
+    "ai-starter-pack": "/collections/starter-packs/ai/",
+    "read-later": "/resources/read-later/",
     "reviews": "/reviews/",
     "media": "/media/",
     "directory": "/directory/",
@@ -20,6 +29,9 @@
     "text-only": "/text/",
     "colophon": "/colophon/",
     "uses": "/uses/",
+    "tools": "/tools/",
+    "resume": "/resume/",
+    "events": "/events/",
     "marketplace": "/marketplace/",
     "article": "/posts/activitypub-implementation-progress-2026-01-23/",
     "note": "/notes/2022-04-21-assorted-links/",
@@ -51,7 +63,7 @@
     "qr": "details.qr-code-disclosure"
   },
   "coverage": {
-    "static_routes": 16,
+    "static_routes": 28,
     "derived_content_routes": 17,
     "feed_routes": 2
   }

@@ -47,8 +47,8 @@
   {
     "path": "assets/css/custom/ai-memex.css",
     "check": "bytes",
-    "before": "34d8db5ce245d1dfd537cc829e1d9df44af827888b3049f9505738f92f127aed",
-    "after": "fe2c28c26049c05ab74572ff027d30789abe7f78adff2fa5a5f586068e27f402",
+    "before": "e9e8adeb37a25db429190b1f249e1a7e09c9508d9268128d22c9c6a24044e01e",
+    "after": "4318491954e8a59c0537f1904c872060b524fe5da649c6ff701300348b81f8aa",
     "reason": "PR 08 restyles AI Memex presentation and controls without changing generated graph or entry data.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 08 AI Memex presentation"
@@ -56,8 +56,8 @@
   {
     "path": "assets/css/custom/components.css",
     "check": "bytes",
-    "before": "ea8f295a30dfb105ba2894a571476dc4af1dc244f4beeb53ba9b96ad802870d3",
-    "after": "c245d6f4c234184c2d707a8abb59fdd532afd50aee6daa7d6635254e2b48655e",
+    "before": "830c1b5efdc86e431753596b974274b8f0095e8a1fa0c3f068f11184771c85d8",
+    "after": "262e3b74bb813087b2fa9ee57cccc6c88987510701339275efb1b7e5460b6697",
     "reason": "Inherited finalized PR04 action chrome updates the shared component stylesheet; content and data output remain unchanged.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 04 shared actions"
@@ -65,8 +65,8 @@
   {
     "path": "assets/js/memex-graph.js",
     "check": "bytes",
-    "before": "a6971bf04d8d86bc7dedbfb8717e03eb073ae5ff3c53cc7d9c1c46b2eadbc1dd",
-    "after": "4f0a0c626c9611af06c3fcf7260739769ea6cf8580d0a40cff52bfd958e15800",
+    "before": "937c321fe250fc846696d3181247df7efb7abc67ad8bd300619e97cfbf999e08",
+    "after": "2a55d0aeb194a727749262066a28e5e8389b68f8ccf264a23f2d60777cb1e3a6",
     "reason": "PR 08 restyles AI Memex presentation and controls without changing generated graph or entry data.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 08 AI Memex presentation"
@@ -74,8 +74,8 @@
   {
     "path": "index.html",
     "check": "references",
-    "before": "2a9b641f66e6a51cad3753ff04ab07ceebfe9771f576dee42d25237122a97e6f",
-    "after": "129e3240ced908fc5cc3bc3681e74103cb3eadc26a252e3e96733e0e1734b3ab",
+    "before": "f72da5a7638266e1ba475b9d2245986c185c1d42d4caa54d93a449f507dd9c17",
+    "after": "909b072cb06cc1cbc013580ee82ab240dbb4ac5d46fbfe7cb046c6cb2dc34294",
     "reason": "The finalized cumulative redesign stack changes homepage references and presentation while authored items, feeds, and route data remain unchanged.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 01-08 cumulative redesign"
@@ -84,7 +84,7 @@
     "path": "resources/ai-memex/graph/index.html",
     "check": "visible-text",
     "before": "017d6589f6599910d8ad18a1e064a74bfa62b02b2ce57d7b313d61551f233ad2",
-    "after": "0e03f220e66e5542ed844d6aa5691e371fb9d8186c0840aba9ab94d57943b4c4",
+    "after": "66a4cdf6bd0c141d4fd265dbf08e4133afefd2f66a413a81b8b2877e63b8b375",
     "reason": "PR 08 changes only AI Memex presentation and graph accessibility; graph/RDF/entity data, authored entries, routes, provenance, and schemas remain exact.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 08 AI Memex presentation"
@@ -92,8 +92,8 @@
   {
     "path": "resources/ai-memex/index.html",
     "check": "visible-text",
-    "before": "222724a4b8772968aa693fb4f1ce2c952e2423d58e4b59dd23ee7519da59042b",
-    "after": "e479ea9c5fb3679a9e0196d0bfc37572ad67068764b9b47b981d788c9b16485a",
+    "before": "65e6c9fbe191eba23ec2744ae925825738e82cf68924693be4c13e7116892d40",
+    "after": "f607b7e06b1389570ed03172aabb837d456a5bcf116a123678ec4ef94a51ad53",
     "reason": "PR 08 changes only AI Memex presentation and graph accessibility; graph/RDF/entity data, authored entries, routes, provenance, and schemas remain exact.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 08 AI Memex presentation"

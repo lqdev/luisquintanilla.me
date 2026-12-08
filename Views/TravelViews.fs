@@ -49,7 +49,7 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
     let placeCards = 
         div [ _class "travel-places" ] [
             for place in travelData.Places do
-                div [ _class "travel-place-card card mb-4" ] [
+                article [ _class "travel-place-card card mb-4" ] [
                     div [ _class "card-body" ] [
                         // Place header with category icon
                         div [ _class "place-header d-flex align-items-center mb-3" ] [
@@ -144,7 +144,7 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
         ]
     
     // Main page layout
-    div [ _class "mr-auto content-index content-index--travel-guide" ] [
+    div [ _class "mr-auto content-index content-index--travel-guide travel-collection-page" ] [
         // Page header
         div [ _class "travel-header mb-4" ] [
             h2 [] [ Text collection.Title ]
@@ -166,12 +166,11 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
             div [ 
                 _id "travel-map"
                 _class "leaflet-map-container"
-                _style "height: 400px; border: 1px solid #dee2e6; border-radius: 0.375rem;"
                 attr "data-gpx-url" $"{collection.Id}.gpx"
                 attr "data-places" (System.Text.Json.JsonSerializer.Serialize(travelData.Places))
             ] [
                 // Fallback content shown when JavaScript is disabled
-                div [ _class "text-center text-muted d-flex align-items-center justify-content-center h-100" ] [
+                div [ _class "travel-map-fallback text-center text-muted d-flex align-items-center justify-content-center h-100" ] [
                     div [] [
                         i [ _class "bi bi-map display-4 mb-2" ] []
                         br []

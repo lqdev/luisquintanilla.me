@@ -117,6 +117,60 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_collection_detail_action_chrome_is_allowed(self):
+        relative = Path("collections/playlists/example/index.html")
+        for root in (self.base, self.candidate):
+            page = root / relative
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text(HTML)
+        footer = (
+            '<footer class="content-detail__footer">'
+            '<div class="content-actions-toolbar"><a href="/open/">Open</a></div>'
+            '<div class="response-form"><form '
+            'action="https://webmentions.lqdev.tech/api/inbox">'
+            '<input name="source"></form></div></footer>'
+        )
+        page = self.candidate / relative
+        page.write_text(HTML.replace("</body>", footer + "</body>"))
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+    def test_collection_detail_unexpected_footer_content_still_fails(self):
+        relative = Path("collections/albums/example/index.html")
+        for root in (self.base, self.candidate):
+            page = root / relative
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text(HTML)
+        footer = (
+            '<footer class="content-detail__footer">'
+            '<div class="content-actions-toolbar">Open</div>'
+            '<div class="response-form"><form '
+            'action="https://webmentions.lqdev.tech/api/inbox">'
+            '<input name="source"></form></div>'
+            '<p>Unexpected collection note</p></footer>'
+        )
+        page = self.candidate / relative
+        page.write_text(HTML.replace("</body>", footer + "</body>"))
+        self.assertIn(
+            "visible-text",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
+    def test_legacy_permalink_chrome_matches_redesigned_actions(self):
+        baseline = (
+            '<div class="permalink-info"><span>Permalink</span>'
+            '<a href="/posts/example/">/posts/example/</a></div>'
+        )
+        candidate = (
+            '<div class="content-actions-toolbar"><span>Permalink</span>'
+            '<button class="copy-permalink-btn">Copy link</button>'
+            '<a href="/posts/example/">View</a></div>'
+        )
+        (self.base / "index.html").write_text(HTML.replace("</article>", baseline + "</article>"))
+        (self.candidate / "index.html").write_text(
+            HTML.replace("</article>", candidate + "</article>")
+        )
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
     def test_valid_per_page_qr_bytes_are_allowed(self):
         for directory in (self.base, self.candidate):
             qr = directory / "assets/images/qr/posts/example.svg"
