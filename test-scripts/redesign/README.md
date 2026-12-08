@@ -11,7 +11,7 @@ python -m venv $env:TEMP\lqdev-redesign-venv
 python -m pip install -r test-scripts\redesign\requirements.txt
 python -m unittest discover -s test-scripts\redesign\tests -v
 python test-scripts\redesign\inventory.py --public <baseline_public> --baseline-sha <40-char-sha> --input-snapshot-sha <input-hash> --out test-scripts\redesign\fixtures.json
-python test-scripts\redesign\compare.py --baseline <baseline_public_one> --candidate <baseline_public_two> --exceptions test-scripts\redesign\exceptions.json --report <artifact_dir>\b0-self.json
+python test-scripts\redesign\compare.py --baseline <baseline_public_one> --candidate <baseline_public_two> --report <artifact_dir>\b0-self.json
 python test-scripts\redesign\routing.py --public <baseline_public> --config staticwebapp.config.json --report <artifact_dir>\routing.json
 npm ci
 npx playwright install chromium firefox webkit
