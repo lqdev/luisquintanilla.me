@@ -138,11 +138,11 @@ module Layouts
 
     let footerContent = 
         footer [] [
-            a [_rel "me"; _href "https://toot.lqdev.tech/@lqdev"] []
-            a [_rel "me"; _href "https://github.com/lqdev"] []
-            a [_rel "me"; _href "https://twitter.com/ljquintanilla"] []      
-            a [_rel "me"; _href "https://www.linkedin.com/in/lquintanilla01/"] []
-            a [_rel "me"; _href "mailto:lqdev@outlook.com"] []            
+            a [_rel "me"; _href "https://toot.lqdev.tech/@lqdev"; attr "aria-label" "Mastodon"] []
+            a [_rel "me"; _href "https://github.com/lqdev"; attr "aria-label" "GitHub"] []
+            a [_rel "me"; _href "https://twitter.com/ljquintanilla"; attr "aria-label" "Twitter"] []
+            a [_rel "me"; _href "https://www.linkedin.com/in/lquintanilla01/"; attr "aria-label" "LinkedIn"] []
+            a [_rel "me"; _href "mailto:lqdev@outlook.com"; attr "aria-label" "Email"] []
         ]
 
     // Core site layout. `includeReveal` adds the Reveal.js presentation assets (CSS in head,

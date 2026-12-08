@@ -84,10 +84,9 @@ class CompareTests(unittest.TestCase):
 
     def test_json_ld(self):
         self.edit('"@type":"Person"', '"@type":"Organization"')
-        self.assertIn(
-            "json-ld",
-            [failure["check"] for failure in self.run_compare()["failures"]],
-        )
+        checks = [failure["check"] for failure in self.run_compare()["failures"]]
+        self.assertIn("json-ld", checks)
+        self.assertNotIn("visible-text", checks)
 
     def test_microformats(self):
         self.edit('datetime="2026-01-01"', 'datetime="2026-01-02"')
@@ -164,7 +163,6 @@ class CompareTests(unittest.TestCase):
             "visible-text",
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
-
     def test_non_action_toolbar_content_still_fails(self):
         self.edit("</article>", "<p>Unexpected visible content</p></article>")
         self.assertIn(

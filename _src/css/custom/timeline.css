@@ -380,7 +380,7 @@ details.avatar-flip .avatar-flip-image:hover {
 .filter-btn.active {
   background: var(--accent-color);
   border-color: var(--accent-color);
-  color: white;
+  color: var(--button-text);
 }
 
 /* Timeline Content */
@@ -537,7 +537,7 @@ details.avatar-flip .avatar-flip-image:hover {
 /* Content Type Badge Colors - inherit positioning from components.css */
 
 .content-type-badge[data-type="posts"] {
-  background: #FF4500; /* Sunset Orange */
+  background: var(--accent-color);
 }
 
 .content-type-badge[data-type="notes"] {
@@ -574,6 +574,18 @@ details.avatar-flip .avatar-flip-image:hover {
 
 .content-type-badge[data-type="ai-memex"] {
   background: #8B5FBF; /* Desert Twilight */
+}
+
+.content-type-badge[data-type="notes"],
+.content-type-badge[data-type="responses"],
+.content-type-badge[data-type="snippets"],
+.content-type-badge[data-type="wiki"],
+.content-type-badge[data-type="presentations"],
+.content-type-badge[data-type="reviews"],
+.content-type-badge[data-type="bookmarks"],
+.content-type-badge[data-type="streams"],
+.review-type-badge {
+  color: #171717;
 }
 
 /* AI Memex badge */
