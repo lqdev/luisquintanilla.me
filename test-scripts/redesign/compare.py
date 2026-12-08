@@ -130,7 +130,9 @@ def clean_attributes(tag, skip=()):
 
 
 def relation_record(tag):
-    attrs = clean_attributes(tag, ("class", "style", "id", "aria-hidden"))
+    attrs = clean_attributes(
+        tag, ("class", "style", "id", "aria-hidden", "aria-label")
+    )
     if "rel" in attrs:
         attrs["rel"] = sorted(
             attrs["rel"]

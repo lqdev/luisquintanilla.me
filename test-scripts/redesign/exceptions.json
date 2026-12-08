@@ -48,7 +48,7 @@
     "path": "assets/css/custom/ai-memex.css",
     "check": "bytes",
     "before": "e9e8adeb37a25db429190b1f249e1a7e09c9508d9268128d22c9c6a24044e01e",
-    "after": "4318491954e8a59c0537f1904c872060b524fe5da649c6ff701300348b81f8aa",
+    "after": "6711fb48d694aa775d5ec8b53b96dae3f942abf458872632b3688c70d6b7c5f9",
     "reason": "PR 08 restyles AI Memex presentation and controls without changing generated graph or entry data.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 08 AI Memex presentation"
@@ -57,10 +57,19 @@
     "path": "assets/css/custom/components.css",
     "check": "bytes",
     "before": "830c1b5efdc86e431753596b974274b8f0095e8a1fa0c3f068f11184771c85d8",
-    "after": "262e3b74bb813087b2fa9ee57cccc6c88987510701339275efb1b7e5460b6697",
-    "reason": "Inherited finalized PR04 action chrome updates the shared component stylesheet; content and data output remain unchanged.",
+    "after": "1f610d56b4153e18305ee9a0aebc4656a09e16a2cf675073605950a86f4b54fd",
+    "reason": "PR 04 action chrome and PR 12 accessibility fixes update shared component styling without changing content or data output.",
     "approved_by": "Desert Observatory redesign approval",
-    "ticket": "PR 04 shared actions"
+    "ticket": "PR 04 shared actions / PR 12 release validation"
+  },
+  {
+    "path": "assets/css/search.css",
+    "check": "bytes",
+    "before": "951923461f1f07f5b28a3cca781092c84fdf586a2315a3d43e9af0d37ea33bc6",
+    "after": "fe2c90f31ba74bc3a29a14ac1ed6755d61a8cf38b9d3eb3e0b4e9f0d55215715",
+    "reason": "PR 12 maps search helper text to the approved theme-aware muted token so the release accessibility gate passes.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 12 release validation"
   },
   {
     "path": "assets/js/memex-graph.js",

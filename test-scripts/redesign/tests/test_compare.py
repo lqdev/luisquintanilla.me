@@ -68,6 +68,10 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_rel_me_accessible_name_does_not_change_relation_identity(self):
+        self.edit('rel="me"', 'rel="me" aria-label="Profile destination"')
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
     def test_webmention(self):
         self.edit('rel="webmention"', 'rel="ignored"')
         self.assertIn(
