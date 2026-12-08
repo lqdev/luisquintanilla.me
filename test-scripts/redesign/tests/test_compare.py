@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from compare import compare
+from compare import compare, normalize_reveal_asset_scope
 
 
 HTML = """<!doctype html><html lang="en"><head><title>Test</title>
@@ -19,7 +19,8 @@ HTML = """<!doctype html><html lang="en"><head><title>Test</title>
 <div class="e-content"><p>Full authored article</p><pre> x\n y</pre></div></article>
 <a rel="me" href="https://example.test/profile">Profile</a>
 <form action="https://example.test/inbox"><input name="source"><input name="target"></form>
-<textarea data-template># Slide</textarea></body></html>"""
+<textarea data-template># Slide
+<img src="/slides/diagram.svg"></textarea></body></html>"""
 RSS = "<rss><channel><item><guid>one</guid><description><![CDATA[<p>full</p>]]></description></item></channel></rss>"
 RDF = "@prefix schema: <https://schema.org/> . <https://lqdev.me/> a schema:WebSite .\n"
 
@@ -195,6 +196,86 @@ class CompareTests(unittest.TestCase):
         self.assertIn(
             "raw-slide-source",
             [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
+    def test_raw_slide_markup(self):
+        self.edit("/slides/diagram.svg", "/slides/changed.svg")
+        self.assertIn(
+            "raw-slide-source",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
+    def test_non_player_reveal_assets_are_normalized_as_scoped(self):
+        references = [
+            ["link", {"href": "/lib/revealjs/dist/reveal.css"}],
+            ["a", {"href": "/about/"}],
+        ]
+        self.assertEqual(
+            normalize_reveal_asset_scope("posts/example/index.html", "references", references),
+            [["a", {"href": "/about/" }]],
+        )
+
+    def test_compare_accepts_removed_non_player_reveal_assets(self):
+        (self.base / "index.html").write_text(
+            HTML.replace(
+                "</head>",
+                '<link rel="stylesheet" href="/lib/revealjs/dist/reveal.css"></head>',
+            )
+        )
+        report = self.run_compare()
+        self.assertEqual(
+            report["status"],
+            "PASS",
+            report["failures"],
+        )
+
+    def test_presentation_toolbar_is_allowed_chrome_only(self):
+        (self.candidate / "index.html").write_text(
+            HTML.replace(
+                "</body>",
+                '<div class="presentation-toolbar"><a href="#/">Open presentation</a></div></body>',
+            )
+        )
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+    def test_player_reveal_assets_remain_protected(self):
+        references = [
+            ["link", {"href": "/lib/revealjs/dist/reveal.css"}],
+        ]
+        self.assertEqual(
+            normalize_reveal_asset_scope(
+                "resources/presentations/example/index.html",
+                "references",
+                references,
+            ),
+            references,
+        )
+
+    def test_non_player_reveal_microformats_are_normalized_as_scoped(self):
+        microformats = {
+            "rel-urls": {
+                "https://lqdev.me/lib/revealjs/dist/reveal.css": {
+                    "rels": ["stylesheet"]
+                },
+                "https://lqdev.me/about/": {"rels": ["canonical"]},
+            },
+            "rels": {
+                "stylesheet": [
+                    "https://lqdev.me/lib/revealjs/dist/reveal.css",
+                ],
+                "canonical": ["https://lqdev.me/about/"],
+            },
+        }
+        self.assertEqual(
+            normalize_reveal_asset_scope("index.html", "microformats", microformats),
+            {
+                "rel-urls": {
+                    "https://lqdev.me/about/": {"rels": ["canonical"]},
+                },
+                "rels": {
+                    "canonical": ["https://lqdev.me/about/"],
+                },
+            },
         )
 
     def test_rss_full_content(self):

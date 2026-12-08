@@ -66,5 +66,1379 @@
     "static_routes": 28,
     "derived_content_routes": 17,
     "feed_routes": 2
+  },
+  "presentations": [
+    {
+      "route": "/resources/presentations/fsharp-static-site-demo/",
+      "canonical": "https://lqdev.me/resources/presentations/fsharp-static-site-demo/",
+      "raw_source_sha256": "5a134da90e8a7d2865ed2ecb109a9d9938f610c084c720a1c5740b20da236d3e",
+      "frontmatter_removed": true,
+      "raw_slide_count": {
+        "horizontal": 14,
+        "total": 14,
+        "vertical_by_horizontal": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "rendered_slide_count": {
+        "horizontal": 14,
+        "total": 14,
+        "vertical_by_horizontal": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "slide_order": [
+        {
+          "horizontal": 0,
+          "vertical": 0,
+          "title": "Building with F#"
+        },
+        {
+          "horizontal": 1,
+          "vertical": 0,
+          "title": "Why F#?"
+        },
+        {
+          "horizontal": 2,
+          "vertical": 0,
+          "title": "Key Benefits"
+        },
+        {
+          "horizontal": 3,
+          "vertical": 0,
+          "title": "Architecture Overview"
+        },
+        {
+          "horizontal": 4,
+          "vertical": 0,
+          "title": "Code Example"
+        },
+        {
+          "horizontal": 5,
+          "vertical": 0,
+          "title": "Technology Stack"
+        },
+        {
+          "horizontal": 6,
+          "vertical": 0,
+          "title": "Before vs After"
+        },
+        {
+          "horizontal": 7,
+          "vertical": 0,
+          "title": "Build Process"
+        },
+        {
+          "horizontal": 8,
+          "vertical": 0,
+          "title": "System Architecture"
+        },
+        {
+          "horizontal": 9,
+          "vertical": 0,
+          "title": ""
+        },
+        {
+          "horizontal": 10,
+          "vertical": 0,
+          "title": "Implementation Steps"
+        },
+        {
+          "horizontal": 11,
+          "vertical": 0,
+          "title": "Key Takeaways"
+        },
+        {
+          "horizontal": 12,
+          "vertical": 0,
+          "title": "Questions?"
+        },
+        {
+          "horizontal": 13,
+          "vertical": 0,
+          "title": "Thank You!"
+        }
+      ],
+      "source_features": {
+        "fragments": 0,
+        "notes": 0,
+        "resources": 2,
+        "layout_classes": [
+          "layout-big-text",
+          "layout-centered",
+          "layout-code-demo",
+          "layout-comparison",
+          "layout-grid-6",
+          "layout-image-left",
+          "layout-quote",
+          "layout-split-70-30",
+          "layout-three-column",
+          "layout-title-content",
+          "layout-two-column"
+        ],
+        "transitions": 0,
+        "backgrounds": 0,
+        "media": 7,
+        "math": 0
+      },
+      "resource_links": [
+        {
+          "href": "https://docs.microsoft.com/en-us/dotnet/fsharp/",
+          "text": "F# Language Guide"
+        },
+        {
+          "href": "https://github.com/lqdev/luisquintanilla.me",
+          "text": "Sample Code Repository"
+        }
+      ],
+      "theme_stylesheets": [
+        "/lib/revealjs/dist/theme/black.css"
+      ],
+      "reveal_scripts": [
+        "/lib/revealjs/dist/reveal.js",
+        "/lib/revealjs/plugin/markdown/markdown.js",
+        "/lib/revealjs/plugin/highlight/highlight.js",
+        "/lib/revealjs/plugin/notes/notes.js"
+      ],
+      "initialization": {
+        "values": {
+          "embedded": true
+        },
+        "plugins": [
+          "Markdown",
+          "Highlight",
+          "Notes"
+        ]
+      }
+    },
+    {
+      "route": "/resources/presentations/hello-world/",
+      "canonical": "https://lqdev.me/resources/presentations/hello-world/",
+      "raw_source_sha256": "c02bca429295ec8ce6d057ed325db81567a55b6a723a687ec099235abadd7450",
+      "frontmatter_removed": true,
+      "raw_slide_count": {
+        "horizontal": 3,
+        "total": 3,
+        "vertical_by_horizontal": [
+          1,
+          1,
+          1
+        ]
+      },
+      "rendered_slide_count": {
+        "horizontal": 3,
+        "total": 3,
+        "vertical_by_horizontal": [
+          1,
+          1,
+          1
+        ]
+      },
+      "slide_order": [
+        {
+          "horizontal": 0,
+          "vertical": 0,
+          "title": "Slide 1"
+        },
+        {
+          "horizontal": 1,
+          "vertical": 0,
+          "title": "Slide 2"
+        },
+        {
+          "horizontal": 2,
+          "vertical": 0,
+          "title": "Slide 3"
+        }
+      ],
+      "source_features": {
+        "fragments": 0,
+        "notes": 0,
+        "resources": 2,
+        "layout_classes": [],
+        "transitions": 0,
+        "backgrounds": 0,
+        "media": 0,
+        "math": 0
+      },
+      "resource_links": [
+        {
+          "href": "https://www.luisquintanilla.me",
+          "text": "Personal Site"
+        },
+        {
+          "href": "/contact/",
+          "text": "Contact"
+        }
+      ],
+      "theme_stylesheets": [
+        "/lib/revealjs/dist/theme/black.css"
+      ],
+      "reveal_scripts": [
+        "/lib/revealjs/dist/reveal.js",
+        "/lib/revealjs/plugin/markdown/markdown.js",
+        "/lib/revealjs/plugin/highlight/highlight.js",
+        "/lib/revealjs/plugin/notes/notes.js"
+      ],
+      "initialization": {
+        "values": {
+          "embedded": true
+        },
+        "plugins": [
+          "Markdown",
+          "Highlight",
+          "Notes"
+        ]
+      }
+    },
+    {
+      "route": "/resources/presentations/layout-reference/",
+      "canonical": "https://lqdev.me/resources/presentations/layout-reference/",
+      "raw_source_sha256": "1c1f87045eb6b57a30caafe92a66ce8186e508f3b11150a6c1fee8d41e0b53de",
+      "frontmatter_removed": true,
+      "raw_slide_count": {
+        "horizontal": 25,
+        "total": 25,
+        "vertical_by_horizontal": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "rendered_slide_count": {
+        "horizontal": 25,
+        "total": 25,
+        "vertical_by_horizontal": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "slide_order": [
+        {
+          "horizontal": 0,
+          "vertical": 0,
+          "title": "Presentation Layouts Reference"
+        },
+        {
+          "horizontal": 1,
+          "vertical": 0,
+          "title": "What This Provides"
+        },
+        {
+          "horizontal": 2,
+          "vertical": 0,
+          "title": "Column Layouts"
+        },
+        {
+          "horizontal": 3,
+          "vertical": 0,
+          "title": "Two Column Layout"
+        },
+        {
+          "horizontal": 4,
+          "vertical": 0,
+          "title": "Three Column Layout"
+        },
+        {
+          "horizontal": 5,
+          "vertical": 0,
+          "title": "Split Layouts"
+        },
+        {
+          "horizontal": 6,
+          "vertical": 0,
+          "title": "Split 70/30 Layout"
+        },
+        {
+          "horizontal": 7,
+          "vertical": 0,
+          "title": "Split 30/70 Layout"
+        },
+        {
+          "horizontal": 8,
+          "vertical": 0,
+          "title": "Image Layouts"
+        },
+        {
+          "horizontal": 9,
+          "vertical": 0,
+          "title": "Image Left Layout"
+        },
+        {
+          "horizontal": 10,
+          "vertical": 0,
+          "title": "Image Right Layout"
+        },
+        {
+          "horizontal": 11,
+          "vertical": 0,
+          "title": "Special Purpose Layouts"
+        },
+        {
+          "horizontal": 12,
+          "vertical": 0,
+          "title": "Centered Layout"
+        },
+        {
+          "horizontal": 13,
+          "vertical": 0,
+          "title": "Big Text Layout"
+        },
+        {
+          "horizontal": 14,
+          "vertical": 0,
+          "title": "Code Demo Layout"
+        },
+        {
+          "horizontal": 15,
+          "vertical": 0,
+          "title": "Full Width Layout"
+        },
+        {
+          "horizontal": 16,
+          "vertical": 0,
+          "title": "Title Content Layout"
+        },
+        {
+          "horizontal": 17,
+          "vertical": 0,
+          "title": "Grid 4 Layout"
+        },
+        {
+          "horizontal": 18,
+          "vertical": 0,
+          "title": "Grid 6 Layout"
+        },
+        {
+          "horizontal": 19,
+          "vertical": 0,
+          "title": "Comparison Layout"
+        },
+        {
+          "horizontal": 20,
+          "vertical": 0,
+          "title": "Quote Layout"
+        },
+        {
+          "horizontal": 21,
+          "vertical": 0,
+          "title": "Usage Example"
+        },
+        {
+          "horizontal": 22,
+          "vertical": 0,
+          "title": "VS Code Snippets Available"
+        },
+        {
+          "horizontal": 23,
+          "vertical": 0,
+          "title": "Responsive Design"
+        },
+        {
+          "horizontal": 24,
+          "vertical": 0,
+          "title": "Start Using Layouts!"
+        }
+      ],
+      "source_features": {
+        "fragments": 0,
+        "notes": 21,
+        "resources": 2,
+        "layout_classes": [
+          "layout-big-text",
+          "layout-centered",
+          "layout-code-demo",
+          "layout-comparison",
+          "layout-full-width",
+          "layout-grid-4",
+          "layout-grid-6",
+          "layout-image-left",
+          "layout-image-right",
+          "layout-quote",
+          "layout-split-30-70",
+          "layout-split-70-30",
+          "layout-three-column",
+          "layout-title-content",
+          "layout-two-column"
+        ],
+        "transitions": 0,
+        "backgrounds": 0,
+        "media": 12,
+        "math": 0
+      },
+      "resource_links": [
+        {
+          "href": "https://github.com/lqdev/luisquintanilla.me",
+          "text": "GitHub Repository"
+        },
+        {
+          "href": "https://github.com/lqdev/luisquintanilla.me/blob/main/.vscode/presentation-layouts.code-snippets",
+          "text": "VS Code Snippets"
+        }
+      ],
+      "theme_stylesheets": [
+        "/lib/revealjs/dist/theme/black.css"
+      ],
+      "reveal_scripts": [
+        "/lib/revealjs/dist/reveal.js",
+        "/lib/revealjs/plugin/markdown/markdown.js",
+        "/lib/revealjs/plugin/highlight/highlight.js",
+        "/lib/revealjs/plugin/notes/notes.js"
+      ],
+      "initialization": {
+        "values": {
+          "embedded": true
+        },
+        "plugins": [
+          "Markdown",
+          "Highlight",
+          "Notes"
+        ]
+      }
+    },
+    {
+      "route": "/resources/presentations/mlnet-globalai-2022/",
+      "canonical": "https://lqdev.me/resources/presentations/mlnet-globalai-2022/",
+      "raw_source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "frontmatter_removed": true,
+      "raw_slide_count": {
+        "horizontal": 1,
+        "total": 1,
+        "vertical_by_horizontal": [
+          1
+        ]
+      },
+      "rendered_slide_count": {
+        "horizontal": 1,
+        "total": 1,
+        "vertical_by_horizontal": [
+          1
+        ]
+      },
+      "slide_order": [
+        {
+          "horizontal": 0,
+          "vertical": 0,
+          "title": ""
+        }
+      ],
+      "source_features": {
+        "fragments": 0,
+        "notes": 0,
+        "resources": 7,
+        "layout_classes": [],
+        "transitions": 0,
+        "backgrounds": 0,
+        "media": 0,
+        "math": 0
+      },
+      "resource_links": [
+        {
+          "href": "https://yewtu.be/watch?v=TsYMVq6rKLE",
+          "text": "Grabacion"
+        },
+        {
+          "href": "https://github.com/luisquintanilla/ContainerAppsMLNET",
+          "text": "Codigo y presentacion"
+        },
+        {
+          "href": "https://docs.microsoft.com/dotnet/machine-learning/",
+          "text": "Documentacion ML.NET"
+        },
+        {
+          "href": "https://github.com/dotnet/machinelearning-samples",
+          "text": "Ejemplos de ML.NET"
+        },
+        {
+          "href": "https://github.com/dotnet/machinelearning",
+          "text": "ML.NET GitHub"
+        },
+        {
+          "href": "https://aka.ms/mlnet-roadmap",
+          "text": "ML.NET Plan de trabajo"
+        },
+        {
+          "href": "https://docs.microsoft.com/azure/container-apps/",
+          "text": "Documentacion Azure Container Apps"
+        }
+      ],
+      "theme_stylesheets": [
+        "/lib/revealjs/dist/theme/black.css"
+      ],
+      "reveal_scripts": [
+        "/lib/revealjs/dist/reveal.js",
+        "/lib/revealjs/plugin/markdown/markdown.js",
+        "/lib/revealjs/plugin/highlight/highlight.js",
+        "/lib/revealjs/plugin/notes/notes.js"
+      ],
+      "initialization": {
+        "values": {
+          "embedded": true
+        },
+        "plugins": [
+          "Markdown",
+          "Highlight",
+          "Notes"
+        ]
+      }
+    },
+    {
+      "route": "/resources/presentations/my-website-is-my-fediverse-instance-fediforum-04-2026/",
+      "canonical": "https://lqdev.me/resources/presentations/my-website-is-my-fediverse-instance-fediforum-04-2026/",
+      "raw_source_sha256": "fe9232a8b30f7129a724e930c1e89ad40d5288312db2db4d1ae8e1afcb78d892",
+      "frontmatter_removed": true,
+      "raw_slide_count": {
+        "horizontal": 29,
+        "total": 49,
+        "vertical_by_horizontal": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          5,
+          4,
+          4,
+          4,
+          3,
+          3,
+          4
+        ]
+      },
+      "rendered_slide_count": {
+        "horizontal": 29,
+        "total": 49,
+        "vertical_by_horizontal": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          5,
+          4,
+          4,
+          4,
+          3,
+          3,
+          4
+        ]
+      },
+      "slide_order": [
+        {
+          "horizontal": 0,
+          "vertical": 0,
+          "title": "My Website Is My Fediverse Instance"
+        },
+        {
+          "horizontal": 1,
+          "vertical": 0,
+          "title": "The web was already social"
+        },
+        {
+          "horizontal": 2,
+          "vertical": 0,
+          "title": "Start as a website"
+        },
+        {
+          "horizontal": 3,
+          "vertical": 0,
+          "title": "IndieWeb in one slide"
+        },
+        {
+          "horizontal": 4,
+          "vertical": 0,
+          "title": "One identity, many post types"
+        },
+        {
+          "horizontal": 5,
+          "vertical": 0,
+          "title": "My first setup: POSSE to Mastodon"
+        },
+        {
+          "horizontal": 6,
+          "vertical": 0,
+          "title": "What POSSE solved"
+        },
+        {
+          "horizontal": 7,
+          "vertical": 0,
+          "title": "Hosting is hard after provisioning"
+        },
+        {
+          "horizontal": 8,
+          "vertical": 0,
+          "title": "The pivot"
+        },
+        {
+          "horizontal": 9,
+          "vertical": 0,
+          "title": "ActivityPub vocabulary"
+        },
+        {
+          "horizontal": 10,
+          "vertical": 0,
+          "title": "Domain identity"
+        },
+        {
+          "horizontal": 11,
+          "vertical": 0,
+          "title": "The site became the actor"
+        },
+        {
+          "horizontal": 12,
+          "vertical": 0,
+          "title": "Static-first, dynamic at the edges"
+        },
+        {
+          "horizontal": 13,
+          "vertical": 0,
+          "title": "Publish flow"
+        },
+        {
+          "horizontal": 14,
+          "vertical": 0,
+          "title": "Native syndication"
+        },
+        {
+          "horizontal": 15,
+          "vertical": 0,
+          "title": "Demo path"
+        },
+        {
+          "horizontal": 16,
+          "vertical": 0,
+          "title": "Low-cost operating model"
+        },
+        {
+          "horizontal": 17,
+          "vertical": 0,
+          "title": "What is still missing?"
+        },
+        {
+          "horizontal": 18,
+          "vertical": 0,
+          "title": "Hub and spokes"
+        },
+        {
+          "horizontal": 19,
+          "vertical": 0,
+          "title": "I want people to meet me where they are."
+        },
+        {
+          "horizontal": 20,
+          "vertical": 0,
+          "title": "Discussion"
+        },
+        {
+          "horizontal": 21,
+          "vertical": 0,
+          "title": "Appendix"
+        },
+        {
+          "horizontal": 22,
+          "vertical": 0,
+          "title": "Appendix A: Endpoint anatomy"
+        },
+        {
+          "horizontal": 22,
+          "vertical": 1,
+          "title": "WebFinger"
+        },
+        {
+          "horizontal": 22,
+          "vertical": 2,
+          "title": "Actor"
+        },
+        {
+          "horizontal": 22,
+          "vertical": 3,
+          "title": "Outbox"
+        },
+        {
+          "horizontal": 22,
+          "vertical": 4,
+          "title": "Inbox"
+        },
+        {
+          "horizontal": 23,
+          "vertical": 0,
+          "title": "Appendix B: Static-first details"
+        },
+        {
+          "horizontal": 23,
+          "vertical": 1,
+          "title": "Build-time outputs"
+        },
+        {
+          "horizontal": 23,
+          "vertical": 2,
+          "title": "Runtime edges"
+        },
+        {
+          "horizontal": 23,
+          "vertical": 3,
+          "title": "Why the proxy exists"
+        },
+        {
+          "horizontal": 24,
+          "vertical": 0,
+          "title": "Appendix C: Delivery pipeline"
+        },
+        {
+          "horizontal": 24,
+          "vertical": 1,
+          "title": "Publish sequence"
+        },
+        {
+          "horizontal": 24,
+          "vertical": 2,
+          "title": "Shared inbox optimization"
+        },
+        {
+          "horizontal": 24,
+          "vertical": 3,
+          "title": "State tables"
+        },
+        {
+          "horizontal": 25,
+          "vertical": 0,
+          "title": "Appendix D: Native content mapping"
+        },
+        {
+          "horizontal": 25,
+          "vertical": 1,
+          "title": "Response mapping"
+        },
+        {
+          "horizontal": 25,
+          "vertical": 2,
+          "title": "Web-wide responses"
+        },
+        {
+          "horizontal": 25,
+          "vertical": 3,
+          "title": "Media and reviews"
+        },
+        {
+          "horizontal": 26,
+          "vertical": 0,
+          "title": "Appendix E: Cost model"
+        },
+        {
+          "horizontal": 26,
+          "vertical": 1,
+          "title": "Cost levers"
+        },
+        {
+          "horizontal": 26,
+          "vertical": 2,
+          "title": "The real comparison"
+        },
+        {
+          "horizontal": 27,
+          "vertical": 0,
+          "title": "Appendix F: Mastodon migration"
+        },
+        {
+          "horizontal": 27,
+          "vertical": 1,
+          "title": "Migration checklist"
+        },
+        {
+          "horizontal": 27,
+          "vertical": 2,
+          "title": "What I would miss"
+        },
+        {
+          "horizontal": 28,
+          "vertical": 0,
+          "title": "Appendix G: Multi-protocol future"
+        },
+        {
+          "horizontal": 28,
+          "vertical": 1,
+          "title": "Spokes, not new homes"
+        },
+        {
+          "horizontal": 28,
+          "vertical": 2,
+          "title": "Design risk"
+        },
+        {
+          "horizontal": 28,
+          "vertical": 3,
+          "title": "The site is the home."
+        }
+      ],
+      "source_features": {
+        "fragments": 0,
+        "notes": 23,
+        "resources": 8,
+        "layout_classes": [
+          "layout-big-text",
+          "layout-centered",
+          "layout-code-split",
+          "layout-split-70-30",
+          "layout-two-column"
+        ],
+        "transitions": 0,
+        "backgrounds": 0,
+        "media": 6,
+        "math": 0
+      },
+      "resource_links": [
+        {
+          "href": "https://lqdev.me/posts/fosdem-2026-social-web-thoughts/",
+          "text": "FOSDEM 2026 Social Web thoughts"
+        },
+        {
+          "href": "https://lqdev.me/notes/website-now-natively-posts-to-the-fediverse-2026-01-22/",
+          "text": "Website now natively posts to the Fediverse"
+        },
+        {
+          "href": "https://lqdev.me/responses/implement-activitypub-static-site-series-maho/",
+          "text": "Implement ActivityPub on a static site series by maho.dev"
+        },
+        {
+          "href": "https://lqdev.me/posts/rss-to-mastodon-posse-azure-logic-apps/",
+          "text": "POSSE to Mastodon using RSS and Azure Logic Apps"
+        },
+        {
+          "href": "https://lqdev.me/posts/activitypub-implementation-progress-2026-01-23/",
+          "text": "HTTP Signature Verification and Migration Planning"
+        },
+        {
+          "href": "https://lqdev.me/posts/webmentions-are-back-2026-01/",
+          "text": "Webmentions are back thanks to GitHub Copilot"
+        },
+        {
+          "href": "https://www.w3.org/TR/activitypub/",
+          "text": "ActivityPub"
+        },
+        {
+          "href": "https://indieweb.org/POSSE",
+          "text": "IndieWeb POSSE"
+        }
+      ],
+      "theme_stylesheets": [
+        "/lib/revealjs/dist/theme/black.css"
+      ],
+      "reveal_scripts": [
+        "/lib/revealjs/dist/reveal.js",
+        "/lib/revealjs/plugin/markdown/markdown.js",
+        "/lib/revealjs/plugin/highlight/highlight.js",
+        "/lib/revealjs/plugin/notes/notes.js"
+      ],
+      "initialization": {
+        "values": {
+          "embedded": true
+        },
+        "plugins": [
+          "Markdown",
+          "Highlight",
+          "Notes"
+        ]
+      }
+    },
+    {
+      "route": "/resources/presentations/mycelium-fediforum-04-2026/",
+      "canonical": "https://lqdev.me/resources/presentations/mycelium-fediforum-04-2026/",
+      "raw_source_sha256": "83093f2cd2a4a7e799727b8d2c6021488a9723f8f886e164b6b44bc242b34553",
+      "frontmatter_removed": true,
+      "raw_slide_count": {
+        "horizontal": 22,
+        "total": 26,
+        "vertical_by_horizontal": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          1,
+          2,
+          1,
+          2,
+          1
+        ]
+      },
+      "rendered_slide_count": {
+        "horizontal": 22,
+        "total": 26,
+        "vertical_by_horizontal": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          1,
+          2,
+          1,
+          2,
+          1
+        ]
+      },
+      "slide_order": [
+        {
+          "horizontal": 0,
+          "vertical": 0,
+          "title": "Mycelium"
+        },
+        {
+          "horizontal": 1,
+          "vertical": 0,
+          "title": "If AI agents join networks..."
+        },
+        {
+          "horizontal": 2,
+          "vertical": 0,
+          "title": "First: what is an \"agent\"?"
+        },
+        {
+          "horizontal": 3,
+          "vertical": 0,
+          "title": "One agent is a tool"
+        },
+        {
+          "horizontal": 4,
+          "vertical": 0,
+          "title": "The gap Mycelium is exploring"
+        },
+        {
+          "horizontal": 5,
+          "vertical": 0,
+          "title": ""
+        },
+        {
+          "horizontal": 6,
+          "vertical": 0,
+          "title": ""
+        },
+        {
+          "horizontal": 7,
+          "vertical": 0,
+          "title": "Mycelium thesis"
+        },
+        {
+          "horizontal": 8,
+          "vertical": 0,
+          "title": "Mycelium primitive map"
+        },
+        {
+          "horizontal": 9,
+          "vertical": 0,
+          "title": "The cast of the MVP"
+        },
+        {
+          "horizontal": 10,
+          "vertical": 0,
+          "title": "The lifecycle"
+        },
+        {
+          "horizontal": 11,
+          "vertical": 0,
+          "title": ""
+        },
+        {
+          "horizontal": 12,
+          "vertical": 0,
+          "title": ""
+        },
+        {
+          "horizontal": 13,
+          "vertical": 0,
+          "title": ""
+        },
+        {
+          "horizontal": 14,
+          "vertical": 0,
+          "title": "Help pressure-test this"
+        },
+        {
+          "horizontal": 15,
+          "vertical": 0,
+          "title": "Appendix"
+        },
+        {
+          "horizontal": 16,
+          "vertical": 0,
+          "title": ""
+        },
+        {
+          "horizontal": 16,
+          "vertical": 1,
+          "title": ""
+        },
+        {
+          "horizontal": 16,
+          "vertical": 2,
+          "title": "\"The Mayor should be a roleyou can fire.\""
+        },
+        {
+          "horizontal": 17,
+          "vertical": 0,
+          "title": "Project Deal: agents can negotiate"
+        },
+        {
+          "horizontal": 18,
+          "vertical": 0,
+          "title": ""
+        },
+        {
+          "horizontal": 18,
+          "vertical": 1,
+          "title": ""
+        },
+        {
+          "horizontal": 19,
+          "vertical": 0,
+          "title": ""
+        },
+        {
+          "horizontal": 20,
+          "vertical": 0,
+          "title": ""
+        },
+        {
+          "horizontal": 20,
+          "vertical": 1,
+          "title": "The minimum vocabulary question"
+        },
+        {
+          "horizontal": 21,
+          "vertical": 0,
+          "title": ""
+        }
+      ],
+      "source_features": {
+        "fragments": 0,
+        "notes": 26,
+        "resources": 10,
+        "layout_classes": [
+          "layout-big-text",
+          "layout-centered",
+          "layout-split-70-30",
+          "layout-two-column"
+        ],
+        "transitions": 0,
+        "backgrounds": 0,
+        "media": 16,
+        "math": 0
+      },
+      "resource_links": [
+        {
+          "href": "https://github.com/lqdev/mycelium",
+          "text": "Mycelium research repo"
+        },
+        {
+          "href": "https://github.com/lqdev/mycelium-mvp",
+          "text": "Mycelium MVP repo"
+        },
+        {
+          "href": "https://fediforum.org/2026-04/",
+          "text": "FediForum April 2026"
+        },
+        {
+          "href": "https://atproto.com/",
+          "text": "AT Protocol"
+        },
+        {
+          "href": "https://www.w3.org/TR/activitypub/",
+          "text": "ActivityPub"
+        },
+        {
+          "href": "https://overreacted.io/open-social/",
+          "text": "Open Social"
+        },
+        {
+          "href": "https://overreacted.io/a-social-filesystem/",
+          "text": "A Social Filesystem"
+        },
+        {
+          "href": "https://maggieappleton.com/gastown",
+          "text": "Maggie Appleton on Gas Town"
+        },
+        {
+          "href": "https://modelcontextprotocol.io/",
+          "text": "Model Context Protocol"
+        },
+        {
+          "href": "https://www.anthropic.com/features/project-deal",
+          "text": "Anthropic Project Deal"
+        }
+      ],
+      "theme_stylesheets": [
+        "/lib/revealjs/dist/theme/black.css"
+      ],
+      "reveal_scripts": [
+        "/lib/revealjs/dist/reveal.js",
+        "/lib/revealjs/plugin/markdown/markdown.js",
+        "/lib/revealjs/plugin/highlight/highlight.js",
+        "/lib/revealjs/plugin/notes/notes.js"
+      ],
+      "initialization": {
+        "values": {
+          "embedded": true
+        },
+        "plugins": [
+          "Markdown",
+          "Highlight",
+          "Notes"
+        ]
+      }
+    },
+    {
+      "route": "/resources/presentations/reactor-mlnet-container-apps/",
+      "canonical": "https://lqdev.me/resources/presentations/reactor-mlnet-container-apps/",
+      "raw_source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "frontmatter_removed": true,
+      "raw_slide_count": {
+        "horizontal": 1,
+        "total": 1,
+        "vertical_by_horizontal": [
+          1
+        ]
+      },
+      "rendered_slide_count": {
+        "horizontal": 1,
+        "total": 1,
+        "vertical_by_horizontal": [
+          1
+        ]
+      },
+      "slide_order": [
+        {
+          "horizontal": 0,
+          "vertical": 0,
+          "title": ""
+        }
+      ],
+      "source_features": {
+        "fragments": 0,
+        "notes": 0,
+        "resources": 8,
+        "layout_classes": [],
+        "transitions": 0,
+        "backgrounds": 0,
+        "media": 0,
+        "math": 0
+      },
+      "resource_links": [
+        {
+          "href": "https://yewtu.be/watch?v=1bmGJI2o8_I",
+          "text": "Recording"
+        },
+        {
+          "href": "https://github.com/luisquintanilla/ReactorMLNETContainerApps",
+          "text": "Source code & slides"
+        },
+        {
+          "href": "https://docs.microsoft.com/dotnet/machine-learning/",
+          "text": "ML.NET Docs"
+        },
+        {
+          "href": "https://github.com/dotnet/machinelearning-samples",
+          "text": "ML.NET Samples"
+        },
+        {
+          "href": "https://github.com/dotnet/machinelearning",
+          "text": "ML.NET GitHub Repo"
+        },
+        {
+          "href": "https://aka.ms/mlnet-roadmap",
+          "text": "ML.NET Roadmap"
+        },
+        {
+          "href": "https://docs.microsoft.com/azure/container-apps/",
+          "text": "Azure Container Apps Docs"
+        },
+        {
+          "href": "/resources/presentations/mlnet-globalai-2022/",
+          "text": "Spanish version of this talk"
+        }
+      ],
+      "theme_stylesheets": [
+        "/lib/revealjs/dist/theme/black.css"
+      ],
+      "reveal_scripts": [
+        "/lib/revealjs/dist/reveal.js",
+        "/lib/revealjs/plugin/markdown/markdown.js",
+        "/lib/revealjs/plugin/highlight/highlight.js",
+        "/lib/revealjs/plugin/notes/notes.js"
+      ],
+      "initialization": {
+        "values": {
+          "embedded": true
+        },
+        "plugins": [
+          "Markdown",
+          "Highlight",
+          "Notes"
+        ]
+      }
+    }
+  ],
+  "presentation_behavior": {
+    "config": {
+      "autoSlide": 0,
+      "autoSlideMethod": null,
+      "autoSlideStoppable": true,
+      "backgroundTransition": "fade",
+      "center": true,
+      "controls": true,
+      "disableLayout": false,
+      "embedded": true,
+      "fragments": true,
+      "hash": false,
+      "height": 700,
+      "keyboard": true,
+      "loop": false,
+      "margin": 0.04,
+      "maxScale": 2,
+      "minScale": 0.2,
+      "mouseWheel": false,
+      "overview": true,
+      "pdfSeparateFragments": true,
+      "progress": true,
+      "rtl": false,
+      "showNotes": false,
+      "touch": true,
+      "transition": "slide",
+      "transitionSpeed": "default",
+      "width": 960
+    },
+    "plugins": [
+      "highlight",
+      "markdown",
+      "notes"
+    ]
   }
 }
