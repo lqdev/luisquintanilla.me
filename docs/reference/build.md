@@ -65,6 +65,7 @@ why the hashes differ.
 - `test-atproto-media.fsx`
 - `test-follow-yaml.fsx`
 - `test-docs-integrity.fsx`
+- `test-scripts/test-redesign-assets.fsx`
 - `test-follow-choice.js` and `test-follow-processing.js`, run with Node
 
 Its api job runs `npm ci`, `npm audit`, and `npm test` in `api/`. The redesign job pins B0, generates
