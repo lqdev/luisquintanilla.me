@@ -88,7 +88,7 @@ let mediaPageView (title:string) (content:string) (date:string) (fileName:string
             ]
             
             footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/media/{Path.GetFileNameWithoutExtension(fileName)}/"
+                permalinkToolbar PostToolbarContext.Detail $"/media/{Path.GetFileNameWithoutExtension(fileName)}/" $"/media/{Path.GetFileNameWithoutExtension(fileName)}/"
                 postTagsSection tags
                 webmentionForm
             ]
@@ -156,7 +156,7 @@ let marketplaceListingView (listing: MarketplaceListing) (contentHtml: string) =
             ]
 
             footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail permalink
+                permalinkToolbar PostToolbarContext.Detail permalink permalink
                 postTagsSection tags
                 webmentionForm
             ]
@@ -188,7 +188,7 @@ let snippetPageView (title:string) (content:string) (date:string) (fileName:stri
             ]
             
             footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/"
+                permalinkToolbar PostToolbarContext.Detail $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/" $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/"
                 postTagsSection tags
                 relatedSnippetsSection relatedSnippets
                 webmentionForm
@@ -224,7 +224,7 @@ let wikiPageView (title:string) (content:string) (date:string) (fileName:string)
             ]
             
             footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/"
+                permalinkToolbar PostToolbarContext.Detail $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/" $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/"
                 postTagsSection tags
                 relatedWikisSection relatedWikis
                 webmentionForm
@@ -306,7 +306,7 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
             ]
             
             footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/resources/ai-memex/{fileName}/"
+                permalinkToolbar PostToolbarContext.Detail $"/resources/ai-memex/{fileName}/" $"/resources/ai-memex/{fileName}/"
                 postTagsSection tags
                 
                 if relatedEntries.Length > 0 then
@@ -523,7 +523,7 @@ let reviewPageView (review: Review) =
             postTagsSection review.Metadata.Tags
             
             footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/"
+                permalinkToolbar PostToolbarContext.Detail $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/" $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/"
                 webmentionForm
             ]
         ]
@@ -571,7 +571,7 @@ let presentationPageView (presentation:Presentation) =
             ]
             
             footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/"
+                permalinkToolbar PostToolbarContext.Detail $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/" $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/"
                 webmentionForm
             ]
 
@@ -626,7 +626,7 @@ let blogPostView (title:string) (content:string) (date:string) (fileName:string)
             ]
             
             footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/"
+                permalinkToolbar PostToolbarContext.Detail $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/" $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/"
                 postTagsSection tags
                 relatedPostsSection relatedPosts "posts"
                 webmentionForm
@@ -670,7 +670,7 @@ let notePostView (title:string) (content:string) (date:string) (fileName:string)
             ]
             
             footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/"
+                permalinkToolbar PostToolbarContext.Detail $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/" $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/"
                 postTagsSection tags
                 relatedPostsSection relatedPosts "notes"
                 webmentionForm
@@ -749,7 +749,13 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
             ]
             
             footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/{contentType}/{Path.GetFileNameWithoutExtension(fileName)}/"
+                let permalink = $"/{contentType}/{Path.GetFileNameWithoutExtension(fileName)}/"
+                let microformatUrl =
+                    if responseType = "bookmark" then
+                        $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
+                    else
+                        permalink
+                permalinkToolbar PostToolbarContext.Detail permalink microformatUrl
                 postTagsSection tags
                 webmentionForm
             ]

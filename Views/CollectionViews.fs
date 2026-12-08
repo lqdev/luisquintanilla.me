@@ -438,7 +438,7 @@ let albumCollectionDetailView (albumCollection: AlbumCollection) (processedConte
             rawText processedContent
         ]
         footer [ _class "post-footer post-actions-added" ] [
-            permalinkToolbar PostToolbarContext.Detail $"/collections/albums/{albumCollection.FileName}/"
+            permalinkToolbar PostToolbarContext.Detail $"/collections/albums/{albumCollection.FileName}/" $"/collections/albums/{albumCollection.FileName}/"
             webmentionForm
         ]
     ]
@@ -462,7 +462,7 @@ let playlistCollectionDetailView (playlistCollection: PlaylistCollection) (proce
             rawText processedContent
         ]
         footer [ _class "post-footer post-actions-added" ] [
-            permalinkToolbar PostToolbarContext.Detail $"/collections/playlists/{playlistCollection.FileName}/"
+            permalinkToolbar PostToolbarContext.Detail $"/collections/playlists/{playlistCollection.FileName}/" $"/collections/playlists/{playlistCollection.FileName}/"
             webmentionForm
         ]
     ]
@@ -793,7 +793,7 @@ let unifiedFeedView (items: UnifiedFeeds.UnifiedFeedItem array) =
             
             // Add footer with permalink and tags
             div [ _class "mt-3 pt-2 border-top text-muted small" ] [
-                permalinkToolbar PostToolbarContext.Browse properPermalink
+                permalinkToolbar PostToolbarContext.Browse properPermalink properPermalink
                 
                 div [ _class "mt-1" ] [
                     str "Tags: "

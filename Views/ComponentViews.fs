@@ -182,10 +182,10 @@ let postToolbar (context: PostToolbarContext) (relativeUrl: string) =
         ]
     ]
 
-let permalinkToolbar (context: PostToolbarContext) (relativeUrl: string) =
+let permalinkToolbar (context: PostToolbarContext) (relativeUrl: string) (microformatUrl: string) =
     div [ _class "permalink-section d-flex align-items-center" ] [
         Text "Permalink: "
-        a [ _href relativeUrl; _class "u-url permalink-link" ] [ Text relativeUrl ]
+        a [ _href microformatUrl; _class "u-url permalink-link" ] [ Text relativeUrl ]
         postToolbar context relativeUrl
     ]
 
@@ -197,7 +197,7 @@ let cardFooterFor (context: PostToolbarContext) (contentType:string) (fileName:s
 
     div [_class "card-footer"] [
         let permalink = $"/{contentType}/{fileName}/"
-        permalinkToolbar context permalink
+        permalinkToolbar context permalink permalink
         
         div [] [
             str "Tags: "
@@ -221,7 +221,7 @@ let albumCardFooter (fileName:string) (tags: string array)=
 
     div [_class "card-footer"] [
         let permalink = $"/media/{fileName}/" 
-        permalinkToolbar PostToolbarContext.Browse permalink
+        permalinkToolbar PostToolbarContext.Browse permalink permalink
         
         div [] [
             str "Tags: "

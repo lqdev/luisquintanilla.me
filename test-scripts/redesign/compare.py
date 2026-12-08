@@ -53,7 +53,6 @@ SHARED_SHELL_ASSETS = {
     "assets/css/custom/layout.css",
     "assets/css/custom/main.css",
     "assets/css/custom/navigation.css",
-    "assets/css/custom/components.css",
     "assets/css/custom/cursor.css",
     "assets/css/custom/timeline.css",
     "assets/css/custom/typography.css",
@@ -234,6 +233,12 @@ def json_ld(soup):
 
 def inspect_html(raw, relative_path):
     soup = BeautifulSoup(raw, "html.parser")
+    mf2_source = BeautifulSoup(str(soup), "html.parser")
+    for selector in SHELL_SELECTORS:
+        for node in mf2_source.select(selector):
+            node.decompose()
+    base_url = "https://lqdev.me/" + relative_path.removesuffix("index.html")
+    mf2 = mf2py.Parser(doc=str(mf2_source), url=base_url).to_dict()
     for added in soup.select(".post-actions-added"):
         added.decompose()
     for toolbar in soup.select(".post-actions-toolbar"):
@@ -254,8 +259,6 @@ def inspect_html(raw, relative_path):
     for selector in SHELL_SELECTORS:
         for node in body_soup.select(selector):
             node.decompose()
-    base_url = "https://lqdev.me/" + relative_path.removesuffix("index.html")
-    mf2 = mf2py.Parser(doc=str(body_soup), url=base_url).to_dict()
     relations = [
         relation_record(tag)
         for tag in body_soup.select("link[rel], a[rel], area[rel]")
