@@ -4,6 +4,7 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { chromium, firefox, webkit } from "playwright";
+import { summarizeBrowserResults } from "./browser-report.mjs";
 
 const engines = { chromium, firefox, webkit };
 const viewports = [
@@ -222,6 +223,10 @@ async function main() {
                   check: key,
                   status: "FAIL",
                   error: String(error),
+                  failed_requests: failedRequests.map(([status, url]) => ({
+                    status,
+                    url,
+                  })),
                 });
               } finally {
                 pageErrors.length = 0;
@@ -281,34 +286,15 @@ async function main() {
     await candidateServer.close();
   }
 
-  const counts = Object.fromEntries(
-    ["PASS", "FAIL", "NOT RUN"].map((status) => [
-      status,
-      results.filter((result) => result.status === status).length,
-    ]),
-  );
-  const normalizedFailure = (result) =>
-    `${result.engine}|${result.viewport}|${result.route}|${(result.error ?? "")
-      .replace(/127\.0\.0\.1:\d+/g, "127.0.0.1:<port>")}`;
-  const baselineFailures = new Set(
-    results
-      .filter((result) => result.site === "baseline" && result.status === "FAIL")
-      .map(normalizedFailure),
-  );
-  const repeatedBaselineFailures = results.filter(
-    (result) =>
-      result.site === "candidate" &&
-      result.status === "FAIL" &&
-      baselineFailures.has(normalizedFailure(result)),
+  const knownBaselineDefects = JSON.parse(
+    await fs.readFile(
+      new URL("./known-baseline-defects.json", import.meta.url),
+      "utf8",
+    ),
   );
   const report = {
-    status: counts.FAIL || counts["NOT RUN"] || !results.length ? "FAIL" : "PASS",
+    ...summarizeBrowserResults(results, knownBaselineDefects),
     baseline_sha: config.baseline_sha,
-    counts,
-    pre_existing_failures: repeatedBaselineFailures.map((result) => ({
-      ...result,
-      comparison: "same baseline and candidate failure",
-    })),
     results,
     scope:
       "Static B0 smoke: route/viewport/engine/no-JS. Hosting, accessibility, performance, QR decoding, PWA, and interaction depth require later gates.",
@@ -317,7 +303,7 @@ async function main() {
     path.join(out, "report.json"),
     `${JSON.stringify(report, null, 2)}\n`,
   );
-  console.log(report.status, counts);
+  console.log(report.status, report.counts);
   process.exitCode = report.status === "PASS" ? 0 : 1;
 }
 

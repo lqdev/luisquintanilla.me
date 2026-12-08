@@ -35,6 +35,15 @@ PROTECTED_RELATIONS = {
     "youtuberoll",
 }
 
+SHELL_SELECTORS = (
+    ".skip-link",
+    ".site-header",
+    ".mobile-toggle",
+    ".nav-overlay",
+    ".desert-nav",
+    ".home-explore-sidebar",
+)
+
 
 def canonical(value):
     return json.dumps(
@@ -91,7 +100,11 @@ def inspect_html(raw, relative_path):
     head = soup.head or soup
     html = soup.html
     base_url = "https://lqdev.me/" + relative_path.removesuffix("index.html")
-    mf2 = mf2py.Parser(doc=raw.decode("utf-8"), url=base_url).to_dict()
+    mf2_source = BeautifulSoup(str(soup), "html.parser")
+    for selector in SHELL_SELECTORS:
+        for node in mf2_source.select(selector):
+            node.decompose()
+    mf2 = mf2py.Parser(doc=str(mf2_source), url=base_url).to_dict()
     relations = [
         relation_record(tag)
         for tag in soup.select("link[rel], a[rel], area[rel]")
