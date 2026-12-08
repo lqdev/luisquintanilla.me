@@ -192,39 +192,44 @@ async function main() {
     )) {
       for (const viewport of viewports) {
         for (const appearance of appearances) {
-          let browser;
-          try {
-            browser = await browserType.launch({ headless: true });
-          } catch (error) {
-            results.push({
-              engine: engineName,
-              viewport: viewport.label,
-              lighting: appearance.lighting,
-              presentation: appearance.presentation,
-              check: "launch",
-              status: "NOT RUN",
-              error: String(error),
-            });
-            await writeProgress();
-            continue;
-          }
-          try {
-            const routesForAppearance = routes.filter(([name]) =>
-              appearanceCoreRoutes.has(name) ||
-              (appearance.lighting === "night" &&
-                appearance.presentation === "standard"),
-            );
-            const context = await browser.newContext({
-              viewport: { width: viewport.width, height: viewport.height },
-              serviceWorkers: "block",
-              colorScheme: appearance.lighting === "day" ? "light" : "dark",
-            });
-            await context.addInitScript((state) => {
-              localStorage.setItem("lighting", state.lighting);
-              localStorage.setItem("presentation", state.presentation);
-            }, appearance);
-            await context.route("**/*", localOnly(server.origin));
-            for (const [name, route] of routesForAppearance) {
+          const routesForAppearance = routes.filter(([name]) =>
+            appearanceCoreRoutes.has(name) ||
+            (appearance.lighting === "night" &&
+              appearance.presentation === "standard"),
+          );
+          const chunkSize = engineName === "webkit" ? 1 : routesForAppearance.length;
+          for (let offset = 0; offset < routesForAppearance.length; offset += chunkSize) {
+            let browser;
+            try {
+              browser = await browserType.launch({ headless: true });
+            } catch (error) {
+              results.push({
+                engine: engineName,
+                viewport: viewport.label,
+                lighting: appearance.lighting,
+                presentation: appearance.presentation,
+                check: "launch",
+                status: "NOT RUN",
+                error: String(error),
+              });
+              await writeProgress();
+              continue;
+            }
+            try {
+              const context = await browser.newContext({
+                viewport: { width: viewport.width, height: viewport.height },
+                serviceWorkers: "block",
+                colorScheme: appearance.lighting === "day" ? "light" : "dark",
+              });
+              await context.addInitScript((state) => {
+                localStorage.setItem("lighting", state.lighting);
+                localStorage.setItem("presentation", state.presentation);
+              }, appearance);
+              await context.route("**/*", localOnly(server.origin));
+              for (const [name, route] of routesForAppearance.slice(
+                offset,
+                offset + chunkSize,
+              )) {
               const page = await context.newPage();
               try {
                 const response = await page.goto(`${server.origin}${route}`, {
@@ -302,10 +307,11 @@ async function main() {
               } finally {
                 await page.close();
               }
+              }
+              await context.close();
+            } finally {
+              await browser.close();
             }
-            await context.close();
-          } finally {
-            await browser.close();
           }
         }
       }
