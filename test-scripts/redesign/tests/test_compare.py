@@ -111,6 +111,60 @@ class CompareTests(unittest.TestCase):
         self.edit("</article>", toolbar + "</article>")
         self.assertEqual(self.run_compare()["status"], "PASS")
 
+    def test_design_discovery_link_and_copy_are_allowed(self):
+        copy = (
+            "Design The public design page shows the approved identity files, "
+            "typography, color palettes,\ncontrast ratios, photo provenance, and "
+            "downloadable QR proofs. It links to the exact generated files\nand the "
+            "shared public asset manifest."
+        )
+        linked_copy = copy.replace(
+            "design page",
+            '<a href="/design/">design page</a>',
+            1,
+        )
+        pages = {
+            "colophon/index.html": (
+                '<a href="/colophon/">Colophon</a>',
+                '<a href="/colophon/">Colophon</a><p>' + linked_copy + "</p>",
+            ),
+            "text/colophon/index.html": (
+                '<p>Colophon</p><a href="/colophon/">Full</a>',
+                "<p>Colophon " + linked_copy + ' </p><a href="/colophon/">Full</a>',
+            ),
+            "explore/index.html": (
+                '<a href="/colophon/">Colophon</a><a href="/events/">Events</a>',
+                '<a href="/colophon/">Colophon</a><a href="/design/">Design</a>'
+                '<a href="/events/">Events</a>',
+            ),
+        }
+        for relative, (old, new) in pages.items():
+            old_path = self.base / relative
+            new_path = self.candidate / relative
+            for path in (old_path, new_path):
+                path.parent.mkdir(parents=True, exist_ok=True)
+            old_html = "<html><body>" + old + "</body></html>"
+            old_path.write_text(old_html)
+            new_path.write_text("<html><body>" + new + "</body></html>")
+        report = self.run_compare()
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["approved_design_link_change_count"], 6)
+
+    def test_unexpected_colophon_copy_is_not_approved_as_design_link(self):
+        relative = Path("colophon/index.html")
+        for root in (self.base, self.candidate):
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("<html><body><p>Colophon</p></body></html>")
+        (self.candidate / relative).write_text(
+            '<html><body><p>Colophon</p><p>Unexpected copy</p>'
+            '<a href="/design/">Design</a></body></html>'
+        )
+        self.assertIn(
+            "visible-text",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
     def test_non_action_toolbar_content_still_fails(self):
         self.edit("</article>", "<p>Unexpected visible content</p></article>")
         self.assertIn(
