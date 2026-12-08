@@ -68,6 +68,10 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_rel_me_accessible_name_does_not_change_relation_identity(self):
+        self.edit('rel="me"', 'rel="me" aria-label="Profile destination"')
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
     def test_webmention(self):
         self.edit('rel="webmention"', 'rel="ignored"')
         self.assertIn(
@@ -84,10 +88,9 @@ class CompareTests(unittest.TestCase):
 
     def test_json_ld(self):
         self.edit('"@type":"Person"', '"@type":"Organization"')
-        self.assertIn(
-            "json-ld",
-            [failure["check"] for failure in self.run_compare()["failures"]],
-        )
+        checks = [failure["check"] for failure in self.run_compare()["failures"]]
+        self.assertIn("json-ld", checks)
+        self.assertNotIn("visible-text", checks)
 
     def test_microformats(self):
         self.edit('datetime="2026-01-01"', 'datetime="2026-01-02"')
@@ -164,9 +167,32 @@ class CompareTests(unittest.TestCase):
             "visible-text",
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
-
     def test_non_action_toolbar_content_still_fails(self):
         self.edit("</article>", "<p>Unexpected visible content</p></article>")
+        self.assertIn(
+            "visible-text",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
+    def test_presentation_toolbar_is_checked_by_player_contract_not_compare(self):
+        relative = Path("resources/presentations/example/index.html")
+        for root in (self.base, self.candidate):
+            page = root / relative
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text(HTML)
+        toolbar = (
+            '<div class="presentation-toolbar">'
+            '<a class="presentation-toolbar__link" href="/deck/#/">Open</a>'
+            '<a class="presentation-toolbar__link" href="/deck/?print-pdf">Print</a>'
+            "</div>"
+        )
+        page = self.candidate / relative
+        page.write_text(HTML.replace("</body>", toolbar + "</body>"))
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+        page.write_text(
+            HTML.replace("</body>", toolbar + "<p>Unexpected deck copy</p></body>")
+        )
         self.assertIn(
             "visible-text",
             [failure["check"] for failure in self.run_compare()["failures"]],

@@ -99,7 +99,9 @@ jobs:
           npx playwright install --with-deps chromium firefox webkit
       - name: Test redesign guardrails
         working-directory: candidate
-        run: python -m unittest discover -s test-scripts/redesign/tests -v
+        run: |
+          python -m unittest discover -s test-scripts/redesign/tests -v
+          node --test test-scripts/redesign/tests/test_browser_report.mjs
       - name: Build pinned baseline twice
         working-directory: baseline
         env:
@@ -178,6 +180,14 @@ jobs:
           node test-scripts/redesign/design-page-checks.mjs \
             --public _public \
             --out "$REPORT_DIR/design"
+          node test-scripts/redesign/accessibility-checks.mjs \
+            --public _public \
+            --fixtures test-scripts/redesign/fixtures.generated.json \
+            --out "$REPORT_DIR/accessibility"
+          node test-scripts/redesign/performance-checks.mjs \
+            --public _public \
+            --fixtures test-scripts/redesign/fixtures.generated.json \
+            --out "$REPORT_DIR/performance"
       - name: Upload redesign evidence
         if: always()
         uses: actions/upload-artifact@v7

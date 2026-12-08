@@ -5,6 +5,7 @@ import http from "node:http";
 import path from "node:path";
 import { chromium, firefox, webkit } from "playwright";
 import { runPostActionChecks } from "./post-actions-checks.mjs";
+import { summarizeBrowserResults } from "./browser-report.mjs";
 
 const engines = { chromium, firefox, webkit };
 const requestedEngines = process.env.BROWSER_ENGINES
@@ -121,32 +122,56 @@ async function resolveFile(root, urlPath) {
     return null;
   }
   for (const candidate of [direct, path.join(direct, "index.html")]) {
-    try {
-      if ((await fs.stat(candidate)).isFile()) return candidate;
-    } catch {
-      // Continue to the directory index candidate.
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        if ((await fs.stat(candidate)).isFile()) return candidate;
+        break;
+      } catch (error) {
+        if (["ENOENT", "ENOTDIR", "EISDIR"].includes(error.code)) break;
+        if (attempt === 2) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+      }
     }
   }
   return null;
 }
 
+async function readFileWithRetry(file) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await fs.readFile(file);
+    } catch (error) {
+      if (attempt === 2) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+    }
+  }
+}
+
 async function serve(root) {
   const server = http.createServer(async (request, response) => {
-    if (!["GET", "HEAD"].includes(request.method ?? "")) {
-      response.writeHead(405).end();
-      return;
+    try {
+      if (!["GET", "HEAD"].includes(request.method ?? "")) {
+        response.writeHead(405).end();
+        return;
+      }
+      const file = await resolveFile(root, request.url ?? "/");
+      if (!file) {
+        response.writeHead(404).end();
+        return;
+      }
+      const content = await readFileWithRetry(file);
+      response.writeHead(200, {
+        "content-type": mimeTypes[path.extname(file).toLowerCase()] ?? "application/octet-stream",
+        "content-length": content.length,
+      });
+      response.end(request.method === "HEAD" ? undefined : content);
+    } catch (error) {
+      console.error(`Static server request failed for ${request.url}:`, error);
+      if (!response.headersSent) {
+        response.writeHead(503, { "content-type": "text/plain; charset=utf-8" });
+      }
+      response.end("Temporary local validation I/O failure");
     }
-    const file = await resolveFile(root, request.url ?? "/");
-    if (!file) {
-      response.writeHead(404).end();
-      return;
-    }
-    const content = await fs.readFile(file);
-    response.writeHead(200, {
-      "content-type": mimeTypes[path.extname(file).toLowerCase()] ?? "application/octet-stream",
-      "content-length": content.length,
-    });
-    response.end(request.method === "HEAD" ? undefined : content);
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
@@ -1795,63 +1820,10 @@ async function main() {
     await candidateServer.close();
   }
 
-  const counts = Object.fromEntries(
-    ["PASS", "FAIL", "NOT RUN"].map((status) => [
-      status,
-      results.filter((result) => result.status === status).length,
-    ]),
-  );
-  const normalizedFailure = (result) =>
-    `${result.engine}|${result.viewport}|${result.route}|${(result.error ?? "")
-      .replace(/127\.0\.0\.1:\d+/g, "127.0.0.1:<port>")}`;
-  const baselineFailures = new Set(
-    results
-      .filter((result) => result.site === "baseline" && result.status === "FAIL")
-      .map(normalizedFailure),
-  );
-  const repeatedBaselineFailures = results.filter(
-    (result) =>
-      result.site === "candidate" &&
-      result.status === "FAIL" &&
-      baselineFailures.has(normalizedFailure(result)),
-  );
-  const candidateFailures = results.filter(
-    (result) =>
-      result.site === "candidate" &&
-      (result.status === "FAIL" || result.status === "NOT RUN"),
-  );
-  const engineLaunchFailures = results.filter(
-    (result) =>
-      result.check === "launch" &&
-      (result.status === "FAIL" || result.status === "NOT RUN"),
-  );
-  const newCandidateFailures = results.filter(
-    (result) =>
-      result.site === "candidate" &&
-      result.status === "FAIL" &&
-      !baselineFailures.has(normalizedFailure(result)),
-  );
-  const candidateRegressions = [
-    ...newCandidateFailures,
-    ...results.filter(
-      (result) => result.site === "candidate" && result.status === "NOT RUN",
-    ),
-  ];
+  const summary = summarizeBrowserResults(results);
   const report = {
-    status:
-      candidateRegressions.length ||
-      engineLaunchFailures.length ||
-      !results.some((result) => result.site === "candidate")
-        ? "FAIL"
-        : "PASS",
+    ...summary,
     baseline_sha: config.baseline_sha,
-    counts,
-    candidate_regressions: newCandidateFailures,
-    pre_existing_failures: repeatedBaselineFailures.map((result) => ({
-      ...result,
-      comparison: "same baseline and candidate failure",
-    })),
-    new_candidate_failures: newCandidateFailures,
     results,
     scope:
       "Static B0 smoke plus cumulative profile, shared-action, chronology, content-detail, Memex, and specialized collection checks, including local doubles, no-JS, keyboard, mobile, and offline cache behavior. Hosting, accessibility, performance, physical QR scans, and production PWA behavior require later gates.",
@@ -1860,7 +1832,7 @@ async function main() {
     path.join(out, "report.json"),
     `${JSON.stringify(report, null, 2)}\n`,
   );
-  console.log(report.status, counts);
+  console.log(report.status, summary.counts, summary.site_counts);
   process.exitCode = report.status === "PASS" ? 0 : 1;
 }
 

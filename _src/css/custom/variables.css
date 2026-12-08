@@ -23,22 +23,22 @@
   --desert-twilight-bg: rgba(139, 95, 191, 0.08);
   
   /* Semantic Color Mapping */
-  --background-color: var(--desert-sand);
-  --text-color: var(--saguaro-green);
-  --accent-color: var(--sunset-orange);
+  --background-color: var(--background);
+  --text-color: var(--text);
+  --accent-color: var(--accent);
   --hover-color: var(--cactus-flower);
-  --link-color: var(--sky-blue);
+  --link-color: var(--accent);
   
   /* Component Colors */
-  --card-background: #FFFFFF;       /* Clean card contrast */
-  --card-border: var(--saguaro-green);
-  --button-background: var(--sunset-orange);
-  --button-text: #FFFFFF;
+  --card-background: var(--surface);
+  --card-border: var(--border);
+  --button-background: var(--accent);
+  --button-text: var(--on-accent);
   --button-hover: var(--cactus-flower);
   
   /* Sidebar Colors */
-  --sidebar-background: var(--saguaro-green);
-  --sidebar-text: var(--desert-sand);
+  --sidebar-background: var(--surface);
+  --sidebar-text: var(--text);
   
   /* Typography Scale */
   --font-family-base: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -84,11 +84,11 @@ body[data-theme="dark"] {
   --saguaro-shadow: #34495E;        /* Card background - depth */
   
   /* Semantic Color Mapping - Dark Mode */
-  --background-color: var(--midnight-indigo);
-  --text-color: var(--desert-moonlight);
-  --accent-color: var(--ocotillo-bloom);
+  --background-color: var(--background);
+  --text-color: var(--text);
+  --accent-color: var(--accent);
   --hover-color: var(--cactus-green);
-  --link-color: var(--desert-moonlight);
+  --link-color: var(--accent);
   
   /* AI Memex - Desert Twilight (Dark Mode) */
   --desert-twilight: #A67FD4;
@@ -96,34 +96,35 @@ body[data-theme="dark"] {
   --desert-twilight-bg: rgba(166, 127, 212, 0.12);
   
   /* Component Colors - Dark Mode */
-  --card-background: var(--saguaro-shadow);
-  --card-border: var(--desert-moonlight);
-  --button-background: var(--ocotillo-bloom);
-  --button-text: #FFFFFF;
+  --card-background: var(--surface);
+  --card-border: var(--border);
+  --button-background: var(--accent);
+  --button-text: var(--on-accent);
   --button-hover: var(--cactus-green);
   
 
   
   /* Sidebar Colors - Dark Mode */
-  --sidebar-background: var(--midnight-indigo);
-  --sidebar-text: var(--desert-moonlight);
+  --sidebar-background: var(--surface);
+  --sidebar-text: var(--text);
 }
 
 /* System preference detection */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="day"]) {
     /* Apply dark theme if no explicit light theme is set */
-    --background-color: var(--midnight-indigo, #2C3E50);
-    --text-color: var(--desert-moonlight, #BDC3C7);
-    --accent-color: var(--ocotillo-bloom, #FF6347);
+    --background-color: var(--background, #111720);
+    --text-color: var(--text, #E6E2D8);
+    --accent-color: var(--accent, #D9A458);
     --hover-color: var(--cactus-green, #4B6F44);
     --link-color: var(--desert-moonlight, #BDC3C7);
-    --card-background: var(--saguaro-shadow, #34495E);
-    --card-border: var(--desert-moonlight, #BDC3C7);
-    --button-background: var(--ocotillo-bloom, #FF6347);
+    --card-background: var(--surface, #1A232E);
+    --card-border: var(--border, #35404A);
+    --button-background: var(--accent, #D9A458);
+    --button-text: var(--on-accent, #111720);
     --button-hover: var(--cactus-green, #4B6F44);
-    --sidebar-background: var(--midnight-indigo, #2C3E50);
-    --sidebar-text: var(--desert-moonlight, #BDC3C7);
+    --sidebar-background: var(--surface, #1A232E);
+    --sidebar-text: var(--text, #E6E2D8);
   }
 }
 

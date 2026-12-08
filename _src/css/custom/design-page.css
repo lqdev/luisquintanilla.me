@@ -82,6 +82,13 @@
   text-decoration: underline;
 }
 
+.design-page p a,
+.design-page figcaption a {
+  color: var(--text-color);
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
 .design-section-heading {
   max-width: 54rem;
   margin-bottom: 1.5rem;
@@ -261,6 +268,11 @@
 .design-table-scroll {
   max-width: 100%;
   overflow-x: auto;
+}
+
+.design-table-scroll:focus-visible {
+  outline: 3px solid var(--focus-color, var(--accent-color));
+  outline-offset: 0.2rem;
 }
 
 .design-contrast-table {

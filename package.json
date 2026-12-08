@@ -3,6 +3,7 @@
     "@playwright/test": "^1.65.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "jsqr": "^1.4.0",
     "sharp": "^0.35.6"
   }

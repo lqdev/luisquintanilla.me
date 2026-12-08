@@ -72,7 +72,7 @@
 .search-help {
     margin-bottom: 1rem;
     font-size: 0.9rem;
-    color: var(--color-text-muted, #8b7355);
+    color: var(--muted, #68665f);
 }
 
 /* Search Filters */

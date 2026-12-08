@@ -130,7 +130,9 @@ def clean_attributes(tag, skip=()):
 
 
 def relation_record(tag):
-    attrs = clean_attributes(tag, ("class", "style", "id", "aria-hidden"))
+    attrs = clean_attributes(
+        tag, ("class", "style", "id", "aria-hidden", "aria-label")
+    )
     if "rel" in attrs:
         attrs["rel"] = sorted(
             attrs["rel"]
@@ -299,8 +301,15 @@ def inspect_html(raw, relative_path):
             )
         ),
         "references": sorted_values(references),
-        "visible-text": (body_soup.body or body_soup).get_text(" ", strip=True),
+        "visible-text": visible_text(body_soup),
     }
+
+
+def visible_text(soup):
+    visible_soup = BeautifulSoup(str(soup), "html.parser")
+    for script in visible_soup.select('script[type="application/ld+json"]'):
+        script.decompose()
+    return (visible_soup.body or visible_soup).get_text(" ", strip=True)
 
 
 def xml_semantics(raw):

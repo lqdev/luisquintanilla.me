@@ -391,7 +391,7 @@ let aiMemexGraphView (graph: KnowledgeGraph.KnowledgeGraph) =
             div [
                 _id "memex-graph"
                 _class "ai-memex-graph-container"
-                attr "role" "img"
+                attr "role" "group"
                 attr "aria-label" $"Interactive knowledge graph with {graph.Nodes.Length} entries and {graph.Edges.Length} relationships"
                 attr "aria-busy" "true"
                 attr "data-node-count" (string graph.Nodes.Length)
