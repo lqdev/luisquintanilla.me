@@ -145,6 +145,19 @@ async function main() {
   await fs.mkdir(out, { recursive: true });
   const server = await serve(path.resolve(args.public));
   const results = [];
+  const reportPath = path.join(out, "report.json");
+  const writeProgress = async () => {
+    const counts = Object.fromEntries(
+      ["PASS", "FAIL", "NOT RUN"].map((status) => [
+        status,
+        results.filter((result) => result.status === status).length,
+      ]),
+    );
+    await fs.writeFile(
+      path.join(out, "report.partial.json"),
+      `${JSON.stringify({ counts, results }, null, 2)}\n`,
+    );
+  };
   try {
     for (const [engineName, browserType] of Object.entries(engines)) {
       let browser;
@@ -172,8 +185,8 @@ async function main() {
               localStorage.setItem("presentation", state.presentation);
             }, appearance);
             await context.route("**/*", localOnly(server.origin));
-            const page = await context.newPage();
             for (const [name, route] of routes) {
+              const page = await context.newPage();
               try {
                 await page.goto(`${server.origin}${route}`, {
                   waitUntil: "load",
@@ -184,13 +197,24 @@ async function main() {
                   .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
                   .analyze();
                 if (audit.violations.length) {
-                  throw new Error(
-                    audit.violations
-                      .map(
-                        (violation) =>
-                          `${violation.id}=${violation.nodes.length}`,
-                      )
-                      .join(", "),
+                  const violationSummary = audit.violations.map((violation) => ({
+                    id: violation.id,
+                    impact: violation.impact,
+                    help: violation.help,
+                    targets: violation.nodes
+                      .slice(0, 10)
+                      .flatMap((node) => node.target),
+                  }));
+                  throw Object.assign(
+                    new Error(
+                      violationSummary
+                        .map(
+                          (violation) =>
+                            `${violation.id}=${violation.targets.length}`,
+                        )
+                        .join(", "),
+                    ),
+                    { violations: violationSummary },
                   );
                 }
                 results.push({
@@ -203,6 +227,7 @@ async function main() {
                   status: "PASS",
                   violations: 0,
                 });
+                await writeProgress();
                 if (name === "home" || name === "design") {
                   await page.screenshot({
                     path: path.join(
@@ -222,6 +247,7 @@ async function main() {
                   check: name,
                   status: "FAIL",
                   error: String(error),
+                  violations: error.violations ?? null,
                 });
                 await page.screenshot({
                   path: path.join(
@@ -230,6 +256,9 @@ async function main() {
                   ),
                   fullPage: false,
                 }).catch(() => {});
+                await writeProgress();
+              } finally {
+                await page.close();
               }
             }
             await context.close();
@@ -263,7 +292,7 @@ async function main() {
       },
     ],
   };
-  await fs.writeFile(path.join(out, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
+  await fs.writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`);
   console.log(report.status, counts);
   process.exitCode = report.status === "PASS" ? 0 : 1;
 }

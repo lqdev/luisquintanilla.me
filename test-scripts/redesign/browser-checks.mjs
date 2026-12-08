@@ -122,32 +122,56 @@ async function resolveFile(root, urlPath) {
     return null;
   }
   for (const candidate of [direct, path.join(direct, "index.html")]) {
-    try {
-      if ((await fs.stat(candidate)).isFile()) return candidate;
-    } catch {
-      // Continue to the directory index candidate.
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        if ((await fs.stat(candidate)).isFile()) return candidate;
+        break;
+      } catch (error) {
+        if (["ENOENT", "ENOTDIR", "EISDIR"].includes(error.code)) break;
+        if (attempt === 2) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+      }
     }
   }
   return null;
 }
 
+async function readFileWithRetry(file) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await fs.readFile(file);
+    } catch (error) {
+      if (attempt === 2) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+    }
+  }
+}
+
 async function serve(root) {
   const server = http.createServer(async (request, response) => {
-    if (!["GET", "HEAD"].includes(request.method ?? "")) {
-      response.writeHead(405).end();
-      return;
+    try {
+      if (!["GET", "HEAD"].includes(request.method ?? "")) {
+        response.writeHead(405).end();
+        return;
+      }
+      const file = await resolveFile(root, request.url ?? "/");
+      if (!file) {
+        response.writeHead(404).end();
+        return;
+      }
+      const content = await readFileWithRetry(file);
+      response.writeHead(200, {
+        "content-type": mimeTypes[path.extname(file).toLowerCase()] ?? "application/octet-stream",
+        "content-length": content.length,
+      });
+      response.end(request.method === "HEAD" ? undefined : content);
+    } catch (error) {
+      console.error(`Static server request failed for ${request.url}:`, error);
+      if (!response.headersSent) {
+        response.writeHead(503, { "content-type": "text/plain; charset=utf-8" });
+      }
+      response.end("Temporary local validation I/O failure");
     }
-    const file = await resolveFile(root, request.url ?? "/");
-    if (!file) {
-      response.writeHead(404).end();
-      return;
-    }
-    const content = await fs.readFile(file);
-    response.writeHead(200, {
-      "content-type": mimeTypes[path.extname(file).toLowerCase()] ?? "application/octet-stream",
-      "content-length": content.length,
-    });
-    response.end(request.method === "HEAD" ? undefined : content);
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();

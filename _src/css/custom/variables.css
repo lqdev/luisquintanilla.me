@@ -84,8 +84,8 @@ body[data-theme="dark"] {
   --saguaro-shadow: #34495E;        /* Card background - depth */
   
   /* Semantic Color Mapping - Dark Mode */
-  --background-color: var(--midnight-indigo);
-  --text-color: var(--desert-moonlight);
+  --background-color: var(--background);
+  --text-color: var(--text);
   --accent-color: var(--accent);
   --hover-color: var(--cactus-green);
   --link-color: var(--accent);
@@ -96,8 +96,8 @@ body[data-theme="dark"] {
   --desert-twilight-bg: rgba(166, 127, 212, 0.12);
   
   /* Component Colors - Dark Mode */
-  --card-background: var(--saguaro-shadow);
-  --card-border: var(--desert-moonlight);
+  --card-background: var(--surface);
+  --card-border: var(--border);
   --button-background: var(--accent);
   --button-text: var(--on-accent);
   --button-hover: var(--cactus-green);
@@ -105,8 +105,8 @@ body[data-theme="dark"] {
 
   
   /* Sidebar Colors - Dark Mode */
-  --sidebar-background: var(--midnight-indigo);
-  --sidebar-text: var(--desert-moonlight);
+  --sidebar-background: var(--surface);
+  --sidebar-text: var(--text);
 }
 
 /* System preference detection */
