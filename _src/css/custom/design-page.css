@@ -1,0 +1,367 @@
+.design-page {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 0 4rem;
+  font-family: "Alegreya Sans", system-ui, sans-serif;
+}
+
+.design-page img {
+  margin: 0;
+}
+
+.design-hero,
+.design-section {
+  margin-bottom: 4rem;
+}
+
+.design-hero {
+  padding: clamp(2rem, 7vw, 5rem);
+  border: 1px solid var(--card-border);
+  border-radius: var(--border-radius-lg);
+  background: var(--card-background);
+}
+
+.design-hero h1,
+.design-section-heading h2,
+.design-asset-card h3,
+.design-palette h3,
+.design-photo-sample h3 {
+  font-family: Alegreya, Georgia, serif;
+}
+
+.design-hero h1 {
+  max-width: 12ch;
+  margin: 0.25rem 0 1rem;
+  font-size: clamp(3rem, 9vw, 6.5rem);
+  font-weight: 600;
+  line-height: 0.9;
+}
+
+.design-lede {
+  max-width: 48rem;
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+}
+
+.design-kicker,
+.design-role-label {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.design-jump-links,
+.design-hero-actions,
+.design-qr-downloads,
+.design-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.design-jump-links {
+  margin: 1.5rem 0;
+}
+
+.design-jump-links a,
+.design-download {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.design-jump-links a:hover,
+.design-download:hover {
+  text-decoration: underline;
+}
+
+.design-section-heading {
+  max-width: 54rem;
+  margin-bottom: 1.5rem;
+}
+
+.design-section-heading h2 {
+  margin: 0.2rem 0 0.5rem;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+}
+
+.design-logo-grid,
+.design-avatar-grid,
+.design-reference-grid,
+.design-palette-grid,
+.design-qr-grid,
+.design-type-specimens {
+  display: grid;
+  gap: 1rem;
+}
+
+.design-logo-grid,
+.design-reference-grid,
+.design-type-specimens {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.design-avatar-grid,
+.design-qr-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+
+.design-palette-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+}
+
+.design-asset-card,
+.design-reference-card,
+.design-type-role,
+.design-palette,
+.design-qr-card,
+.design-photo-sample {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--border-radius-md);
+  background: var(--card-background);
+}
+
+.design-asset-preview {
+  display: grid;
+  min-height: 14rem;
+  place-items: center;
+  padding: 1rem;
+  overflow: hidden;
+  border-radius: var(--border-radius-sm);
+  background:
+    linear-gradient(45deg, rgb(0 0 0 / 0.04) 25%, transparent 25%),
+    linear-gradient(-45deg, rgb(0 0 0 / 0.04) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgb(0 0 0 / 0.04) 75%),
+    linear-gradient(-45deg, transparent 75%, rgb(0 0 0 / 0.04) 75%);
+  background-position: 0 0, 0 0.5rem, 0.5rem -0.5rem, -0.5rem 0;
+  background-size: 1rem 1rem;
+}
+
+.design-logo-card img {
+  max-width: 15rem;
+  max-height: 12rem;
+}
+
+.design-avatar-card img {
+  width: 16rem;
+  max-width: 100%;
+  image-rendering: auto;
+}
+
+.design-asset-details h3,
+.design-reference-card h3,
+.design-qr-card h3 {
+  overflow-wrap: anywhere;
+}
+
+.design-provenance {
+  margin: 0.75rem 0 1rem;
+  font-size: 0.9rem;
+}
+
+.design-provenance dl,
+.design-qr-card dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+}
+
+.design-provenance dt,
+.design-qr-card dt {
+  font-weight: 700;
+}
+
+.design-provenance dd,
+.design-qr-card dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.design-reference-card,
+.design-qr-card {
+  display: grid;
+  align-content: space-between;
+  gap: 1rem;
+}
+
+.design-reference-path,
+.design-qr-payload {
+  overflow-wrap: anywhere;
+}
+
+.design-type-heading h3 {
+  font-family: Alegreya, Georgia, serif;
+  font-size: 2.2rem;
+  font-weight: 500;
+}
+
+.design-type-body p:not(.design-role-label) {
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.design-type-mono pre,
+.design-type-mono code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.design-approval-note,
+.design-note {
+  padding: 1rem;
+  border-inline-start: 0.3rem solid var(--accent-color);
+  background: var(--card-background);
+}
+
+.design-approval-note strong {
+  margin-right: 0.35rem;
+}
+
+.design-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.65rem;
+}
+
+.design-swatch {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: var(--border-radius-sm);
+}
+
+.design-swatch-color {
+  display: block;
+  height: 4.5rem;
+  background: var(--design-swatch);
+}
+
+.design-swatch-label,
+.design-swatch code {
+  display: block;
+  padding: 0.2rem 0.45rem;
+  overflow-wrap: anywhere;
+}
+
+.design-swatch-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.design-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.design-contrast-table {
+  width: 100%;
+  min-width: 46rem;
+  border-collapse: collapse;
+}
+
+.design-contrast-table th,
+.design-contrast-table td {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--card-border);
+  text-align: left;
+}
+
+.design-photo-sample picture,
+.design-photo-sample img {
+  display: block;
+  width: 100%;
+}
+
+.design-photo-sample figcaption {
+  margin-top: 0.75rem;
+}
+
+.design-qr-preview {
+  display: grid;
+  place-items: center;
+  min-height: 17rem;
+  border-radius: var(--border-radius-sm);
+  background: #ffffff;
+}
+
+.design-qr-preview img {
+  width: min(100%, 17rem);
+  height: auto;
+}
+
+.design-page-footer {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--card-border);
+}
+
+@media (max-width: 40rem) {
+  .design-page {
+    padding-top: 0.5rem;
+  }
+
+  .design-hero {
+    padding: 1.25rem;
+  }
+
+  .design-hero h1 {
+    font-size: clamp(3rem, 18vw, 5rem);
+  }
+
+  .design-jump-links a,
+  .design-download {
+    flex: 1 1 8rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .design-logo-grid,
+  .design-reference-grid,
+  .design-type-specimens,
+  .design-avatar-grid,
+  .design-palette-grid,
+  .design-qr-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .design-provenance dl,
+  .design-qr-card dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .site-header,
+  .skip-link,
+  .design-jump-links,
+  .design-hero-actions,
+  .design-qr-downloads,
+  .design-photo-actions {
+    display: none !important;
+  }
+
+  .design-page,
+  .design-asset-card,
+  .design-reference-card,
+  .design-type-role,
+  .design-palette,
+  .design-qr-card,
+  .design-photo-sample {
+    max-width: none;
+    padding: 0.5rem;
+    break-inside: avoid;
+  }
+
+  .design-section {
+    margin-bottom: 1.5rem;
+  }
+}

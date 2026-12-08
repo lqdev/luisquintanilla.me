@@ -44,7 +44,8 @@ jobs:
             test-docs-integrity \
             test-redesign-assets \
             test-redesign-navigation \
-            test-profile-pages; do
+            test-profile-pages \
+            test-design-page; do
             dotnet fsi "test-scripts/$script.fsx"
           done
           node test-scripts/test-follow-choice.js
@@ -174,6 +175,9 @@ jobs:
             --public _public \
             --fixtures test-scripts/redesign/fixtures.generated.json \
             --out "$REPORT_DIR/shell"
+          node test-scripts/redesign/design-page-checks.mjs \
+            --public _public \
+            --out "$REPORT_DIR/design"
       - name: Upload redesign evidence
         if: always()
         uses: actions/upload-artifact@v7

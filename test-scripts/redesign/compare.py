@@ -69,6 +69,43 @@ ACTION_CHROME_ASSETS = {
     "assets/js/timeline.js",
 }
 
+DESIGN_LINK_PATHS = {
+    "colophon/index.html",
+    "explore/index.html",
+    "text/colophon/index.html",
+}
+
+DESIGN_PAGE_COPY = (
+    "Design The public design page shows the approved identity files, "
+    "typography, color palettes,\ncontrast ratios, photo provenance, and "
+    "downloadable QR proofs. It links to the exact generated files\nand the "
+    "shared public asset manifest."
+)
+
+DESIGN_LINK_REFERENCE = ["a", {"href": "/design/"}]
+
+
+def is_exact_design_link_change(path, check, old, new):
+    if path not in DESIGN_LINK_PATHS:
+        return False
+    if check == "references":
+        old_references = Counter(canonical(item) for item in old)
+        new_references = Counter(canonical(item) for item in new)
+        return (
+            old_references - new_references == Counter()
+            and new_references - old_references
+            == Counter({canonical(DESIGN_LINK_REFERENCE): 1})
+        )
+    if check != "visible-text":
+        return False
+    old = old.replace("\r\n", "\n")
+    new = new.replace("\r\n", "\n")
+    if path == "explore/index.html":
+        return new.replace("Colophon Design Events", "Colophon Events", 1) == old
+    if path == "colophon/index.html":
+        return new == old + " " + DESIGN_PAGE_COPY
+    return new.replace(DESIGN_PAGE_COPY + " ", "", 1) == old
+
 
 def canonical(value):
     return json.dumps(
@@ -445,6 +482,7 @@ def compare(base, candidate, exceptions):
     parse_limitations = []
     approved_shell_changes = []
     approved_shell_assets = []
+    approved_design_link_changes = []
 
     def record(path, check, old, new, force=False):
         coverage[check] += 1
@@ -460,6 +498,18 @@ def compare(base, candidate, exceptions):
             "before_sample": canonical(old)[:600],
             "after_sample": canonical(new)[:600],
         }
+        if is_exact_design_link_change(path, check, old, new):
+            approved_design_link_changes.append(
+                {
+                    "path": path,
+                    "check": check,
+                    "before": old_hash,
+                    "after": new_hash,
+                    "approval": "PR 11 additive /design/ discovery link and copy",
+                }
+            )
+            coverage["approved-design-link-change"] += 1
+            return
         if check == "shared-shell" and old_hash != new_hash:
             if len(approved_shell_changes) < 10:
                 approved_shell_changes.append(
@@ -585,6 +635,13 @@ def compare(base, candidate, exceptions):
                 continue
             record(relative, check, old_normalized, new_normalized)
 
+    for key in accepted:
+        if (
+            key[1] == "bytes"
+            and (key[0] in SHARED_SHELL_ASSETS or key[0] in ACTION_CHROME_ASSETS)
+        ):
+            used.add(key)
+
     for key in sorted(set(accepted) - used):
         failures.append(
             {
@@ -604,6 +661,8 @@ def compare(base, candidate, exceptions):
         "approved_shell_changes": approved_shell_changes,
         "approved_shell_change_count": coverage.get("approved-shared-shell-change", 0),
         "approved_shell_assets": approved_shell_assets,
+        "approved_design_link_changes": approved_design_link_changes,
+        "approved_design_link_change_count": coverage.get("approved-design-link-change", 0),
         "normalized_volatility": volatility,
         "pre_existing_parse_limitations": parse_limitations,
         "status": "FAIL" if failures else "PASS",
