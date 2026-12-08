@@ -10,6 +10,8 @@
  */
 
 /* Import order is important for cascade */
+@import url('./alegreya.css');
+@import url('./desert-observatory-tokens.css');
 @import url('./variables.css');
 @import url('./reset.css');
 @import url('./typography.css');
@@ -25,19 +27,18 @@
 /* Global body setup */
 body {
   /* Desert theme foundation */
-  background-color: var(--background-color);
-  color: var(--text-color);
-  font-family: var(--font-family-base);
+  background-color: var(--background);
+  color: var(--text);
+  font-family: var(--font-body);
   
   /* Content-first approach */
   text-align: left;
   line-height: 1.6;
   
-  /* Smooth theme transitions */
   transition: background-color var(--transition-normal), color var(--transition-normal);
   
-  /* Mobile-first padding */
-  padding: var(--spacing-md);
+  /* The shared shell owns page spacing. */
+  padding: 0;
   
   /* Flexbox layout for sidebar */
   display: flex;
@@ -45,12 +46,6 @@ body {
   min-height: 100vh;
   
   /* UFO cursor now handled in cursor.css for dynamic tilting */
-}
-
-@media (min-width: 768px) {
-  body {
-    padding: 0; /* Remove padding on desktop - handled by layout components */
-  }
 }
 
 /* Content preview styles (preserving existing functionality) */

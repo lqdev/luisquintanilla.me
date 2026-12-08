@@ -9,6 +9,7 @@ module StaticPagesBuilder
     open ViewGenerator
     open PartialViews
     open BuilderCommon
+    open SiteDestinations
 
     let buildAboutPage () = 
         let aboutPath = Path.Join(srcDir,"about.md")
@@ -156,3 +157,21 @@ module StaticPagesBuilder
         let saveDir = Path.Join(outputDir,"events")
         Directory.CreateDirectory(saveDir) |> ignore
         File.WriteAllText(Path.Join(saveDir,"index.html"),eventPage)
+
+    let private buildRegisteredStaticPage (page: StaticPage) =
+        match page with
+        | StaticPage.About -> buildAboutPage ()
+        | StaticPage.Collections -> buildCollectionsPage ()
+        | StaticPage.StarterPacks -> buildStarterPackPage ()
+        | StaticPage.TravelGuides -> buildTravelGuidesPage ()
+        | StaticPage.Uses -> buildIRLStackPage ()
+        | StaticPage.Colophon -> buildColophonPage ()
+        | StaticPage.Tools -> buildToolsPage ()
+        | StaticPage.Contact -> buildContactPage ()
+        | StaticPage.Search -> buildSearchPage ()
+        | StaticPage.Radio -> buildOnlineRadioPage ()
+        | StaticPage.Events -> buildEventPage ()
+
+    let buildRegisteredStaticPages () =
+        SiteDestinations.registeredStaticPages
+        |> List.iter buildRegisteredStaticPage
