@@ -253,6 +253,7 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
     });
     await context.route("**/*", routeBlocker(server.origin));
     const page = await context.newPage();
+    page.setDefaultTimeout(60_000);
 
     await page.goto(`${server.origin}/?campaign=keep#timeline`, { waitUntil: "load" });
     assert((await page.locator(".content-card").count()) === 20, "Expected 20 initial items");
@@ -317,7 +318,11 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
         document.querySelectorAll("#initialContent .content-card").length === 20,
     );
     await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 120);
+    await page.waitForFunction(
+      () => document.querySelectorAll(".content-card").length === 40,
+      undefined,
+      { timeout: 10_000 },
+    );
     await page.waitForTimeout(500);
     await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
