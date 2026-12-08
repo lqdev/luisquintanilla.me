@@ -183,7 +183,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: var(--memex-type-color, var(--memex-accent));
+    color: var(--memex-text);
     font-size: 0.78rem;
     font-weight: 750;
 }

@@ -1304,7 +1304,7 @@ body[data-theme="light"] .card-content blockquote {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: var(--text-primary);
+  color: var(--on-accent);
 }
 
 [data-theme="dark"] .pin-label {

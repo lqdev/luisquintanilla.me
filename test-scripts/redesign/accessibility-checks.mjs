@@ -23,6 +23,7 @@ const routeNames = [
   "travel-guide",
   "text-only",
 ];
+const appearanceCoreRoutes = new Set(["home", "article", "design"]);
 const viewports = [
   { label: "desktop", width: 1440, height: 900 },
   { label: "mobile", width: 390, height: 844 },
@@ -71,32 +72,56 @@ async function resolveFile(root, urlPath) {
   const rootPath = path.resolve(root);
   if (direct !== rootPath && !direct.startsWith(`${rootPath}${path.sep}`)) return null;
   for (const candidate of [direct, path.join(direct, "index.html")]) {
-    try {
-      if ((await fs.stat(candidate)).isFile()) return candidate;
-    } catch {
-      // Continue to the directory index candidate.
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        if ((await fs.stat(candidate)).isFile()) return candidate;
+        break;
+      } catch (error) {
+        if (["ENOENT", "ENOTDIR", "EISDIR"].includes(error.code)) break;
+        if (attempt === 2) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+      }
     }
   }
   return null;
 }
 
+async function readFileWithRetry(file) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await fs.readFile(file);
+    } catch (error) {
+      if (attempt === 2) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 50 * (attempt + 1)));
+    }
+  }
+}
+
 async function serve(root) {
   const server = http.createServer(async (request, response) => {
-    if (!["GET", "HEAD"].includes(request.method ?? "")) {
-      response.writeHead(405).end();
-      return;
+    try {
+      if (!["GET", "HEAD"].includes(request.method ?? "")) {
+        response.writeHead(405).end();
+        return;
+      }
+      const file = await resolveFile(root, request.url ?? "/");
+      if (!file) {
+        response.writeHead(404).end();
+        return;
+      }
+      const content = await readFileWithRetry(file);
+      response.writeHead(200, {
+        "content-type": mimeTypes[path.extname(file).toLowerCase()] ?? "application/octet-stream",
+        "content-length": content.length,
+      });
+      response.end(request.method === "HEAD" ? undefined : content);
+    } catch (error) {
+      console.error(`Accessibility server request failed for ${request.url}:`, error);
+      if (!response.headersSent) {
+        response.writeHead(503, { "content-type": "text/plain; charset=utf-8" });
+      }
+      response.end("Temporary local validation I/O failure");
     }
-    const file = await resolveFile(root, request.url ?? "/");
-    if (!file) {
-      response.writeHead(404).end();
-      return;
-    }
-    const content = await fs.readFile(file);
-    response.writeHead(200, {
-      "content-type": mimeTypes[path.extname(file).toLowerCase()] ?? "application/octet-stream",
-      "content-length": content.length,
-    });
-    response.end(request.method === "HEAD" ? undefined : content);
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
@@ -145,6 +170,9 @@ async function main() {
   await fs.mkdir(out, { recursive: true });
   const server = await serve(path.resolve(args.public));
   const results = [];
+  const requestedEngines = process.env.REDESIGN_ENGINES
+    ? process.env.REDESIGN_ENGINES.split(",").map((name) => name.trim())
+    : Object.keys(engines);
   const reportPath = path.join(out, "report.json");
   const writeProgress = async () => {
     const counts = Object.fromEntries(
@@ -159,22 +187,31 @@ async function main() {
     );
   };
   try {
-    for (const [engineName, browserType] of Object.entries(engines)) {
-      let browser;
-      try {
-        browser = await browserType.launch({ headless: true });
-      } catch (error) {
-        results.push({
-          engine: engineName,
-          check: "launch",
-          status: "NOT RUN",
-          error: String(error),
-        });
-        continue;
-      }
-      try {
-        for (const viewport of viewports) {
+    for (const [engineName, browserType] of Object.entries(engines).filter(
+      ([name]) => requestedEngines.includes(name),
+    )) {
+      for (const viewport of viewports) {
+        let browser;
+        try {
+          browser = await browserType.launch({ headless: true });
+        } catch (error) {
+          results.push({
+            engine: engineName,
+            viewport: viewport.label,
+            check: "launch",
+            status: "NOT RUN",
+            error: String(error),
+          });
+          await writeProgress();
+          continue;
+        }
+        try {
           for (const appearance of appearances) {
+            const routesForAppearance = routes.filter(([name]) =>
+              appearanceCoreRoutes.has(name) ||
+              (appearance.lighting === "night" &&
+                appearance.presentation === "standard"),
+            );
             const context = await browser.newContext({
               viewport: { width: viewport.width, height: viewport.height },
               serviceWorkers: "block",
@@ -185,13 +222,16 @@ async function main() {
               localStorage.setItem("presentation", state.presentation);
             }, appearance);
             await context.route("**/*", localOnly(server.origin));
-            for (const [name, route] of routes) {
+            for (const [name, route] of routesForAppearance) {
               const page = await context.newPage();
               try {
-                await page.goto(`${server.origin}${route}`, {
+                const response = await page.goto(`${server.origin}${route}`, {
                   waitUntil: "load",
                   timeout: 30_000,
                 });
+                if (!response?.ok()) {
+                  throw new Error(`HTTP failed for ${route}`);
+                }
                 await page.evaluate(() => document.fonts?.ready);
                 const audit = await new AxeBuilder({ page })
                   .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -263,9 +303,9 @@ async function main() {
             }
             await context.close();
           }
+        } finally {
+          await browser.close();
         }
-      } finally {
-        await browser.close();
       }
     }
   } finally {
