@@ -134,6 +134,53 @@
   margin-bottom: 1rem;
 }
 
+.post-actions-toolbar {
+  width: 100%;
+  gap: 0.5rem;
+}
+
+.post-actions-toolbar .permalink-action-btn {
+  margin-left: 0;
+}
+
+.post-action-status {
+  flex-basis: 100%;
+  min-height: 1.25rem;
+  color: var(--text-muted, #5f6b72);
+  font-size: 0.8rem;
+}
+
+.post-action-status:empty {
+  display: none;
+}
+
+.post-action-url-fallback {
+  flex-basis: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--card-border, #E0E0E0);
+  border-radius: 6px;
+  background: var(--card-background, #FAFAFA);
+}
+
+.post-action-url-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--text-color, #2C3E50);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.post-action-url-input {
+  width: 100%;
+  min-width: 12rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border-color, #C7CDD1);
+  border-radius: 4px;
+  background: var(--background-color, #FFFFFF);
+  color: var(--text-color, #2C3E50);
+  font: inherit;
+}
+
 .permalink-link {
   color: var(--accent-color, #FF6347);
   text-decoration: none;
@@ -167,6 +214,10 @@
     /* Keep buttons inline/horizontal on mobile */
     flex-wrap: wrap;
     gap: 0.375rem;
+  }
+
+  .post-actions-toolbar {
+    align-items: stretch;
   }
   
   .permalink-action-btn {

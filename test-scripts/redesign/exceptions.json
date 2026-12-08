@@ -11,8 +11,8 @@
   {
     "path": "index.html",
     "check": "microformats",
-    "before": "7410753bcfc43828f8847f67aeff063e0ecd51eda8f37e40257c346fde2d8048",
-    "after": "4de2ec6fcce8300ed6729c0cfaa3d9d68f5a64b1278c484b6a3c02fd05ffbef1",
+    "before": "5d8abbef8e6e51f58a5f4d81e5efc1c397ea476fab6308e8dbe1ca877174c990",
+    "after": "ceb3ff9213dcb485b07c24029e7384cb6902657e65882afc9fb6f4c8b2b096ba",
     "reason": "PR 03 replaces the homepage display p-note with the exact approved intro copy while preserving hidden h-card identity properties.",
     "approved_by": "Desert Observatory PR 03 handoff",
     "ticket": "PR 03 profile pages"
@@ -21,7 +21,7 @@
     "path": "index.html",
     "check": "visible-text",
     "before": "520f8a27d54dd1c6073c1244b47e16aaaf6a5c1e5ba7baff169146253a1025cb",
-    "after": "ef5ca775a36a87dfd1ff870ead4fa7caa36a397e519b4a9e5d8d10c0a386bbed",
+    "after": "3ffb9228fa8ef86a91cc236c297b0fc911625b95e6f2198eb0eed877b86971cf",
     "reason": "PR 03 adds the visible Unsplash credit and exact approved Chicago/interests copy, replacing only the superseded display tagline.",
     "approved_by": "Desert Observatory PR 03 handoff",
     "ticket": "PR 03 profile pages"

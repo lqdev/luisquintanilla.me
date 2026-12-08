@@ -88,15 +88,7 @@ let mediaPageView (title:string) (content:string) (date:string) (fileName:string
             ]
             
             footer [ _class "post-footer" ] [
-                div [ _class "permalink-info d-flex align-items-center" ] [
-                    Text "Permalink: "
-                    a [ _class "u-url permalink-link"; _href $"/media/{Path.GetFileNameWithoutExtension(fileName)}/" ] [
-                        Text $"/media/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    ]
-                    copyPermalinkButton $"/media/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    webShareButton $"/media/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    qrCodeButton $"/media/{Path.GetFileNameWithoutExtension(fileName)}/"
-                ]
+                permalinkToolbar PostToolbarContext.Detail $"/media/{Path.GetFileNameWithoutExtension(fileName)}/" $"/media/{Path.GetFileNameWithoutExtension(fileName)}/"
                 postTagsSection tags
                 webmentionForm
             ]
@@ -164,13 +156,7 @@ let marketplaceListingView (listing: MarketplaceListing) (contentHtml: string) =
             ]
 
             footer [ _class "post-footer" ] [
-                div [ _class "permalink-info d-flex align-items-center" ] [
-                    Text "Permalink: "
-                    a [ _class "u-url permalink-link"; _href permalink ] [ Text permalink ]
-                    copyPermalinkButton permalink
-                    webShareButton permalink
-                    qrCodeButton permalink
-                ]
+                permalinkToolbar PostToolbarContext.Detail permalink permalink
                 postTagsSection tags
                 webmentionForm
             ]
@@ -202,15 +188,7 @@ let snippetPageView (title:string) (content:string) (date:string) (fileName:stri
             ]
             
             footer [ _class "post-footer" ] [
-                div [ _class "permalink-info d-flex align-items-center" ] [
-                    Text "Permalink: "
-                    a [ _class "u-url permalink-link"; _href $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/" ] [
-                        Text $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    ]
-                    copyPermalinkButton $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    webShareButton $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    qrCodeButton $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/"
-                ]
+                permalinkToolbar PostToolbarContext.Detail $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/" $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/"
                 postTagsSection tags
                 relatedSnippetsSection relatedSnippets
                 webmentionForm
@@ -246,15 +224,7 @@ let wikiPageView (title:string) (content:string) (date:string) (fileName:string)
             ]
             
             footer [ _class "post-footer" ] [
-                div [ _class "permalink-info d-flex align-items-center" ] [
-                    Text "Permalink: "
-                    a [ _class "u-url permalink-link"; _href $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/" ] [
-                        Text $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    ]
-                    copyPermalinkButton $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    webShareButton $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    qrCodeButton $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/"
-                ]
+                permalinkToolbar PostToolbarContext.Detail $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/" $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/"
                 postTagsSection tags
                 relatedWikisSection relatedWikis
                 webmentionForm
@@ -336,15 +306,7 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
             ]
             
             footer [ _class "post-footer" ] [
-                div [ _class "permalink-info d-flex align-items-center" ] [
-                    Text "Permalink: "
-                    a [ _class "u-url permalink-link"; _href $"/resources/ai-memex/{fileName}/" ] [
-                        Text $"/resources/ai-memex/{fileName}/"
-                    ]
-                    copyPermalinkButton $"/resources/ai-memex/{fileName}/"
-                    webShareButton $"/resources/ai-memex/{fileName}/"
-                    qrCodeButton $"/resources/ai-memex/{fileName}/"
-                ]
+                permalinkToolbar PostToolbarContext.Detail $"/resources/ai-memex/{fileName}/" $"/resources/ai-memex/{fileName}/"
                 postTagsSection tags
                 
                 if relatedEntries.Length > 0 then
@@ -561,15 +523,7 @@ let reviewPageView (review: Review) =
             postTagsSection review.Metadata.Tags
             
             footer [ _class "post-footer" ] [
-                div [ _class "permalink-info d-flex align-items-center" ] [
-                    Text "Permalink: "
-                    a [ _class "u-url permalink-link"; _href $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/" ] [
-                        Text $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    ]
-                    copyPermalinkButton $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    webShareButton $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    qrCodeButton $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/"
-                ]
+                permalinkToolbar PostToolbarContext.Detail $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/" $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/"
                 webmentionForm
             ]
         ]
@@ -617,15 +571,7 @@ let presentationPageView (presentation:Presentation) =
             ]
             
             footer [ _class "post-footer" ] [
-                div [ _class "permalink-info d-flex align-items-center" ] [
-                    Text "Permalink: "
-                    a [ _class "u-url permalink-link"; _href $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/" ] [
-                        Text $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/"
-                    ]
-                    copyPermalinkButton $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/"
-                    webShareButton $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/"
-                    qrCodeButton $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/"
-                ]
+                permalinkToolbar PostToolbarContext.Detail $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/" $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/"
                 webmentionForm
             ]
 
@@ -680,15 +626,7 @@ let blogPostView (title:string) (content:string) (date:string) (fileName:string)
             ]
             
             footer [ _class "post-footer" ] [
-                div [ _class "permalink-info d-flex align-items-center" ] [
-                    Text "Permalink: "
-                    a [ _class "u-url permalink-link"; _href $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/" ] [
-                        Text $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    ]
-                    copyPermalinkButton $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    webShareButton $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    qrCodeButton $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/"
-                ]
+                permalinkToolbar PostToolbarContext.Detail $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/" $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/"
                 postTagsSection tags
                 relatedPostsSection relatedPosts "posts"
                 webmentionForm
@@ -732,15 +670,7 @@ let notePostView (title:string) (content:string) (date:string) (fileName:string)
             ]
             
             footer [ _class "post-footer" ] [
-                div [ _class "permalink-info d-flex align-items-center" ] [
-                    Text "Permalink: "
-                    a [ _class "u-url permalink-link"; _href $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/" ] [
-                        Text $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    ]
-                    copyPermalinkButton $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    webShareButton $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    qrCodeButton $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/"
-                ]
+                permalinkToolbar PostToolbarContext.Detail $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/" $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/"
                 postTagsSection tags
                 relatedPostsSection relatedPosts "notes"
                 webmentionForm
@@ -753,7 +683,7 @@ let notePostView (title:string) (content:string) (date:string) (fileName:string)
         ]
     ]
 
-let responsePostView (title:string) (content:string) (date:string) (fileName:string) (targetUrl:string) (tags: string array) (readingTimeMinutes: int option) (responseType: string) (rsvpStatus: string option) = 
+let responsePostView (contentType: string) (title:string) (content:string) (date:string) (fileName:string) (targetUrl:string) (tags: string array) (readingTimeMinutes: int option) (responseType: string) (rsvpStatus: string option) =
     let publishDate = DateTimeOffset.Parse(date)
     
     // Phase 6A: Choose appropriate icon and microformat class based on response type
@@ -819,15 +749,13 @@ let responsePostView (title:string) (content:string) (date:string) (fileName:str
             ]
             
             footer [ _class "post-footer" ] [
-                div [ _class "permalink-info d-flex align-items-center" ] [
-                    Text "Permalink: "
-                    a [ _class "u-url permalink-link"; _href $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/" ] [
-                        Text $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    ]
-                    copyPermalinkButton $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    webShareButton $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
-                    qrCodeButton $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
-                ]
+                let permalink = $"/{contentType}/{Path.GetFileNameWithoutExtension(fileName)}/"
+                let microformatUrl =
+                    if responseType = "bookmark" then
+                        $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
+                    else
+                        permalink
+                permalinkToolbar PostToolbarContext.Detail permalink microformatUrl
                 postTagsSection tags
                 webmentionForm
             ]

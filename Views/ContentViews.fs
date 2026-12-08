@@ -12,7 +12,9 @@ open CustomBlocks
 // webmention form is appended; the four named entry points below preserve call sites.
 let postCardView (feedKey: string) (withWebmention: bool) (post: Post) =
     let header = cardHeader post.Metadata.Date
-    let footer = cardFooter feedKey post.FileName post.Metadata.Tags
+    let footer =
+        if withWebmention then detailCardFooter feedKey post.FileName post.Metadata.Tags
+        else cardFooter feedKey post.FileName post.Metadata.Tags
 
     div [ _class "card rounded m-2 w-75 mx-auto" ] [
         header
@@ -181,13 +183,7 @@ let presentationPageView (presentation:Presentation) =
             
             footer [ _class "presentation-footer" ] [
                 hr []
-                div [ _class "permalink-info d-flex align-items-center" ] [
-                    Text "Permalink: "
-                    a [ _class "u-url permalink-link"; _href $"/resources/presentations/{presentation.FileName}/" ] [
-                        Text $"/resources/presentations/{presentation.FileName}/"
-                    ]
-                    copyPermalinkButton $"/resources/presentations/{presentation.FileName}/"
-                ]
+                permalinkToolbar PostToolbarContext.Browse $"/resources/presentations/{presentation.FileName}/" $"/resources/presentations/{presentation.FileName}/"
                 h3 [] [Text "Resources"]
                 ul [] [
                     for resource in presentation.Metadata.Resources do

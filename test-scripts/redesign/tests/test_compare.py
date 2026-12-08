@@ -119,6 +119,33 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_post_action_chrome_is_allowed(self):
+        toolbar = (
+            '<div class="post-actions-toolbar"><button class="copy-permalink-btn" '
+            'data-url="/post/">Copy</button><a href="/post/#respond">Respond</a></div>'
+        )
+        self.edit("</article>", toolbar + "</article>")
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+    def test_non_action_toolbar_content_still_fails(self):
+        self.edit("</article>", "<p>Unexpected visible content</p></article>")
+        self.assertIn(
+            "visible-text",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
+    def test_valid_per_page_qr_bytes_are_allowed(self):
+        for directory in (self.base, self.candidate):
+            qr = directory / "assets/images/qr/posts/example.svg"
+            qr.parent.mkdir(parents=True, exist_ok=True)
+            qr.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><path d="M0 0h1v1H0z"/></svg>'
+            )
+        (self.candidate / "assets/images/qr/posts/example.svg").write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37"><path d="M4 4h1v1H4z"/></svg>'
+        )
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
     def test_authored_body_preserves_preformatted_content(self):
         self.edit("Full authored article", "Short")
         self.assertIn(
@@ -246,6 +273,29 @@ class CompareTests(unittest.TestCase):
         unexpected = self.candidate / "assets" / "css" / "custom" / "other.css"
         unexpected.write_text(".profile-page {}\n")
         self.assertEqual(self.run_compare()["status"], "FAIL")
+
+
+    def test_profile_presentation_references_are_classified_as_shell(self):
+        old = '<a rel="me" href="https://example.test/profile">Profile</a>'
+        baseline_shell = (
+            '<header class="timeline-header"><img class="avatar-flip-image" '
+            'src="/avatar-doom.png"></header>'
+        )
+        candidate_shell = (
+            '<header class="timeline-header profile-masthead">'
+            '<div class="profile-masthead-banner"><img src="/banner.jpg">'
+            '<a href="https://example.test/credit">Credit</a></div>'
+            '<img class="avatar-flip-image" src="/avatar.png"></header>'
+        )
+        (self.base / "index.html").write_text(
+            HTML.replace(old, baseline_shell + old)
+        )
+        (self.candidate / "index.html").write_text(
+            HTML.replace(old, candidate_shell + old)
+        )
+        report = self.run_compare()
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["approved_shell_change_count"], 1)
 
 
 if __name__ == "__main__":

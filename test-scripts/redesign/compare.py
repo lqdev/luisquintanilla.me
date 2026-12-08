@@ -42,6 +42,8 @@ SHELL_SELECTORS = (
     ".nav-overlay",
     ".desert-nav",
     ".home-explore-sidebar",
+    ".profile-masthead-banner",
+    ".timeline-header .avatar-flip-image",
 )
 
 # PR 02's approved visual payload. Every HTML shell change is still reported,
@@ -231,6 +233,25 @@ def json_ld(soup):
 
 def inspect_html(raw, relative_path):
     soup = BeautifulSoup(raw, "html.parser")
+    mf2_source = BeautifulSoup(str(soup), "html.parser")
+    for selector in SHELL_SELECTORS:
+        for node in mf2_source.select(selector):
+            node.decompose()
+    base_url = "https://lqdev.me/" + relative_path.removesuffix("index.html")
+    mf2 = mf2py.Parser(doc=str(mf2_source), url=base_url).to_dict()
+    for added in soup.select(".post-actions-added"):
+        added.decompose()
+    for toolbar in soup.select(".post-actions-toolbar"):
+        toolbar.decompose()
+    for legacy_action in soup.select(
+        ".copy-permalink-btn, .web-share-btn, .qr-code-disclosure"
+    ):
+        legacy_action.decompose()
+    for permalink in soup.select(
+        ".permalink-section > a.u-url, .permalink-info > a.u-url, "
+        "a.u-url.text-decoration-none"
+    ):
+        permalink.decompose()
     head = soup.head or soup
     html = soup.html
     shell = [str(node) for selector in SHELL_SELECTORS for node in soup.select(selector)]
@@ -238,8 +259,6 @@ def inspect_html(raw, relative_path):
     for selector in SHELL_SELECTORS:
         for node in body_soup.select(selector):
             node.decompose()
-    base_url = "https://lqdev.me/" + relative_path.removesuffix("index.html")
-    mf2 = mf2py.Parser(doc=str(body_soup), url=base_url).to_dict()
     relations = [
         relation_record(tag)
         for tag in body_soup.select("link[rel], a[rel], area[rel]")
@@ -350,6 +369,22 @@ def inspect_file(path, relative_path):
     suffix = path.suffix.lower()
     if suffix in (".html", ".htm"):
         return inspect_html(raw, relative_path)
+    if relative_path in (
+        "assets/css/custom/permalink-buttons.css",
+        "assets/css/custom/qrcode.css",
+        "assets/js/main.js",
+        "assets/js/share.js",
+        "assets/js/timeline.js",
+    ):
+        return {"action-chrome-asset": True}
+    if suffix == ".svg" and relative_path.startswith("assets/images/qr/"):
+        root = ElementTree.fromstring(raw)
+        return {
+            "qr-svg": [
+                root.tag.rsplit("}", 1)[-1] == "svg",
+                root.attrib.get("viewBox") is not None,
+            ]
+        }
     if suffix == ".json":
         if path.name in ("graph.jsonld",):
             return {"rdf": rdf_semantics(raw, ".jsonld")}
