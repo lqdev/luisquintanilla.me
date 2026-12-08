@@ -183,7 +183,7 @@ let presentationPageView (presentation:Presentation) =
             
             footer [ _class "presentation-footer" ] [
                 hr []
-                permalinkToolbar PostToolbarContext.Browse $"/resources/presentations/{presentation.FileName}/"
+                permalinkToolbar PostToolbarContext.Browse $"/resources/presentations/{presentation.FileName}/" $"/resources/presentations/{presentation.FileName}/"
                 h3 [] [Text "Resources"]
                 ul [] [
                     for resource in presentation.Metadata.Resources do
