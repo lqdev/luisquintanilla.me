@@ -52,9 +52,8 @@ why the hashes differ.
 
 ## What CI checks
 
-`.github/workflows/validate-site-upgrade.yml` runs on pull requests, except ones that only change
-`_src/` or `projects/archive/`. Its site job restores with `--locked-mode`, builds, generates with
-`--strict`, and then runs these scripts from `test-scripts/`:
+`.github/workflows/validate-site-upgrade.yml` runs on pull requests. Its site job restores with
+`--locked-mode`, builds, generates with `--strict`, and then runs these scripts from `test-scripts/`:
 
 - `test-rss-generated-output.fsx`
 - `test-rss-correctness.fsx`
@@ -68,7 +67,14 @@ why the hashes differ.
 - `test-docs-integrity.fsx`
 - `test-follow-choice.js` and `test-follow-processing.js`, run with Node
 
-Its api job runs `npm ci`, `npm audit`, and `npm test` in `api/`.
+Its api job runs `npm ci`, `npm audit`, and `npm test` in `api/`. The redesign job pins B0, generates
+it twice, compares generated output, validates static routes, and runs Chromium, Firefox, and
+WebKit smoke checks. It uploads reports and screenshots. The job never publishes, deploys,
+delivers federation, syncs AT Protocol, or sends Webmentions.
+
+Run the same harness locally with the commands in
+[`test-scripts/redesign/README.md`](../../test-scripts/redesign/README.md). A missing browser or
+hosting-equivalent route check is `NOT RUN`, not a pass.
 
 ## What the deploy checks
 

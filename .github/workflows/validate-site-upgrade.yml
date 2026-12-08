@@ -2,11 +2,7 @@ name: Validate site and API
 
 on:
   pull_request:
-    paths-ignore:
-      - '_src/**'
-      - 'projects/archive/**'
   workflow_dispatch:
-
 permissions:
   contents: read
 
@@ -63,3 +59,99 @@ jobs:
       - run: npm audit
       - name: Run offline SDK compatibility tests
         run: npm test
+
+  redesign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: baseline
+          ref: 8f3b310e8f861fe9e8d33b09521c1baa603d9499
+      - uses: actions/checkout@v7
+        with:
+          path: candidate
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: candidate/global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: candidate/test-scripts/redesign/requirements.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: candidate/package-lock.json
+      - name: Install validation tools
+        working-directory: candidate
+        run: |
+          npm ci
+          python -m pip install -r test-scripts/redesign/requirements.txt
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Test redesign guardrails
+        working-directory: candidate
+        run: |
+          python -m unittest discover -s test-scripts/redesign/tests -v
+          node --test test-scripts/redesign/tests/test_browser_report.mjs
+      - name: Build pinned baseline twice
+        working-directory: baseline
+        env:
+          GITHUB_TOKEN: ''
+          ACTIVITYPUB_STORAGE_CONNECTION: ''
+        run: |
+          set -euo pipefail
+          dotnet restore --locked-mode
+          dotnet build --no-restore
+          dotnet run --no-build -- --strict
+          cp -a _public "$RUNNER_TEMP/redesign-b0-one"
+          dotnet run --no-build -- --strict
+          cp -a _public "$RUNNER_TEMP/redesign-b0-two"
+      - name: Build candidate
+        working-directory: candidate
+        env:
+          GITHUB_TOKEN: ''
+          ACTIVITYPUB_STORAGE_CONNECTION: ''
+        run: |
+          set -euo pipefail
+          dotnet restore --locked-mode
+          dotnet build --no-restore
+          dotnet run --no-build -- --strict
+      - name: Compare baseline and candidate outputs
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        run: |
+          set -euo pipefail
+          mkdir -p "$REPORT_DIR"
+          python test-scripts/redesign/inventory.py \
+            --public "$RUNNER_TEMP/redesign-b0-one" \
+            --baseline-sha 8f3b310e8f861fe9e8d33b09521c1baa603d9499 \
+            --input-snapshot-sha 70099290e2f6e46da067b8cfd1ccb1cede724792c3f930bca944232a4c0ed125 \
+            --out test-scripts/redesign/fixtures.generated.json
+          python test-scripts/redesign/compare.py \
+            --baseline "$RUNNER_TEMP/redesign-b0-one" \
+            --candidate "$RUNNER_TEMP/redesign-b0-two" \
+            --exceptions test-scripts/redesign/exceptions.json \
+            --report "$REPORT_DIR/b0-self.json"
+          python test-scripts/redesign/routing.py \
+            --public "$RUNNER_TEMP/redesign-b0-one" \
+            --config staticwebapp.config.json \
+            --report "$REPORT_DIR/routing.json"
+          python test-scripts/redesign/compare.py \
+            --baseline "$RUNNER_TEMP/redesign-b0-one" \
+            --candidate _public \
+            --exceptions test-scripts/redesign/exceptions.json \
+            --report "$REPORT_DIR/cumulative.json"
+          node test-scripts/redesign/browser-checks.mjs \
+            --baseline "$RUNNER_TEMP/redesign-b0-one" \
+            --candidate _public \
+            --fixtures test-scripts/redesign/fixtures.generated.json \
+            --out "$REPORT_DIR/browser"
+      - name: Upload redesign evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: redesign-evidence-${{ github.event.pull_request.number || github.run_number }}
+          path: ${{ runner.temp }}/redesign-reports
+          if-no-files-found: warn

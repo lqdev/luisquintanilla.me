@@ -1,0 +1,8 @@
+[
+  {
+    "route": "/text/",
+    "request_path": "/text/assets/text-only.css",
+    "status": 404,
+    "tracking_issue": "https://github.com/lqdev/luisquintanilla.me/issues/3068"
+  }
+]
