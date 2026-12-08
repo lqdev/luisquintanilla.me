@@ -155,6 +155,22 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_legacy_permalink_chrome_matches_redesigned_actions(self):
+        baseline = (
+            '<div class="permalink-info"><span>Permalink</span>'
+            '<a href="/posts/example/">/posts/example/</a></div>'
+        )
+        candidate = (
+            '<div class="content-actions-toolbar"><span>Permalink</span>'
+            '<button class="copy-permalink-btn">Copy link</button>'
+            '<a href="/posts/example/">View</a></div>'
+        )
+        (self.base / "index.html").write_text(HTML.replace("</article>", baseline + "</article>"))
+        (self.candidate / "index.html").write_text(
+            HTML.replace("</article>", candidate + "</article>")
+        )
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
     def test_valid_per_page_qr_bytes_are_allowed(self):
         for directory in (self.base, self.candidate):
             qr = directory / "assets/images/qr/posts/example.svg"
