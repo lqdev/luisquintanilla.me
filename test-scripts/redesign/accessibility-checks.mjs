@@ -191,22 +191,24 @@ async function main() {
       ([name]) => requestedEngines.includes(name),
     )) {
       for (const viewport of viewports) {
-        let browser;
-        try {
-          browser = await browserType.launch({ headless: true });
-        } catch (error) {
-          results.push({
-            engine: engineName,
-            viewport: viewport.label,
-            check: "launch",
-            status: "NOT RUN",
-            error: String(error),
-          });
-          await writeProgress();
-          continue;
-        }
-        try {
-          for (const appearance of appearances) {
+        for (const appearance of appearances) {
+          let browser;
+          try {
+            browser = await browserType.launch({ headless: true });
+          } catch (error) {
+            results.push({
+              engine: engineName,
+              viewport: viewport.label,
+              lighting: appearance.lighting,
+              presentation: appearance.presentation,
+              check: "launch",
+              status: "NOT RUN",
+              error: String(error),
+            });
+            await writeProgress();
+            continue;
+          }
+          try {
             const routesForAppearance = routes.filter(([name]) =>
               appearanceCoreRoutes.has(name) ||
               (appearance.lighting === "night" &&
@@ -302,9 +304,9 @@ async function main() {
               }
             }
             await context.close();
+          } finally {
+            await browser.close();
           }
-        } finally {
-          await browser.close();
         }
       }
     }
