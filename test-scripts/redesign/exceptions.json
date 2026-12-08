@@ -70,5 +70,32 @@
     "reason": "Inherited from finalized PR 04: the approved shared post action toolbar layout and focus treatments.",
     "approved_by": "Desert Observatory redesign approval",
     "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "index.html",
+    "check": "microformats",
+    "before": "5d8abbef8e6e51f58a5f4d81e5efc1c397ea476fab6308e8dbe1ca877174c990",
+    "after": "30337aef34fed694faaf663bdc15645d31b3f36edbcf4fb8f8ddd0332b932b16",
+    "reason": "The cumulative approved stack changes homepage presentation and PR 05 replaces truncated card e-content with p-summary excerpts; details retain full e-content.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 05 browse previews"
+  },
+  {
+    "path": "index.html",
+    "check": "references",
+    "before": "50d74102478a2faadc771a80df7f849b750b35c5030d13405fb9fac5a4510204",
+    "after": "20981c5194dbec031dcc971f2ee44c8ea751e0e856607a82f4af6ca02e2761a8",
+    "reason": "The finalized parent stack adds approved profile assets and shared actions; PR 05 adds only authored review/media covers to browse cards.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 04-05 cumulative redesign"
+  },
+  {
+    "path": "index.html",
+    "check": "visible-text",
+    "before": "520f8a27d54dd1c6073c1244b47e16aaaf6a5c1e5ba7baff169146253a1025cb",
+    "after": "005746dcfae1d17fc8e6e47dab3e1181ed187ead6c18bfdb9bb3205c09d80c5a",
+    "reason": "The cumulative approved stack changes profile presentation and PR 05 adds deterministic browse excerpt labels, metadata, and actions.",
+    "approved_by": "Desert Observatory redesign approval",
+    "ticket": "PR 04-05 cumulative redesign"
   }
 ]
