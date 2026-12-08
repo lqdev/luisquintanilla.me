@@ -8,6 +8,13 @@ import { summarizeBrowserResults } from "./browser-report.mjs";
 import { runPostActionChecks } from "./post-actions-checks.mjs";
 
 const engines = { chromium, firefox, webkit };
+const requestedEngines = process.env.BROWSER_ENGINES
+  ?.split(",")
+  .map((name) => name.trim())
+  .filter(Boolean);
+const selectedEngines = Object.entries(engines).filter(
+  ([name]) => !requestedEngines || requestedEngines.includes(name),
+);
 const viewports = [
   [1440, 900],
   [1024, 768],
@@ -1100,7 +1107,10 @@ async function main() {
   }
 
   try {
-    for (const [engineName, browserType] of Object.entries(engines)) {
+    if (!selectedEngines.length) {
+      throw new Error(`No supported browser engines matched BROWSER_ENGINES`);
+    }
+    for (const [engineName, browserType] of selectedEngines) {
       let browser;
       try {
         browser = await browserType.launch({ headless: true });
