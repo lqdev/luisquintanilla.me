@@ -5,34 +5,34 @@
     "before": "b39e1579d94c40b2c5a1aed86a14a2ccd9274aae5a487284d51ed1f24918158d",
     "after": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "reason": "PR 05 replaces homepage full e-content card bodies with deterministic browse-only p-summary excerpts; detail pages and feeds remain unchanged.",
-    "approved_by": "Desert Observatory redesign approval",
+    "approved_by": "Pending owner review in PR12 (#3084)",
     "ticket": "PR 05 browse previews"
   },
   {
     "path": "index.html",
     "check": "microformats",
     "before": "5d8abbef8e6e51f58a5f4d81e5efc1c397ea476fab6308e8dbe1ca877174c990",
-    "after": "30337aef34fed694faaf663bdc15645d31b3f36edbcf4fb8f8ddd0332b932b16",
-    "reason": "The cumulative approved stack changes homepage presentation and PR 05 replaces truncated card e-content with p-summary excerpts; details retain full e-content.",
-    "approved_by": "Desert Observatory redesign approval",
+    "after": "dd730843038ea3f7d12a4bf426d8e0f27e5c115b4990f85d6df2190ebe062210",
+    "reason": "The cumulative approved stack adds PR 05 p-summary excerpts and PR 06's chronological 20-item/date-grouped h-feed projection; details retain full e-content.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
     "ticket": "PR 05 browse previews"
   },
   {
     "path": "index.html",
     "check": "references",
     "before": "50d74102478a2faadc771a80df7f849b750b35c5030d13405fb9fac5a4510204",
-    "after": "20981c5194dbec031dcc971f2ee44c8ea751e0e856607a82f4af6ca02e2761a8",
-    "reason": "The finalized parent stack adds approved profile assets and shared actions; PR 05 adds only authored review/media covers to browse cards.",
-    "approved_by": "Desert Observatory redesign approval",
+    "after": "909b072cb06cc1cbc013580ee82ab240dbb4ac5d46fbfe7cb046c6cb2dc34294",
+    "reason": "The finalized parent stack adds approved profile assets and shared actions; PR 06 references Featured and static timeline paging while PR 05 retains authored review/media covers.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
     "ticket": "PR 04-05 cumulative redesign"
   },
   {
     "path": "index.html",
     "check": "visible-text",
     "before": "520f8a27d54dd1c6073c1244b47e16aaaf6a5c1e5ba7baff169146253a1025cb",
-    "after": "005746dcfae1d17fc8e6e47dab3e1181ed187ead6c18bfdb9bb3205c09d80c5a",
-    "reason": "The cumulative approved stack changes profile presentation and PR 05 adds deterministic browse excerpt labels, metadata, and actions.",
-    "approved_by": "Desert Observatory redesign approval",
+    "after": "f0c198adab50ebf9d60fc03cf57bf2965b4c3a8e6e268cd729a96b3545394dac",
+    "reason": "The cumulative approved stack adds profile/preview presentation and PR 06 changes the visible homepage to 20 chronological items, date headings, Featured, and older paging.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
     "ticket": "PR 04-05 cumulative redesign"
   },
   {
@@ -41,7 +41,37 @@
     "before": "25f4d2f89209170812305ed1c5fa7477de54cc2d9b136bb7791da7b50d69c2dd",
     "after": "6a430d73c9f6e7fe6711e2ecaefbea745ea3ac0eacd2b871ff406549dc40cfd5",
     "reason": "Inherited from finalized PR04: approved shared post actions add the QR download reference to the About page.",
-    "approved_by": "Desert Observatory redesign approval",
+    "approved_by": "Pending owner review in PR12 (#3084)",
     "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "index.html",
+    "check": "microformats",
+    "before": "5d8abbef8e6e51f58a5f4d81e5efc1c397ea476fab6308e8dbe1ca877174c990",
+    "after": "d6a07d81a56f50e96b4c1511dd6564dc99ba895fb00c48b9735ea8916f3f965d",
+    "reason": "PR 06 changes the homepage h-feed to 20 chronological cards grouped by date. The timeline guard checks its full registry, routes, order, and unique item IDs; PR 12 adds the B0 ID-completeness check.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 06 chronology and paging",
+    "supersedes": "dd730843038ea3f7d12a4bf426d8e0f27e5c115b4990f85d6df2190ebe062210"
+  },
+  {
+    "path": "index.html",
+    "check": "references",
+    "before": "50d74102478a2faadc771a80df7f849b750b35c5030d13405fb9fac5a4510204",
+    "after": "000abee588990cda6a567266fddefd67b6d37500a7997feb2d4e03e7c96fa371",
+    "reason": "PR 06 adds Featured, filter, and static paging links to the homepage. Existing discovery and identity relations remain covered by the cumulative comparator and route checks.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 06 chronology and paging",
+    "supersedes": "909b072cb06cc1cbc013580ee82ab240dbb4ac5d46fbfe7cb046c6cb2dc34294"
+  },
+  {
+    "path": "index.html",
+    "check": "visible-text",
+    "before": "520f8a27d54dd1c6073c1244b47e16aaaf6a5c1e5ba7baff169146253a1025cb",
+    "after": "820bd55862d034a4120fe1fd3d3072afcd79b4d0fab77ad1fa72e8fd30ee0295",
+    "reason": "PR 06 changes the visible homepage timeline to chronological items with date headings, filters, Featured, and Load older links. The timeline guard verifies item count, order, filter coverage, and static routes.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 06 chronology and paging",
+    "supersedes": "f0c198adab50ebf9d60fc03cf57bf2965b4c3a8e6e268cd729a96b3545394dac"
   }
 ]

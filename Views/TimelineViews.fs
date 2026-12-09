@@ -2,7 +2,7 @@ module TimelineViews
 
 open Giraffe.ViewEngine
 open System
-open System.Text.Json
+open System.IO
 open Domain
 open ComponentViews
 open CollectionViews
@@ -31,8 +31,7 @@ open BrowseProjection
 //     (selectors prefixed with `details.avatar-flip`).
 //   - The card visually morphs from circle (front, avatar) to rounded-square
 //     (back, QR) during the flip, which gives the QR its natural square real
-//     estate and avoids clipping the corner finder patterns. The visible front
-//     face uses the original /avatar.png image in a compact, fixed-size box.
+//     estate and avoids clipping the corner finder patterns.
 //
 // Accessibility:
 //   - Native `<details>`/`<summary>` provides `aria-expanded` automatically,
@@ -97,155 +96,292 @@ let avatarFlipCard (altText: string) (flipUrl: string) (ariaLabel: string) (dest
         ]
     ]
 
-// New stratified timeline homepage view - takes 5 items from each content type initially
-// Progressive loading is content-type aware for better filtering experience
-let timelineHomeViewStratified (initialItems: UnifiedFeeds.UnifiedFeedItem array) (remainingItemsByType: (string * UnifiedFeeds.UnifiedFeedItem list) list) (pinnedUrls: Set<string>) =
-    
-    div [ _class "h-feed unified-timeline" ] [
-        // Header with personal intro and content filters
-        header [ _class "timeline-header profile-masthead text-center h-card" ] [
-            figure [ _class "profile-masthead-banner" ] [
-                tag "picture" [] [
-                    tag "source" [
-                        _type "image/avif"
-                        attr "media" "(min-width: 768px)"
-                        attr "srcset" "/assets/images/redesign/monument-valley-desktop-480.avif 480w, /assets/images/redesign/monument-valley-desktop-960.avif 960w, /assets/images/redesign/monument-valley-desktop-1440.avif 1440w, /assets/images/redesign/monument-valley-desktop-1920.avif 1920w"
-                        attr "sizes" "(min-width: 1200px) 800px, (min-width: 768px) 720px, 100vw"
-                    ] []
-                    tag "source" [
-                        _type "image/webp"
-                        attr "media" "(min-width: 768px)"
-                        attr "srcset" "/assets/images/redesign/monument-valley-desktop-480.webp 480w, /assets/images/redesign/monument-valley-desktop-960.webp 960w, /assets/images/redesign/monument-valley-desktop-1440.webp 1440w, /assets/images/redesign/monument-valley-desktop-1920.webp 1920w"
-                        attr "sizes" "(min-width: 1200px) 800px, (min-width: 768px) 720px, 100vw"
-                    ] []
-                    tag "source" [
-                        _type "image/jpeg"
-                        attr "media" "(min-width: 768px)"
-                        attr "srcset" "/assets/images/redesign/monument-valley-desktop-480.jpg 480w, /assets/images/redesign/monument-valley-desktop-960.jpg 960w, /assets/images/redesign/monument-valley-desktop-1440.jpg 1440w, /assets/images/redesign/monument-valley-desktop-1920.jpg 1920w"
-                        attr "sizes" "(min-width: 1200px) 800px, (min-width: 768px) 720px, 100vw"
-                    ] []
-                    tag "source" [
-                        _type "image/avif"
-                        attr "srcset" "/assets/images/redesign/monument-valley-mobile-480.avif 480w, /assets/images/redesign/monument-valley-mobile-960.avif 960w, /assets/images/redesign/monument-valley-mobile-1440.avif 1440w"
-                        attr "sizes" "100vw"
-                    ] []
-                    tag "source" [
-                        _type "image/webp"
-                        attr "srcset" "/assets/images/redesign/monument-valley-mobile-480.webp 480w, /assets/images/redesign/monument-valley-mobile-960.webp 960w, /assets/images/redesign/monument-valley-mobile-1440.webp 1440w"
-                        attr "sizes" "100vw"
-                    ] []
-                    img [
-                        _src "/assets/images/redesign/monument-valley-mobile-480.jpg"
-                        attr "srcset" "/assets/images/redesign/monument-valley-mobile-480.jpg 480w, /assets/images/redesign/monument-valley-mobile-960.jpg 960w, /assets/images/redesign/monument-valley-mobile-1440.jpg 1440w"
-                        attr "sizes" "100vw"
-                        _alt "Starry night sky over the buttes in Monument Valley"
-                        _class "profile-masthead-image"
-                        _width "480"
-                        _height "180"
-                        attr "loading" "eager"
+let private renderFilters
+    (filters: TimelineData.TimelineFilterDefinition list)
+    (activeFilter: string)
+    =
+    nav [
+        _class "content-filters mt-3"
+        _id "contentFilters"
+        attr "role" "navigation"
+        attr "aria-label" "Timeline filters"
+    ] [
+        for filter in filters do
+            let active = filter.Key = activeFilter
+            a [
+                _class (if active then "filter-btn active" else "filter-btn")
+                _href filter.Href
+                attr "data-filter" filter.Key
+                if active then attr "aria-current" "page"
+            ] [
+                Text filter.Label
+            ]
+    ]
+
+let private renderTimelineCard (showDate: bool) (item: TimelineData.TimelineItem) =
+    rawText (if showDate then item.html else item.groupedHtml)
+
+let private timelineBrowseContext
+    (showDate: bool)
+    (item: TimelineData.TimelineItem)
+    : BrowseViews.TimelineBrowseContext
+    =
+    { Id = item.id
+      FilterKey = item.filter
+      DateKey = item.dateKey
+      Url = item.url
+      ShowDate = showDate }
+
+let private projectTimelineItem
+    (pinnedUrls: Set<string>)
+    (item: UnifiedFeeds.UnifiedFeedItem)
+    =
+    let projected = TimelineData.projectItem pinnedUrls item
+    let model =
+        { BrowseProjection.project item (pinnedUrls.Contains projected.url) with
+            Url = projected.url }
+
+    { projected with
+        html =
+            BrowseViews.renderTimelineCardHtml
+                model
+                (timelineBrowseContext true projected)
+        groupedHtml =
+            BrowseViews.renderTimelineCardHtml
+                model
+                (timelineBrowseContext false projected) }
+
+let renderTimelineItems
+    (pinnedUrls: Set<string>)
+    (_showDate: bool)
+    (items: UnifiedFeeds.UnifiedFeedItem list)
+    =
+    items |> List.map (projectTimelineItem pinnedUrls)
+
+let private adjacentDateGroups (items: TimelineData.TimelineItem list) =
+    items
+    |> List.fold (fun groups item ->
+        match groups with
+        | (dateKey, displayDate, groupedItems) :: remaining when dateKey = item.dateKey ->
+            (dateKey, displayDate, item :: groupedItems) :: remaining
+        | _ ->
+            (item.dateKey, item.displayDate, [ item ]) :: groups)
+        []
+    |> List.rev
+    |> List.map (fun (dateKey, displayDate, groupedItems) ->
+        dateKey, displayDate, List.rev groupedItems)
+
+let private renderTimelineList
+    (groupByDate: bool)
+    (items: TimelineData.TimelineItem list)
+    =
+    div [ _class "timeline-items"; _id "timelineItems" ] [
+        div [ _class "initial-content"; _id "initialContent" ] [
+            if groupByDate then
+                for dateKey, displayDate, dateItems in adjacentDateGroups items do
+                    section [
+                        _class "timeline-date-group"
+                        attr "data-date-key" dateKey
+                        attr "aria-labelledby" $"timeline-date-{dateKey}"
+                    ] [
+                        h2 [
+                            _class "timeline-date-heading"
+                            _id $"timeline-date-{dateKey}"
+                        ] [
+                            time [ attr "datetime" dateKey ] [ Text displayDate ]
+                        ]
+                        for item in dateItems do
+                            renderTimelineCard false item
                     ]
-                ]
-                figcaption [ _class "profile-masthead-caption" ] [
-                    a [
-                        _class "profile-masthead-credit"
-                        _href "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA"
-                    ] [ Text "Photo by Joseph Corl on Unsplash" ]
+            else
+                for item in items do
+                    renderTimelineCard true item
+        ]
+        div [ _class "progressive-content"; _id "progressiveContent" ] []
+    ]
+
+let private timelineHeader
+    (filters: TimelineData.TimelineFilterDefinition list)
+    (activeFilter: string)
+    (tagline: string)
+    =
+    header [ _class "timeline-header profile-masthead text-center h-card" ] [
+        figure [ _class "profile-masthead-banner" ] [
+            tag "picture" [] [
+                tag "source" [
+                    _type "image/avif"
+                    attr "media" "(min-width: 768px)"
+                    attr "srcset" "/assets/images/redesign/monument-valley-desktop-480.avif 480w, /assets/images/redesign/monument-valley-desktop-960.avif 960w, /assets/images/redesign/monument-valley-desktop-1440.avif 1440w, /assets/images/redesign/monument-valley-desktop-1920.avif 1920w"
+                    attr "sizes" "(min-width: 1200px) 800px, (min-width: 768px) 720px, 100vw"
+                ] []
+                tag "source" [
+                    _type "image/webp"
+                    attr "media" "(min-width: 768px)"
+                    attr "srcset" "/assets/images/redesign/monument-valley-desktop-480.webp 480w, /assets/images/redesign/monument-valley-desktop-960.webp 960w, /assets/images/redesign/monument-valley-desktop-1440.webp 1440w, /assets/images/redesign/monument-valley-desktop-1920.webp 1920w"
+                    attr "sizes" "(min-width: 1200px) 800px, (min-width: 768px) 720px, 100vw"
+                ] []
+                tag "source" [
+                    _type "image/avif"
+                    attr "srcset" "/assets/images/redesign/monument-valley-mobile-480.avif 480w, /assets/images/redesign/monument-valley-mobile-960.avif 960w, /assets/images/redesign/monument-valley-mobile-1440.avif 1440w"
+                    attr "sizes" "100vw"
+                ] []
+                tag "source" [
+                    _type "image/webp"
+                    attr "srcset" "/assets/images/redesign/monument-valley-mobile-480.webp 480w, /assets/images/redesign/monument-valley-mobile-960.webp 960w, /assets/images/redesign/monument-valley-mobile-1440.webp 1440w"
+                    attr "sizes" "100vw"
+                ] []
+                img [
+                    _src "/assets/images/redesign/monument-valley-mobile-480.jpg"
+                    attr "srcset" "/assets/images/redesign/monument-valley-mobile-480.jpg 480w, /assets/images/redesign/monument-valley-mobile-960.jpg 960w, /assets/images/redesign/monument-valley-mobile-1440.jpg 1440w"
+                    attr "sizes" "100vw"
+                    _alt "Starry night sky over the buttes in Monument Valley"
+                    _class "profile-masthead-image"
+                    _width "480"
+                    _height "180"
+                    attr "loading" "eager"
                 ]
             ]
-            div [ _class "avatar-section profile-masthead-identity" ] [
-                avatarFlipCard "Luis Quintanilla Avatar Image" "/" "Show QR code for homepage" "Luis Quintanilla's homepage"
-                div [ _class "profile-masthead-copy" ] [
-                    h1 [] [
-                        str "Hi, I'm "
-                        a [ _href "/about"; _class "author-link" ] [ Text "Luis" ]
-                        span [] [ Text " &#x1F44B;" ]
-                    ]
-                    span [ _class "p-name microformat-hidden" ] [ Text Constants.Author.name ]
-                    a [ _class "u-url u-uid microformat-hidden"; _href (Constants.Urls.canonical + "/") ] []
-                    a [ _class "u-email microformat-hidden"; _href Constants.Author.email ] []
-                    span [ _class "p-job-title microformat-hidden" ] [ Text Constants.Author.jobTitle ]
-                    p [ _class "tagline profile-location" ] [ Text "Creator based in Chicago." ]
-                    p [ _class "tagline profile-interests p-note" ] [
-                        Text "Interested in AI, open source, the open web, nature and the relationship between humanity and technology."
-                    ]
-                ]
-            ]
-            
-            // Content type filters (will be styled as buttons in CSS)
-            div [ _class "content-filters mt-3"; _id "contentFilters" ] [
-                button [ _class "filter-btn active"; attr "data-filter" "all"; _type "button" ] [ Text "All" ]
-                button [ _class "filter-btn"; attr "data-filter" "posts"; _type "button" ] [ Text "Blog Posts" ]
-                button [ _class "filter-btn"; attr "data-filter" "notes"; _type "button" ] [ Text "Notes" ]
-                button [ _class "filter-btn"; attr "data-filter" "responses"; _type "button" ] [ Text "Responses" ]
-                button [ _class "filter-btn"; attr "data-filter" "reviews"; _type "button" ] [ Text "Reviews" ]
-                button [ _class "filter-btn"; attr "data-filter" "bookmarks"; _type "button" ] [ Text "Bookmarks" ]
-                button [ _class "filter-btn"; attr "data-filter" "media"; _type "button" ] [ Text "Media" ]
+            figcaption [ _class "profile-masthead-caption" ] [
+                a [
+                    _class "profile-masthead-credit"
+                    _href "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA"
+                ] [ Text "Photo by Joseph Corl on Unsplash" ]
             ]
         ]
-        
-        // Timeline content area with stratified loading
-        main [ _class "timeline-content" ] [
-            // Initial stratified content (5 items from each content type)
-            div [ _class "initial-content"; _id "initialContent" ] [
-                for item in initialItems do
-                    item
-                    |> fun current -> BrowseProjection.project current (pinnedUrls.Contains(current.Url))
-                    |> BrowseViews.renderCard
+        div [ _class "avatar-section profile-masthead-identity" ] [
+            avatarFlipCard "Luis Quintanilla Avatar Image" "/" "Show QR code for homepage" "Luis Quintanilla's homepage"
+            div [ _class "profile-masthead-copy" ] [
+                h1 [] [
+                    str "Hi, I'm "
+                    a [ _href "/about"; _class "author-link" ] [ Text "Luis" ]
+                    span [] [ Text " &#x1F44B;" ]
+                ]
+                span [ _class "p-name microformat-hidden" ] [ Text Constants.Author.name ]
+                a [ _class "u-url u-uid microformat-hidden"; _href (Constants.Urls.canonical + "/") ] []
+                a [ _class "u-email microformat-hidden"; _href Constants.Author.email ] []
+                span [ _class "p-job-title microformat-hidden" ] [ Text Constants.Author.jobTitle ]
+                p [ _class "tagline profile-location" ] [ Text "Creator based in Chicago." ]
+                p [ _class "tagline profile-interests p-note" ] [
+                    Text "Interested in AI, open source, the open web, nature and the relationship between humanity and technology."
+                ]
+                if not (String.IsNullOrWhiteSpace tagline) then
+                    p [ _class "tagline timeline-page-tagline" ] [ Text tagline ]
             ]
-            
-            // Progressive loading container for additional content chunks per type
-            div [ 
-                _class "progressive-content"
-                _id "progressiveContent"
-            ] []
-            
-            // Type-aware progressive loading data and controls
-            if not remainingItemsByType.IsEmpty then
-                // Generate JSON data for each content type separately
-                for (contentType, items) in remainingItemsByType do
-                    if not items.IsEmpty then
-                        let contentTypeItemsJson =
-                            items
-                            |> List.map (fun item ->
-                                { BrowseViews.ProgressiveBrowseItem.contentType = contentType
-                                  BrowseViews.ProgressiveBrowseItem.html =
-                                      item
-                                      |> fun current -> BrowseProjection.project current false
-                                      |> BrowseViews.renderCardHtml })
-                            |> List.toArray
-                            |> JsonSerializer.Serialize
+        ]
+        renderFilters filters activeFilter
+    ]
 
-                        script [ _type "application/json"; _id $"remainingContentData-{contentType}" ] [
-                            rawText contentTypeItemsJson
-                        ]
-                
-                // Progressive loading controls (JavaScript will handle type-specific loading)
-                div [ _class "load-more-section"; _id "loadMoreSection" ] [
-                    let totalRemaining = remainingItemsByType |> List.sumBy (fun (_, items) -> items.Length)
-                    button [ 
+let private staticPageHref (filter: string) (page: int) =
+    if filter = TimelineData.AllFilter && page = 1 then
+        "/"
+    else
+        $"/timeline/{Uri.EscapeDataString(filter)}/page/{page}/"
+
+let timelinePageView
+    (filters: TimelineData.TimelineFilterDefinition list)
+    (activeFilter: string)
+    (page: int)
+    (totalPages: int)
+    (totalItems: int)
+    (items: TimelineData.TimelineItem list)
+    =
+    let isChronological = activeFilter = TimelineData.AllFilter
+
+    div [
+        _class "h-feed unified-timeline"
+        attr "data-timeline-mode" "paged"
+        attr "data-filter" activeFilter
+        attr "data-page" (string page)
+        attr "data-page-size" (string TimelineData.PageSize)
+        attr "data-total-pages" (string totalPages)
+        attr "data-total-items" (string totalItems)
+    ] [
+        timelineHeader filters activeFilter ""
+
+        main [ _class "timeline-content" ] [
+            renderTimelineList isChronological items
+
+            p [
+                _class "timeline-empty"
+                _id "timelineEmpty"
+                if not items.IsEmpty then attr "hidden" "hidden"
+                attr "role" "status"
+            ] [
+                Text "No entries found."
+            ]
+
+            div [
+                _class "load-more-section"
+                _id "loadMoreSection"
+                if page >= totalPages then attr "hidden" "hidden"
+            ] [
+                if page < totalPages then
+                    a [
                         _class "load-more-btn"
                         _id "loadMoreBtn"
-                        _type "button"
-                        attr "data-chunk-size" "10"
+                        _href (staticPageHref activeFilter (page + 1))
+                        attr "data-page" (string (page + 1))
+                        attr "aria-controls" "timelineItems"
                     ] [
-                        Text $"Load More ({totalRemaining} items remaining)"
+                        Text "Load older"
                     ]
-                    div [ _class "loading-indicator hidden"; _id "loadingIndicator" ] [
-                        div [ _class "loading-spinner" ] []
-                        Text "Loading more content..."
-                    ]
+                span [
+                    _class "loading-indicator"
+                    _id "loadingIndicator"
+                    attr "hidden" "hidden"
+                    attr "role" "status"
+                ] [
+                    Text "Loading older entries…"
                 ]
+                span [
+                    _class "microformat-hidden"
+                    _id "timelineLoadStatus"
+                    attr "aria-live" "polite"
+                ] []
+            ]
         ]
-        
-        // Back to top button for long content scrolling (UX best practice)
-        button [ 
+
+        button [
             _class "back-to-top"
             _id "backToTopBtn"
             _type "button"
             _title "Back to top"
             attr "aria-label" "Scroll back to top of page"
         ] [
-            // Using simple up arrow for universal recognition
+            span [ _class "icon"; attr "aria-hidden" "true" ] [ Text "↑" ]
+        ]
+    ]
+
+let featuredTimelineView
+    (filters: TimelineData.TimelineFilterDefinition list)
+    (items: TimelineData.TimelineItem list)
+    =
+    div [
+        _class "h-feed unified-timeline"
+        attr "data-timeline-mode" "curated"
+        attr "data-filter" TimelineData.FeaturedFilter
+    ] [
+        timelineHeader filters TimelineData.FeaturedFilter ""
+
+        main [ _class "timeline-content" ] [
+            h1 [ _class "timeline-page-title" ] [ Text "Featured" ]
+            renderTimelineList false items
+            p [
+                _class "timeline-empty"
+                if not items.IsEmpty then attr "hidden" "hidden"
+                attr "role" "status"
+            ] [
+                Text "No entries found."
+            ]
+        ]
+
+        button [
+            _class "back-to-top"
+            _id "backToTopBtn"
+            _type "button"
+            _title "Back to top"
+            attr "aria-label" "Scroll back to top of page"
+        ] [
             span [ _class "icon"; attr "aria-hidden" "true" ] [ Text "↑" ]
         ]
     ]

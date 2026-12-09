@@ -62,6 +62,7 @@
     <Compile Include="EntityExtraction.fs" />
     <Compile Include="KnowledgeGraph.fs" />
     <Compile Include="RdfSerializer.fs" />
+    <Compile Include="TimelineData.fs" />
     <Compile Include="Views\ComponentViews.fs" />
     <Compile Include="Views\BrowseViews.fs" />
     <Compile Include="Views\TagViews.fs" />
