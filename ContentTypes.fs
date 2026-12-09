@@ -6,8 +6,8 @@ module ContentTypes
 // Two layers live here, on purpose:
 //   1. The `[<Literal>]` strings below — the WIRE form of a content type. They
 //      are carried verbatim in `UnifiedFeedItem.ContentType`, used as feed/tag
-//      keys, emitted into timeline JSON, and matched for URL routing. They MUST
-//      remain byte-for-byte what the converters/feeds/URLs already emit.
+//      keys, emitted into timeline card attributes and the manifest, and matched
+//      for URL routing. They MUST remain byte-for-byte what those outputs use.
 //   2. The closed `ContentType` DU — the IDENTITY form. `parse`/`serialize` are
 //      the single boundary pair between the two. Genuine dispatch (URL routing,
 //      JSON-feed body decision) matches the DU exhaustively, so adding a case

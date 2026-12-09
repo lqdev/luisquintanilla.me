@@ -83,9 +83,6 @@ module HomepageBuilder
         else
             $"/timeline/{Uri.EscapeDataString(filter)}/page/{page}/"
 
-    let private timelineJsonPath (filter: string) (page: int) =
-        Path.Join("timeline", filter, $"page-{page}.json")
-
     let buildTimelineHomePage (allUnifiedItems: (string * UnifiedFeeds.UnifiedFeedItem list) list) =
         let pinnedConfig = loadPinnedPosts()
         let chronologicalItems, featuredItems, filters =
@@ -117,10 +114,6 @@ module HomepageBuilder
         for filter in TimelineData.AllFilter :: (dataFilters |> List.map (fun item -> item.Key)) do
             let pages = TimelineData.pagesForFilter filter chronologicalItems
             for page in pages do
-                writeTimelineJson
-                    (timelineJsonPath filter page.Page)
-                    (TimelineViews.renderTimelinePage pinnedUrls page)
-
                 if not (filter = TimelineData.AllFilter && page.Page = 1) then
                     let projectedItems =
                         page.Items
@@ -197,9 +190,9 @@ module HomepageBuilder
                     { key = filter.Key
                       label = filter.Label
                       href = filter.Href
-                      dataPath =
+                      pagePath =
                         if filter.Key = TimelineData.FeaturedFilter then ""
-                        else $"/timeline/{Uri.EscapeDataString(filter.Key)}/page-{{page}}.json"
+                        else $"/timeline/{Uri.EscapeDataString(filter.Key)}/page/{{page}}/"
                       totalItems = totalItems
                       totalPages = totalPages }
 

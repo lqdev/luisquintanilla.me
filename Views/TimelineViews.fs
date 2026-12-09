@@ -3,7 +3,6 @@ module TimelineViews
 open Giraffe.ViewEngine
 open System
 open System.IO
-open System.Text.Json
 open Domain
 open ComponentViews
 open CollectionViews
@@ -158,21 +157,6 @@ let renderTimelineItems
     (items: UnifiedFeeds.UnifiedFeedItem list)
     =
     items |> List.map (projectTimelineItem pinnedUrls)
-
-let renderTimelinePage
-    (pinnedUrls: Set<string>)
-    (page: TimelineData.TimelinePage)
-    : TimelineData.TimelineJsonPage
-    =
-    { filter = page.Filter
-      page = page.Page
-      pageSize = TimelineData.PageSize
-      totalItems = page.TotalItems
-      totalPages = page.TotalPages
-      items =
-          page.Items
-          |> renderTimelineItems pinnedUrls (page.Filter <> TimelineData.AllFilter)
-          |> List.toArray }
 
 let private adjacentDateGroups (items: TimelineData.TimelineItem list) =
     items

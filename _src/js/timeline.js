@@ -290,9 +290,11 @@
             }
 
             this.controller = new AbortController();
-            const path = `/timeline/${encodeURIComponent(filter)}/page-${page}.json`;
+            const path = filter === "all" && page === 1
+                ? "/"
+                : `/timeline/${encodeURIComponent(filter)}/page/${page}/`;
             const response = await fetch(path, {
-                headers: { Accept: "application/json" },
+                headers: { Accept: "text/html" },
                 signal: this.controller.signal,
             });
             this.controller = null;
@@ -301,14 +303,58 @@
                 throw new Error(`Timeline page request failed with ${response.status}: ${path}`);
             }
 
-            const data = await response.json();
+            const html = await response.text();
+            const pageDocument = new DOMParser().parseFromString(html, "text/html");
+            const pageRoot = pageDocument.querySelector('[data-timeline-mode="paged"]');
+            if (!pageRoot) {
+                throw new Error(`Timeline page did not contain a paged timeline: ${path}`);
+            }
+
+            const data = {
+                filter: pageRoot.dataset.filter,
+                page: Number.parseInt(pageRoot.dataset.page || "", 10),
+                pageSize: Number.parseInt(pageRoot.dataset.pageSize || "", 10),
+                totalItems: Number.parseInt(pageRoot.dataset.totalItems || "", 10),
+                totalPages: Number.parseInt(pageRoot.dataset.totalPages || "", 10),
+                items: [...pageDocument.querySelectorAll("#timelineItems .content-card")]
+                    .map((card) => {
+                        const date = card.dataset.date;
+                        const dateKey = card.dataset.dateKey;
+                        const displayDate = card.querySelector(".publication-date")?.textContent.trim();
+                        const url = card.dataset.url;
+                        if (!card.id || !card.dataset.filterKey || !date || !dateKey || !displayDate || !url) {
+                            throw new Error(`Timeline page contained an incomplete card: ${path}`);
+                        }
+                        return {
+                            id: card.id,
+                            filter: card.dataset.filterKey,
+                            date,
+                            dateKey,
+                            displayDate,
+                            url,
+                            html: card.outerHTML,
+                            groupedHtml: card.outerHTML,
+                        };
+                    }),
+            };
+            const expectedItems = Math.min(
+                data.pageSize,
+                Math.max(0, data.totalItems - ((page - 1) * data.pageSize)),
+            );
             if (
                 data.filter !== filter
                 || data.page !== page
-                || !Array.isArray(data.items)
+                || !Number.isInteger(data.pageSize)
+                || data.pageSize < 1
+                || !Number.isInteger(data.totalItems)
+                || data.totalItems < 0
                 || !Number.isInteger(data.totalPages)
+                || data.totalPages < 1
+                || data.totalPages !== Math.ceil(data.totalItems / data.pageSize)
+                || data.page > data.totalPages
+                || data.items.length !== expectedItems
             ) {
-                throw new Error(`Timeline page payload did not match ${key}`);
+                throw new Error(`Timeline page document did not match ${key}`);
             }
 
             this.pageCache.set(key, data);
