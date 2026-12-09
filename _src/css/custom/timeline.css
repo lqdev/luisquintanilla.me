@@ -427,6 +427,23 @@ details.avatar-flip .avatar-flip-image:hover {
   position: static; /* Don't contain the badge, let it position relative to card */
 }
 
+.browse-type-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.browse-type-icon {
+  display: inline-flex;
+  min-width: 1em;
+  justify-content: center;
+  line-height: 1;
+}
+
+.browse-type-label {
+  line-height: 1.2;
+}
+
 /* Inline item-type pill for individual review pages and the /reviews/ landing page.
    Mirrors the timeline .content-type-badge look but flows inline (position:static)
    with a right margin so it never bunches against the date/rating. */
@@ -526,6 +543,61 @@ details.avatar-flip .avatar-flip-image:hover {
 
 .card-content p:last-child {
   margin-bottom: 0;
+}
+
+.browse-excerpt {
+  margin-bottom: 0;
+}
+
+.browse-cover {
+  margin: 0 0 var(--spacing-md);
+}
+
+.browse-cover img {
+  display: block;
+  width: 100%;
+  max-height: 18rem;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.browse-review-facts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.browse-review-name {
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.browse-review-rating {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.browse-media-caption {
+  margin-top: var(--spacing-xs);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.browse-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin-left: auto;
+}
+
+.progressive-content .browse-card:not([data-browse-animated]) {
+  opacity: 0;
+  transform: translateY(10px);
 }
 
 /* Specific URL handling in timeline cards */
