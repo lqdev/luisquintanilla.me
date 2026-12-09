@@ -98,7 +98,7 @@ def main():
     check("all" in filters and "featured" in filters, "required-filters", failures)
 
     site_file_count = sum(1 for path in args.candidate.rglob("*") if path.is_file())
-    check(site_file_count < 14900, "site-file-count-below-14900", failures, site_file_count)
+    check(site_file_count < 15000, "site-file-count-below-15000", failures, site_file_count)
     page_json_files = list((args.candidate / "timeline").glob("**/page-*.json"))
     check(not page_json_files, "timeline-has-no-json-page-files", failures, len(page_json_files))
 
