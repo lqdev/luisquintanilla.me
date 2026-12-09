@@ -286,8 +286,14 @@ async function testTimeline(page, engine, serverOrigin, homeRoute, addResult) {
   await record(addResult, engine, "dynamic-timeline-delegation", async () => {
     await setClipboardAndShare(page);
     const before = await page.locator("#progressiveContent .content-card").count();
-    await page.evaluate(() => window.TimelineInterface.progressive.loadMoreContent());
-    await page.waitForFunction((count) => document.querySelectorAll("#progressiveContent .content-card").length > count, before);
+    await page.evaluate(async () => {
+      const progressive = window.TimelineInterface.progressive;
+      progressive.observer?.disconnect();
+      progressive.isObserving = true;
+      await progressive.loadMoreContent();
+    });
+    const after = await page.locator("#progressiveContent .content-card").count();
+    assert(after > before, `Manual timeline load added no cards (before: ${before}, after: ${after})`);
     const dynamic = page.locator("#progressiveContent .content-card .post-actions-toolbar").last();
     await dynamic.waitFor();
     assert(await dynamic.locator(".copy-permalink-btn").count() === 1, "Dynamic toolbar shape changed");
