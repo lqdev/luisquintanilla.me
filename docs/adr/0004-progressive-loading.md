@@ -1,7 +1,7 @@
 # ADR-0004: Progressive Loading for Large Content Sets
 
 ## Status
-Accepted
+Superseded by [ADR-0012](0012-static-html-timeline-pagination.md)
 
 ## Context
 

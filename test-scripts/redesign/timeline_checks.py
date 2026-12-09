@@ -62,14 +62,6 @@ def registry_universe(public):
     ]
 
 
-def page_number(path):
-    return int(path.stem.removeprefix("page-"))
-
-
-def sorted_json_pages(directory):
-    return sorted(directory.glob("page-*.json"), key=page_number)
-
-
 def load_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -105,6 +97,11 @@ def main():
     )
     check("all" in filters and "featured" in filters, "required-filters", failures)
 
+    site_file_count = sum(1 for path in args.candidate.rglob("*") if path.is_file())
+    check(site_file_count < 14900, "site-file-count-below-14900", failures, site_file_count)
+    page_json_files = list((args.candidate / "timeline").glob("**/page-*.json"))
+    check(not page_json_files, "timeline-has-no-json-page-files", failures, len(page_json_files))
+
     expected_urls = registry_universe(args.baseline)
     check(
         len(expected_urls) == manifest["totalItems"],
@@ -119,51 +116,25 @@ def main():
     )
 
     catalog = {}
-    json_ids = {}
     boundary_matches = 0
 
     for filter_key, filter_manifest in filters.items():
+        expected_page_path = (
+            "" if filter_key == "featured"
+            else f"/timeline/{filter_key}/page/{{page}}/"
+        )
+        check(
+            filter_manifest.get("pagePath") == expected_page_path,
+            f"{filter_key}-manifest-page-path",
+            failures,
+            filter_manifest.get("pagePath"),
+        )
         if filter_key == "featured":
             continue
 
-        files = sorted_json_pages(args.candidate / "timeline" / filter_key)
-        check(
-            [page_number(path) for path in files]
-            == list(range(1, filter_manifest["totalPages"] + 1)),
-            f"{filter_key}-page-sequence",
-            failures,
-        )
-
         entries = []
         previous_last_date = None
-        for index, path in enumerate(files, start=1):
-            page = load_json(path)
-            check(page["filter"] == filter_key, f"{filter_key}-{index}-filter", failures)
-            check(page["page"] == index, f"{filter_key}-{index}-number", failures)
-            check(page["pageSize"] == 20, f"{filter_key}-{index}-size-contract", failures)
-            expected_length = min(
-                20,
-                max(0, page["totalItems"] - ((index - 1) * 20)),
-            )
-            check(
-                len(page["items"]) == expected_length,
-                f"{filter_key}-{index}-entry-count",
-                failures,
-                {"actual": len(page["items"]), "expected": expected_length},
-            )
-            check(
-                page["totalItems"] == filter_manifest["totalItems"]
-                and page["totalPages"] == filter_manifest["totalPages"],
-                f"{filter_key}-{index}-totals",
-                failures,
-            )
-
-            if filter_key == "all" and previous_last_date == page["items"][0]["dateKey"]:
-                boundary_matches += 1
-            previous_last_date = page["items"][-1]["dateKey"] if page["items"] else None
-
-            entries.extend(page["items"])
-
+        for index in range(1, filter_manifest["totalPages"] + 1):
             html_path = static_page(
                 args.candidate,
                 filter_key,
@@ -175,25 +146,86 @@ def main():
                 continue
 
             soup = BeautifulSoup(html_path.read_text(encoding="utf-8"), "html.parser")
+            page_root = soup.select_one('[data-timeline-mode="paged"]')
+            check(page_root is not None, f"{filter_key}-{index}-timeline-root", failures)
+            if page_root is None:
+                continue
+
+            page = {
+                "filter": page_root.get("data-filter"),
+                "page": int(page_root.get("data-page", "0")),
+                "pageSize": int(page_root.get("data-page-size", "0")),
+                "totalItems": int(page_root.get("data-total-items", "0")),
+                "totalPages": int(page_root.get("data-total-pages", "0")),
+                "items": [],
+            }
             cards = soup.select(".content-card")
-            expected_ids = [item["id"] for item in page["items"]]
-            expected_links = [item["url"] for item in page["items"]]
-            actual_ids = [card.get("id") for card in cards]
-            actual_links = [
-                card.select_one(".title-link").get("href")
-                for card in cards
-                if card.select_one(".title-link")
-            ]
             check(
-                actual_ids == expected_ids,
-                f"{filter_key}-{index}-static-ids",
+                page["filter"] == filter_key,
+                f"{filter_key}-{index}-filter",
                 failures,
             )
             check(
-                actual_links == expected_links,
-                f"{filter_key}-{index}-static-actions",
+                page["page"] == index,
+                f"{filter_key}-{index}-number",
                 failures,
             )
+            check(
+                page["pageSize"] == 20,
+                f"{filter_key}-{index}-size-contract",
+                failures,
+            )
+            check(
+                page["totalItems"] == filter_manifest["totalItems"]
+                and page["totalPages"] == filter_manifest["totalPages"],
+                f"{filter_key}-{index}-totals",
+                failures,
+            )
+            expected_length = min(
+                20,
+                max(0, page["totalItems"] - ((index - 1) * 20)),
+            )
+            check(
+                len(cards) == expected_length,
+                f"{filter_key}-{index}-entry-count",
+                failures,
+                {"actual": len(cards), "expected": expected_length},
+            )
+
+            for card in cards:
+                title_link = card.select_one(".title-link")
+                publication_date = card.select_one(".publication-date")
+                item = {
+                    "id": card.get("id"),
+                    "contentType": card.get("data-type"),
+                    "filter": card.get("data-filter-key"),
+                    "date": card.get("data-date"),
+                    "dateKey": card.get("data-date-key"),
+                    "displayDate": publication_date.get_text(strip=True)
+                    if publication_date
+                    else None,
+                    "url": canonical_path(card.get("data-url", "")),
+                }
+                page["items"].append(item)
+                check(
+                    bool(
+                        item["id"]
+                        and item["contentType"]
+                        and item["filter"]
+                        and item["date"]
+                        and item["dateKey"]
+                        and item["displayDate"]
+                    ),
+                    f"{filter_key}-{index}-complete-card-metadata",
+                    failures,
+                    item.get("id"),
+                )
+                check(
+                    title_link is not None
+                    and title_link.get("href") == card.get("data-url"),
+                    f"{filter_key}-{index}-static-action",
+                    failures,
+                )
             check(
                 len(soup.select(".browse-card")) == len(cards)
                 and not soup.select("#timelineItems .e-content"),
@@ -226,6 +258,13 @@ def main():
                     failures,
                 )
 
+            if filter_key == "all" and page["items"]:
+                if previous_last_date == page["items"][0]["dateKey"]:
+                    boundary_matches += 1
+                previous_last_date = page["items"][-1]["dateKey"]
+
+            entries.extend(page["items"])
+
         urls = [item["url"] for item in entries]
         ids = [item["id"] for item in entries]
         check(
@@ -237,8 +276,6 @@ def main():
         check(len(urls) == len(set(urls)), f"{filter_key}-unique-urls", failures)
         check(len(ids) == len(set(ids)), f"{filter_key}-unique-ids", failures)
         catalog[filter_key] = entries
-        for item_id in ids:
-            json_ids[item_id] = json_ids.get(item_id, 0) + 1
 
         for item in entries:
             parsed = parse_offset_date(item["date"])
@@ -365,6 +402,7 @@ def main():
         "checks": {
             "registry_items": len(all_entries),
             "filters": len(catalog),
+            "site_files": site_file_count,
             "pages": sum(
                 item["totalPages"]
                 for key, item in filters.items()

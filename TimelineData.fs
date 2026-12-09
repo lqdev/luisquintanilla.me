@@ -33,19 +33,11 @@ type TimelineItem =
       groupedHtml: string
       pinned: bool }
 
-type TimelineJsonPage =
-    { filter: string
-      page: int
-      pageSize: int
-      totalItems: int
-      totalPages: int
-      items: TimelineItem array }
-
 type TimelineManifestFilter =
     { key: string
       label: string
       href: string
-      dataPath: string
+      pagePath: string
       totalItems: int
       totalPages: int }
 
@@ -279,11 +271,3 @@ let projectItem (pinnedUrls: Set<string>) (item: UnifiedFeedItem) =
       html = ""
       groupedHtml = ""
       pinned = pinnedUrls.Contains url }
-
-let projectPage (pinnedUrls: Set<string>) (page: TimelinePage) =
-    { filter = page.Filter
-      page = page.Page
-      pageSize = PageSize
-      totalItems = page.TotalItems
-      totalPages = page.TotalPages
-      items = page.Items |> List.map (projectItem pinnedUrls) |> List.toArray }

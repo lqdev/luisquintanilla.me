@@ -32,6 +32,8 @@ pixels. Chromium also decodes every generated per-page QR. A missing browser is 
 pass.
 PR06 adds generated-registry, pinned-order, stable chronology, page/filter union, static fallback,
 bounded auto-load, history/scroll, no-JS, keyboard, date-group merge, and Featured checks to that
-evidence set.
+evidence set. The pager fetches each static HTML page and appends its cards. The browser check
+compares the loaded item IDs with the IDs in that page. The timeline guard checks that the generated
+site stays below 14,900 files, and CI stops at 15,000.
 Azure route headers/content negotiation, physical QR scans, screen-reader behavior, performance,
 and offline PWA behavior remain separate staged release gates.

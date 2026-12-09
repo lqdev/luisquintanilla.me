@@ -124,6 +124,17 @@ jobs:
           dotnet restore --locked-mode
           dotnet build --no-restore
           dotnet run --no-build -- --strict
+      - name: Enforce Static Web Apps file limit
+        working-directory: candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          file_count=$(find _public -type f | wc -l)
+          echo "_public files: $file_count"
+          if (( file_count >= 15000 )); then
+            echo "::error::_public contains $file_count files; the Static Web Apps limit is 15,000."
+            exit 1
+          fi
       - name: Compare baseline and candidate outputs
         working-directory: candidate
         env:

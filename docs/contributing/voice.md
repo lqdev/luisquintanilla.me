@@ -114,7 +114,7 @@ uncertainty makes the text sound less like him.
 
 ## A before and after
 
-From the current README:
+An earlier README described the timeline this way:
 
 ```text
 - **Progressive Loading**: Handles 1000+ content items without performance issues
@@ -127,8 +127,8 @@ Problems: bold-label bullets, an unbacked claim ("without performance issues"), 
 Rewritten:
 
 ```text
-The home page lists about 1,900 posts. Putting them all in the HTML broke the browser's parser, so
-the build writes them to JSON and the page loads them in chunks as you scroll.
+The home page shows 20 entries. Older entries come from paginated HTML pages, so the browser does
+not need a separate JSON copy of every page.
 ```
 
 ## Review steps for any page you write or edit

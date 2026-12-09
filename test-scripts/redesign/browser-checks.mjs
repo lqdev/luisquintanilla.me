@@ -289,8 +289,31 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
       "Intersection loading appended more than one automatic batch",
     );
 
+    const progressiveBefore = await page
+      .locator("#progressiveContent .content-card")
+      .evaluateAll((cards) => cards.map((card) => card.id));
+    const expectedPageIds = await page.evaluate(async () => {
+      const path = document.querySelector("#loadMoreBtn")?.href;
+      if (!path) throw new Error("Missing static pagination link");
+      const response = await fetch(path, { headers: { Accept: "text/html" } });
+      if (!response.ok) throw new Error(`Static page request failed: ${response.status}`);
+      const documentPage = new DOMParser().parseFromString(await response.text(), "text/html");
+      return [...documentPage.querySelectorAll("#timelineItems .content-card")]
+        .map((card) => card.id);
+    });
+    assert(expectedPageIds.length > 0, "Static timeline page has no item IDs");
     await page.locator("#loadMoreBtn").click();
-    await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 60);
+    await page.waitForFunction(
+      (count) => document.querySelectorAll(".content-card").length === count,
+      40 + expectedPageIds.length,
+    );
+    const progressiveAfter = await page
+      .locator("#progressiveContent .content-card")
+      .evaluateAll((cards) => cards.map((card) => card.id));
+    assert(
+      JSON.stringify(progressiveAfter.slice(progressiveBefore.length)) === JSON.stringify(expectedPageIds),
+      "Loaded older-page item IDs did not match its static HTML page",
+    );
     await page.screenshot({
       path: path.join(out, `candidate-${engineName}-${label}-timeline-paged.png`),
       fullPage: false,
@@ -345,22 +368,35 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
       "Footer is unreachable",
     );
 
+    await page.locator('.filter-btn[data-filter="all"]').click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-timeline-mode="paged"]')?.dataset.filter === "all" &&
+        document.querySelectorAll("#initialContent .content-card").length === 20,
+    );
+
     await page.goto(`${server.origin}/?filter=not-a-real-filter&campaign=keep#deep`);
     await page.waitForFunction(
       () => document.querySelector("#timelineEmpty")?.textContent.trim() === "No entries found.",
     );
     assert(await page.locator("#timelineEmpty").isVisible(), "Missing exact empty state");
 
-    const pageThree = JSON.parse(
-      await fs.readFile(path.join(candidateRoot, "timeline", "all", "page-3.json"), "utf8"),
-    );
-    const pageFour = JSON.parse(
-      await fs.readFile(path.join(candidateRoot, "timeline", "all", "page-4.json"), "utf8"),
-    );
-    const boundaryDate =
-      pageThree.items.at(-1).dateKey === pageFour.items[0].dateKey
-        ? pageThree.items.at(-1).dateKey
-        : null;
+    const boundaryDate = await page.evaluate(async () => {
+      const loadPage = async (path) => {
+        const response = await fetch(path, { headers: { Accept: "text/html" } });
+        if (!response.ok) throw new Error(`Static timeline page request failed: ${path}`);
+        return new DOMParser().parseFromString(await response.text(), "text/html");
+      };
+      const [pageThree, pageFour] = await Promise.all([
+        loadPage("/timeline/all/page/3/"),
+        loadPage("/timeline/all/page/4/"),
+      ]);
+      const pageThreeItems = pageThree.querySelectorAll("#timelineItems .content-card");
+      const pageFourItems = pageFour.querySelectorAll("#timelineItems .content-card");
+      const lastDate = pageThreeItems.item(pageThreeItems.length - 1)?.dataset.dateKey;
+      const firstDate = pageFourItems.item(0)?.dataset.dateKey;
+      return lastDate && lastDate === firstDate ? lastDate : null;
+    });
     assert(boundaryDate, "Fixture is missing its duplicate-day page boundary");
     await page.goto(`${server.origin}/timeline/all/page/3/`, { waitUntil: "load" });
     const staticPageFirstId = await page.locator(".content-card").first().getAttribute("id");
