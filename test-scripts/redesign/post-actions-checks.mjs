@@ -337,43 +337,58 @@ async function testTimeline(page, engine, serverOrigin, homeRoute, addResult) {
             return writeText.apply(this, args);
           };
 
+          const describe = (node) => {
+            if (!(node instanceof Element)) return { nodeType: node?.nodeType ?? null };
+            return {
+              tagName: node.tagName,
+              id: node.id,
+              className: typeof node.className === "string" ? node.className : "",
+            };
+          };
+          const traceClick = (phase, event) => {
+            window.__postActionsClickTrace.push({
+              phase,
+              target: describe(event.target),
+              path: event.composedPath().slice(0, 8).map(describe),
+              closestCopyButton: event.target instanceof Element
+                ? describe(event.target.closest(".copy-permalink-btn"))
+                : null,
+              defaultPrevented: event.defaultPrevented,
+              isTrusted: event.isTrusted,
+              clientX: event.clientX,
+              clientY: event.clientY,
+            });
+          };
+          const button = document.querySelector(
+            "#progressiveContent .content-card:last-child .copy-permalink-btn",
+          );
+          const rect = button?.getBoundingClientRect();
+          const center = rect
+            ? document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+            : null;
+          window.addEventListener("click", (event) => traceClick("window-capture", event), true);
           document.addEventListener("click", (event) => {
-            const target = event.target;
-            const match = target instanceof Element
-              ? target.closest(".copy-permalink-btn")
-              : null;
-            if (match) {
-              window.__postActionsClickTrace.push({
-                phase: "capture",
-                target: {
-                  tagName: target.tagName,
-                  className: typeof target.className === "string" ? target.className : "",
-                },
-                closestCopyButton: {
-                  tagName: match.tagName,
-                  className: match.className,
-                  isConnected: match.isConnected,
-                },
-              });
-            }
+            traceClick("document-capture", event);
           }, true);
-          document.addEventListener("click", (event) => {
-            if (event.target instanceof Element && event.target.closest(".copy-permalink-btn")) {
-              window.__postActionsClickTrace.push({
-                phase: "bubble-after-delegation",
-                defaultPrevented: event.defaultPrevented,
-              });
-            }
-          });
+          document.addEventListener("click", (event) => traceClick("document-bubble", event));
+          button?.addEventListener("click", (event) => traceClick("button-capture", event), true);
+          button?.addEventListener("click", (event) => traceClick("button-bubble", event));
 
           return {
             postActionsBound: document.documentElement.dataset.postActionsBound ?? null,
             isSecureContext: window.isSecureContext,
             clipboardAvailable: Boolean(navigator.clipboard),
             clipboardWriteText: typeof navigator.clipboard?.writeText,
-            buttonConnected: document.querySelector(
-              "#progressiveContent .content-card:last-child .copy-permalink-btn",
-            )?.isConnected ?? false,
+            button: {
+              ...describe(button),
+              connected: button?.isConnected ?? false,
+              disabled: button?.disabled ?? null,
+              rect: rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+              hitTargetAtCenter: describe(center),
+              pointerEvents: button ? getComputedStyle(button).pointerEvents : null,
+              visibility: button ? getComputedStyle(button).visibility : null,
+              display: button ? getComputedStyle(button).display : null,
+            },
             actionCopyCalls: window.__actionCalls.copy,
           };
         });
