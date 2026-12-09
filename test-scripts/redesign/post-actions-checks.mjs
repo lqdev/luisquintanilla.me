@@ -318,6 +318,8 @@ async function testTimeline(page, engine, serverOrigin, homeRoute, addResult) {
       const dynamic = page.locator("#progressiveContent .content-card .post-actions-toolbar").last();
       await dynamic.waitFor();
       assert(await dynamic.locator(".copy-permalink-btn").count() === 1, "Dynamic toolbar shape changed");
+      const dynamicCopy = dynamic.locator(".copy-permalink-btn");
+      await dynamicCopy.scrollIntoViewIfNeeded();
 
       if (diagnostics) {
         diagnostics.snapshots.beforeClick = await page.evaluate(() => {
@@ -394,7 +396,7 @@ async function testTimeline(page, engine, serverOrigin, homeRoute, addResult) {
         });
       }
 
-      await dynamic.locator(".copy-permalink-btn").click();
+      await dynamicCopy.click();
       const calls = await page.evaluate(() => window.__actionCalls);
       if (diagnostics) {
         diagnostics.snapshots.immediatelyAfterClick = await page.evaluate(() => ({
