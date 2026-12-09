@@ -67,10 +67,17 @@ function routeBlocker(origin) {
   };
 }
 
-async function record(addResult, engine, check, operation) {
+async function record(addResult, engine, check, operation, diagnostics) {
   try {
     await operation();
-    addResult({ engine, check, site: "candidate", viewport: "interaction", status: "PASS" });
+    addResult({
+      engine,
+      check,
+      site: "candidate",
+      viewport: "interaction",
+      status: "PASS",
+      ...(diagnostics ? { diagnostics } : {}),
+    });
   } catch (error) {
     addResult({
       engine,
@@ -79,6 +86,7 @@ async function record(addResult, engine, check, operation) {
       viewport: "interaction",
       status: "FAIL",
       error: String(error),
+      ...(diagnostics ? { diagnostics } : {}),
     });
   }
 }
@@ -283,33 +291,133 @@ async function testTimeline(page, engine, serverOrigin, homeRoute, addResult) {
     assert((await initial.first().locator(".respond-action-btn").getAttribute("href"))?.endsWith("#respond"), "Feed Respond does not point to detail form");
   });
 
-  await record(addResult, engine, "dynamic-timeline-delegation", async () => {
-    await setClipboardAndShare(page);
-    const before = await page.locator("#progressiveContent .content-card").count();
-    await page.evaluate(async () => {
-      const progressive = window.TimelineInterface.progressive;
-      progressive.observer?.disconnect();
-      progressive.isObserving = true;
-      await progressive.loadMoreContent();
-    });
-    const after = await page.locator("#progressiveContent .content-card").count();
-    assert(after > before, `Manual timeline load added no cards (before: ${before}, after: ${after})`);
-    const dynamic = page.locator("#progressiveContent .content-card .post-actions-toolbar").last();
-    await dynamic.waitFor();
-    assert(await dynamic.locator(".copy-permalink-btn").count() === 1, "Dynamic toolbar shape changed");
-    await dynamic.locator(".copy-permalink-btn").click();
-    const calls = await page.evaluate(() => window.__actionCalls);
-    assert(calls.copy === 1, `Delegated dynamic copy count was ${calls.copy}`);
-    for (const selector of [
-      ".copy-permalink-btn",
-      ".web-share-btn",
-      "details.qr-code-disclosure",
-      ".respond-action-btn",
-      ".continue-action-btn",
-    ]) {
-      assert(await dynamic.locator(selector).count() === 1, `Dynamic toolbar missing ${selector}`);
+  const diagnostics = engine === "firefox"
+    ? { snapshots: {}, clicks: [], consoleErrors: [], pageErrors: [] }
+    : undefined;
+  const onConsole = (message) => {
+    if (message.type() === "error") diagnostics?.consoleErrors.push(message.text());
+  };
+  const onPageError = (error) => diagnostics?.pageErrors.push(String(error));
+  if (diagnostics) {
+    page.on("console", onConsole);
+    page.on("pageerror", onPageError);
+  }
+
+  try {
+    await record(addResult, engine, "dynamic-timeline-delegation", async () => {
+      await setClipboardAndShare(page);
+      const before = await page.locator("#progressiveContent .content-card").count();
+      await page.evaluate(async () => {
+        const progressive = window.TimelineInterface.progressive;
+        progressive.observer?.disconnect();
+        progressive.isObserving = true;
+        await progressive.loadMoreContent();
+      });
+      const after = await page.locator("#progressiveContent .content-card").count();
+      assert(after > before, `Manual timeline load added no cards (before: ${before}, after: ${after})`);
+      const dynamic = page.locator("#progressiveContent .content-card .post-actions-toolbar").last();
+      await dynamic.waitFor();
+      assert(await dynamic.locator(".copy-permalink-btn").count() === 1, "Dynamic toolbar shape changed");
+
+      if (diagnostics) {
+        diagnostics.snapshots.beforeClick = await page.evaluate(() => {
+          window.__postActionsCopyCalls = 0;
+          window.__mockClipboardWriteCalls = 0;
+          window.__postActionsClickTrace = [];
+
+          const copyButton = window.PostActions.copyButton;
+          window.PostActions.copyButton = function (button) {
+            window.__postActionsCopyCalls += 1;
+            return copyButton.call(this, button);
+          };
+
+          const writeText = navigator.clipboard.writeText;
+          navigator.clipboard.writeText = function (...args) {
+            window.__mockClipboardWriteCalls += 1;
+            return writeText.apply(this, args);
+          };
+
+          document.addEventListener("click", (event) => {
+            const target = event.target;
+            const match = target instanceof Element
+              ? target.closest(".copy-permalink-btn")
+              : null;
+            if (match) {
+              window.__postActionsClickTrace.push({
+                phase: "capture",
+                target: {
+                  tagName: target.tagName,
+                  className: typeof target.className === "string" ? target.className : "",
+                },
+                closestCopyButton: {
+                  tagName: match.tagName,
+                  className: match.className,
+                  isConnected: match.isConnected,
+                },
+              });
+            }
+          }, true);
+          document.addEventListener("click", (event) => {
+            if (event.target instanceof Element && event.target.closest(".copy-permalink-btn")) {
+              window.__postActionsClickTrace.push({
+                phase: "bubble-after-delegation",
+                defaultPrevented: event.defaultPrevented,
+              });
+            }
+          });
+
+          return {
+            postActionsBound: document.documentElement.dataset.postActionsBound ?? null,
+            isSecureContext: window.isSecureContext,
+            clipboardAvailable: Boolean(navigator.clipboard),
+            clipboardWriteText: typeof navigator.clipboard?.writeText,
+            buttonConnected: document.querySelector(
+              "#progressiveContent .content-card:last-child .copy-permalink-btn",
+            )?.isConnected ?? false,
+            actionCopyCalls: window.__actionCalls.copy,
+          };
+        });
+      }
+
+      await dynamic.locator(".copy-permalink-btn").click();
+      const calls = await page.evaluate(() => window.__actionCalls);
+      if (diagnostics) {
+        diagnostics.snapshots.immediatelyAfterClick = await page.evaluate(() => ({
+          postActionsBound: document.documentElement.dataset.postActionsBound ?? null,
+          postActionsCopyCalls: window.__postActionsCopyCalls,
+          mockClipboardWriteCalls: window.__mockClipboardWriteCalls,
+          actionCopyCalls: window.__actionCalls.copy,
+          clickTrace: window.__postActionsClickTrace,
+        }));
+        await page.waitForTimeout(100);
+        diagnostics.snapshots.afterSettling = await page.evaluate(() => ({
+          postActionsBound: document.documentElement.dataset.postActionsBound ?? null,
+          postActionsCopyCalls: window.__postActionsCopyCalls,
+          mockClipboardWriteCalls: window.__mockClipboardWriteCalls,
+          actionCopyCalls: window.__actionCalls.copy,
+          clickTrace: window.__postActionsClickTrace,
+          buttonConnected: document.querySelector(
+            "#progressiveContent .content-card:last-child .copy-permalink-btn",
+          )?.isConnected ?? false,
+        }));
+      }
+      assert(calls.copy === 1, `Delegated dynamic copy count was ${calls.copy}`);
+      for (const selector of [
+        ".copy-permalink-btn",
+        ".web-share-btn",
+        "details.qr-code-disclosure",
+        ".respond-action-btn",
+        ".continue-action-btn",
+      ]) {
+        assert(await dynamic.locator(selector).count() === 1, `Dynamic toolbar missing ${selector}`);
+      }
+    }, diagnostics);
+  } finally {
+    if (diagnostics) {
+      page.off("console", onConsole);
+      page.off("pageerror", onPageError);
     }
-  });
+  }
 }
 
 async function testNoJs(browser, engine, serverOrigin, route, addResult) {
