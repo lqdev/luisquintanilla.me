@@ -2,7 +2,7 @@
 title: Heroes by Flying Lotus Video
 post_type: media
 published_date: "2026-12-15 15:12 -05:00"
-tags: ["music","video","ai","flyinglotus","animation","openai","gpt","astra","3d"]
+tags: ["music","video","ai","flyinglotus","animation","openai","gpt","astra","3d","flylo"]
 ---
 
 :::media
