@@ -6,7 +6,7 @@ tags: ["music","video","ai","flyinglotus","animation","openai","gpt","astra","3d
 ---
 
 :::media
-- url: "https://cdn.lqdev.tech.us-ord-1.linodeobjects.com/files/videos/heroes-video-silent.mp4"
+- url: "https://cdn.lqdev.tech/files/videos/heroes-video-silent.mp4"
   mediaType: "video"
   aspectRatio: "landscape"
   caption: "heroes-video-silent.mp4"
