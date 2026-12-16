@@ -246,8 +246,16 @@ def inspect_html(raw, relative_path):
             node.decompose()
     base_url = "https://lqdev.me/" + relative_path.removesuffix("index.html")
     mf2 = mf2py.Parser(doc=str(mf2_source), url=base_url).to_dict()
-    for added in soup.select(".post-actions-added"):
-        added.decompose()
+    for toolbar in soup.select(".content-actions-toolbar"):
+        toolbar.decompose()
+    for info in soup.select(".permalink-info"):
+        if (
+            info.select_one("a.u-url, a.permalink-link")
+            and not info.select_one("form")
+        ):
+            info.decompose()
+    for section in soup.select(".permalink-section"):
+        section.decompose()
     for toolbar in soup.select(".post-actions-toolbar"):
         toolbar.decompose()
     for legacy_action in soup.select(
@@ -457,7 +465,6 @@ def compare(base, candidate, exceptions):
         key = tuple(exception[name] for name in required)
         if key in accepted:
             raise ValueError("Duplicate exception")
-        accepted[key] = exception
         supersedes = exception.get("supersedes")
         if supersedes is not None:
             if (
@@ -466,6 +473,8 @@ def compare(base, candidate, exceptions):
                 or any(character not in "0123456789abcdef" for character in supersedes)
             ):
                 raise ValueError("Invalid supersedes hash: " + repr(exception))
+            if supersedes == exception["after"]:
+                raise ValueError("Exception cannot supersede itself")
             matches = [
                 parent
                 for parent in accepted
@@ -476,6 +485,7 @@ def compare(base, candidate, exceptions):
             if len(matches) != 1:
                 raise ValueError("Missing superseded exception: " + repr(exception))
             exception_supersedes[key] = matches[0]
+        accepted[key] = exception
 
     failures = []
     allowed = []
@@ -487,6 +497,13 @@ def compare(base, candidate, exceptions):
     approved_shell_assets = []
     approved_profile_references = []
     approved_profile_assets = []
+
+    def mark_exception_used(key):
+        visited = set()
+        while key is not None and key not in visited:
+            visited.add(key)
+            used.add(key)
+            key = exception_supersedes.get(key)
 
     def record(path, check, old, new, force=False):
         coverage[check] += 1
@@ -503,15 +520,14 @@ def compare(base, candidate, exceptions):
             "after_sample": canonical(new)[:600],
         }
         if check == "shared-shell" and old_hash != new_hash:
-            if len(approved_shell_changes) < 10:
-                approved_shell_changes.append(
-                    {
-                        "path": path,
-                        "before": old_hash,
-                        "after": new_hash,
-                        "approval": "PR 02 shared shell and homepage Explore sidebar",
-                    }
-                )
+            approved_shell_changes.append(
+                {
+                    "path": path,
+                    "before": old_hash,
+                    "after": new_hash,
+                    "approval": "PR 02 shared shell and homepage Explore sidebar",
+                }
+            )
             coverage["approved-shared-shell-change"] += 1
             return
         if path in SHARED_SHELL_ASSETS and check == "bytes" and old_hash != new_hash:
@@ -519,10 +535,7 @@ def compare(base, candidate, exceptions):
             if key in accepted:
                 difference["approval"] = accepted[key]
                 allowed.append(difference)
-                used.add(key)
-                parent_key = exception_supersedes.get(key)
-                if parent_key is not None:
-                    used.add(parent_key)
+                mark_exception_used(key)
                 return
             approved_shell_assets.append(
                 {
@@ -553,10 +566,7 @@ def compare(base, candidate, exceptions):
         if not force and key in accepted:
             difference["approval"] = accepted[key]
             allowed.append(difference)
-            used.add(key)
-            parent_key = exception_supersedes.get(key)
-            if parent_key is not None:
-                used.add(parent_key)
+            mark_exception_used(key)
         else:
             failures.append(difference)
 

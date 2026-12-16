@@ -12,6 +12,10 @@ python -m pip install -r test-scripts\redesign\requirements.txt
 python -m unittest discover -s test-scripts\redesign\tests -v
 python test-scripts\redesign\inventory.py --public <baseline_public> --baseline-sha <40-char-sha> --input-snapshot-sha <input-hash> --out test-scripts\redesign\fixtures.json
 python test-scripts\redesign\compare.py --baseline <baseline_public_one> --candidate <baseline_public_two> --report <artifact_dir>\b0-self.json
+python test-scripts\redesign\compare.py --baseline <exact_parent_public> --candidate <candidate_public> --report <artifact_dir>\immediate-parent.json
+python test-scripts\redesign\compare.py --baseline <baseline_public> --candidate <candidate_public> --exceptions test-scripts\redesign\exceptions.json --report <artifact_dir>\cumulative.json
+dotnet fsi test-scripts\test-content-details.fsx
+python test-scripts\redesign\content_details.py --public <candidate_public> --fixtures test-scripts\redesign\fixtures.json --report <artifact_dir>\content-details.json
 python test-scripts\redesign\routing.py --public <baseline_public> --config staticwebapp.config.json --report <artifact_dir>\routing.json
 python test-scripts\redesign\timeline_checks.py --baseline <baseline_public> --candidate <candidate_public> --report <artifact_dir>\timeline.json
 npm ci
@@ -21,8 +25,26 @@ node test-scripts\redesign\browser-checks.mjs --baseline <baseline_public> --can
 
 `compare.py` inventories every generated file and parses HTML, microformats2, JSON-LD, RDF, XML
 feeds/OPML/GPX, JSON, forms, authored `e-content`, raw presentation Markdown, and binary hashes.
-It fails missing files, parse failures, protected relation loss, and unused exceptions. It is not
-proof of browser interaction or host response behavior.
+It parses microformats before removing legacy permalink labels and action toolbars from visual and
+reference comparisons. Webmention forms remain in the comparison. It fails missing files, parse
+failures, protected relation loss, malformed or self-superseding exceptions, and unused exceptions.
+It is not proof of browser interaction or host response behavior.
+
+`test-content-details.fsx` covers renderer edge cases that the real site does not currently
+contain, including reviews with and without covers, self-origin response targets, and separate
+bookmark action and identity URLs. `content_details.py` checks real generated detail and index
+routes, requiring each representative detail type's permalink, Copy, and Share actions to target
+its generated route. It checks bookmark QR actions at `/bookmarks/{slug}/` while preserving the
+existing microformat and JSON-LD identity at `/responses/{slug}/`. It also checks one toolbar,
+one Respond action/target and one Webmention form on album and playlist details, review cover
+grids, multi-asset media galleries, authored code, tables, and custom media blocks.
+
+The workflow builds the exact PR parent once and compares it with the candidate separately from
+the exception-free B0 self-check and the cumulative B0 comparison. Do not pass the cumulative
+`exceptions.json` to the parent comparison. Review raw parent differences first, then add only
+exact, reviewed parent-to-candidate exceptions when they are needed. The workflow records the
+baseline, parent, candidate checkout and source-tree hashes, generated-output hashes, and tool
+versions in the redesign evidence artifact.
 
 `browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
 reports Chromium, Firefox, and WebKit independently. It checks the shared toolbar on each content
@@ -36,4 +58,5 @@ evidence set. The pager fetches each static HTML page and appends its cards. The
 compares the loaded item IDs with the IDs in that page. The timeline guard checks that the generated
 site stays below 15,000 files, and CI stops at the Static Web Apps limit.
 Azure route headers/content negotiation, physical QR scans, screen-reader behavior, performance,
-and offline PWA behavior remain separate staged release gates.
+and offline PWA behavior remain separate staged release gates. The candidate also runs at 200%
+zoom and uses Tab and Enter to open and close the detail-page QR disclosure.
