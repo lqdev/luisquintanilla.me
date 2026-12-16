@@ -45,6 +45,9 @@ INDEX_DIRECTORIES = {
     "playlists": ("/collections/playlists/", "playlists"),
 }
 
+CANONICAL_ORIGIN = "https://lqdev.me"
+WEBMENTION_ENDPOINT = "https://webmentions.lqdev.tech/api/inbox"
+
 
 def fail(message):
     raise AssertionError(message)
@@ -80,6 +83,46 @@ def is_self_origin(href):
     )
 
 
+def validate_action_toolbar(detail, name, route):
+    route_path = urlparse(route).path
+    if not route_path.startswith("/") or not route_path.endswith("/"):
+        fail(f"{name}: detail route must be an absolute path ending in '/': {route}")
+
+    toolbars = detail.select(".content-actions-toolbar")
+    if len(toolbars) != 1:
+        fail(f"{name}: expected one content action toolbar, found {len(toolbars)}")
+
+    permalink = toolbars[0].select(".permalink-section > a.permalink-link")
+    if len(permalink) != 1 or permalink[0].get("href") != route_path:
+        fail(f"{name}: visible permalink must use {route_path}")
+    view_actions = toolbars[0].select("a.continue-action-btn.permalink-link")
+    if len(view_actions) != 1 or view_actions[0].get("href") != route_path:
+        fail(f"{name}: View action must use {route_path}")
+
+    canonical_url = CANONICAL_ORIGIN + route_path
+    for selector in (".copy-permalink-btn", ".web-share-btn"):
+        actions = toolbars[0].select(selector)
+        if len(actions) != 1 or actions[0].get("data-url") != route_path:
+            fail(f"{name}: {selector} must target {route_path}")
+        if actions[0].get("data-canonical-url") != canonical_url:
+            fail(f"{name}: {selector} canonical URL must be {canonical_url}")
+
+    return {"route": route_path, "canonical_url": canonical_url}
+
+
+def validate_collection_response_controls(detail, soup, name):
+    respond_actions = detail.select(
+        '.content-actions-toolbar .respond-action-btn[href="#respond"]'
+    )
+    if len(respond_actions) != 1:
+        fail(f"{name}: expected one Respond action targeting #respond")
+    if len(soup.select('[id="respond"]')) != 1:
+        fail(f"{name}: expected one #respond target")
+    forms = soup.select(f'form[action="{WEBMENTION_ENDPOINT}"]')
+    if len(forms) != 1:
+        fail(f"{name}: expected one Webmention form, found {len(forms)}")
+
+
 def validate_detail(public, name, route, kind):
     path, soup = read_html(public, route)
     selector = f".content-detail--{kind}"
@@ -90,9 +133,9 @@ def validate_detail(public, name, route, kind):
         fail(f"{name}: {path} missing detail header")
     if not detail.select_one(".content-detail__body"):
         fail(f"{name}: {path} missing detail body")
-    if kind not in ("presentation",):
-        if detail.select_one(".content-actions-toolbar") is None:
-            fail(f"{name}: {path} missing shared action toolbar")
+    action_routes = validate_action_toolbar(detail, name, route)
+    if kind in ("album", "playlist"):
+        validate_collection_response_controls(detail, soup, name)
     authored = detail.select_one(".e-content")
     if kind not in ("album", "playlist") and authored is None:
         fail(f"{name}: {path} missing authored .e-content")
@@ -101,6 +144,93 @@ def validate_detail(public, name, route, kind):
         if link and is_self_origin(link.get("href", "")):
             if "microformat-hidden" not in class_tokens(target):
                 fail(f"{name}: self-origin response target is visible")
+    return action_routes
+
+
+def schema_nodes(soup):
+    nodes = []
+    for script in soup.select('script[type="application/ld+json"]'):
+        value = json.loads(script.get_text())
+        if isinstance(value, dict):
+            graph = value.get("@graph")
+            nodes.extend(graph if isinstance(graph, list) else [value])
+        elif isinstance(value, list):
+            nodes.extend(value)
+    return nodes
+
+
+def validate_bookmark_identity(detail, soup, route):
+    path = urlparse(route).path
+    parts = path.strip("/").split("/")
+    if len(parts) != 2 or parts[0] != "bookmarks" or not path.endswith("/"):
+        fail(f"bookmark route is not a canonical /bookmarks/{'{slug}'}/ path: {route}")
+
+    slug = parts[1]
+    action_route = f"/bookmarks/{slug}/"
+    identity_route = f"/responses/{slug}/"
+    action_url = CANONICAL_ORIGIN + action_route
+    identity_url = CANONICAL_ORIGIN + identity_route
+
+    toolbars = detail.select(".content-actions-toolbar")
+    if len(toolbars) != 1:
+        fail(f"{route}: expected one content action toolbar, found {len(toolbars)}")
+
+    visible_permalink = detail.select_one(".permalink-section > a.permalink-link")
+    if visible_permalink is None or visible_permalink.get("href") != action_route:
+        fail(f"{route}: visible permalink must use {action_route}")
+
+    microformat_urls = detail.select(".permalink-section > a.u-url")
+    if len(microformat_urls) != 1 or microformat_urls[0].get("href") != identity_route:
+        fail(f"{route}: bookmark u-url must retain {identity_route}")
+
+    for selector in (".copy-permalink-btn", ".web-share-btn"):
+        actions = toolbars[0].select(selector)
+        if len(actions) != 1 or actions[0].get("data-url") != action_route:
+            fail(f"{route}: {selector} must target {action_route}")
+        if actions[0].get("data-canonical-url") != action_url:
+            fail(f"{route}: {selector} canonical URL must be {action_url}")
+
+    qr_disclosures = toolbars[0].select("details.qr-code-disclosure")
+    qr_path = f"/assets/images/qr/bookmarks/{slug}.svg"
+    if len(qr_disclosures) != 1:
+        fail(f"{route}: expected one QR disclosure, found {len(qr_disclosures)}")
+    qr_image = qr_disclosures[0].select_one("img.qr-code-img")
+    qr_download = qr_disclosures[0].select_one("a.qr-code-download")
+    if qr_image is None or qr_image.get("src") != qr_path:
+        fail(f"{route}: QR image must use {qr_path}")
+    if qr_download is None or qr_download.get("href") != qr_path:
+        fail(f"{route}: QR download must use {qr_path}")
+
+    nodes = schema_nodes(soup)
+    posts = [
+        node for node in nodes
+        if node.get("@type") == "SocialMediaPosting"
+    ]
+    if len(posts) != 1:
+        fail(f"{route}: expected one SocialMediaPosting JSON-LD node, found {len(posts)}")
+    post = posts[0]
+    if post.get("url") != identity_url or post.get("@id") != identity_url + "#socialmediaposting":
+        fail(f"{route}: JSON-LD identity must retain {identity_url}")
+    main_entity = post.get("mainEntityOfPage")
+    if not isinstance(main_entity, dict) or main_entity.get("@id") != identity_url:
+        fail(f"{route}: JSON-LD mainEntityOfPage must retain {identity_url}")
+
+    breadcrumbs = [node for node in nodes if node.get("@type") == "BreadcrumbList"]
+    if len(breadcrumbs) != 1:
+        fail(f"{route}: expected one BreadcrumbList JSON-LD node, found {len(breadcrumbs)}")
+    final_crumbs = [
+        item for item in breadcrumbs[0].get("itemListElement", [])
+        if item.get("position") == 3
+    ]
+    if len(final_crumbs) != 1 or final_crumbs[0].get("item") != identity_url:
+        fail(f"{route}: final breadcrumb must retain {identity_url}")
+
+    return {
+        "action_route": action_route,
+        "microformat_url": identity_route,
+        "jsonld_url": identity_url,
+        "toolbar_count": len(toolbars),
+    }
 
 
 def validate_indexes(public, fixtures):
@@ -201,15 +331,23 @@ def main():
 
     fixtures = json.loads(args.fixtures.read_text(encoding="utf-8"))
     public = args.public.resolve()
-    report = {"details": {}, "indexes": []}
+    report = {"details": {}, "action_routes": {}, "indexes": []}
 
     for name, kind in DETAIL_ROUTES.items():
         route = fixtures["routes"][name]
-        validate_detail(public, name, route, kind)
+        report["action_routes"][name] = validate_detail(public, name, route, kind)
         report["details"][name] = route
 
     validate_indexes(public, fixtures)
     report["indexes"] = list(INDEX_ROUTES) + list(INDEX_DIRECTORIES)
+    bookmark_route = fixtures["routes"]["bookmark"]
+    _, bookmark_soup = read_html(public, bookmark_route)
+    bookmark_detail = bookmark_soup.select_one(".content-detail--bookmark")
+    if bookmark_detail is None:
+        fail(f"bookmark: missing .content-detail--bookmark at {bookmark_route}")
+    report["bookmark_identity"] = validate_bookmark_identity(
+        bookmark_detail, bookmark_soup, bookmark_route
+    )
     report["reviews"] = review_outputs(public)
     report["media"] = media_outputs(public)
     report["authored_features"] = authored_features(public)
