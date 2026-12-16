@@ -57,7 +57,6 @@ for (responseType, rsvpStatus) in [
     ("reply", None)
     ("reshare", None)
     ("star", None)
-    ("bookmark", None)
     ("rsvp", Some "yes")
 ] do
     let detail =
@@ -77,6 +76,28 @@ for (responseType, rsvpStatus) in [
     assertContains $"content-detail--{responseType}" detail
     assertContains "e-content post-content" detail
     assertContains "content-actions-toolbar" detail
+
+let bookmarkDetail =
+    LayoutViews.responsePostView
+        "bookmarks"
+        "Synthetic bookmark"
+        "<p>Full authored bookmark body.</p>"
+        "2026-01-15 08:00 -05:00"
+        "bookmark-fixture"
+        "https://example.test/article"
+        [| "testing" |]
+        (Some 1)
+        "bookmark"
+        None
+    |> render
+
+assertContains "content-detail--bookmark" bookmarkDetail
+assertContains "href=\"/bookmarks/bookmark-fixture/\"" bookmarkDetail
+assertContains "data-url=\"/bookmarks/bookmark-fixture/\"" bookmarkDetail
+assertContains "assets/images/qr/bookmarks/bookmark-fixture.svg" bookmarkDetail
+assertContains "class=\"u-url microformat-hidden\"" bookmarkDetail
+assertContains "href=\"/responses/bookmark-fixture/\"" bookmarkDetail
+assertContains "https://lqdev.me/responses/bookmark-fixture/" bookmarkDetail
 
 let selfOriginResponse =
     LayoutViews.responsePostView

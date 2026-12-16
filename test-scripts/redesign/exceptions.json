@@ -127,5 +127,771 @@
     "approved_by": "Pending owner review in PR12 (#3084)",
     "ticket": "PR 06 chronology and paging",
     "supersedes": "f0c198adab50ebf9d60fc03cf57bf2965b4c3a8e6e268cd729a96b3545394dac"
+  },
+  {
+    "path": "index.html",
+    "check": "references",
+    "before": "dbe02f3e14067a68289eac53d36fd77ca33d6cc1138a0366db2c6a9f8b5e0089",
+    "after": "fc2ea6e7a97b224968d80dee3f24f6b91a12d2b56f012b34b51c6d00fb3cbcac",
+    "reason": "The current comparator excludes action chrome from references. The remaining homepage difference is inherited from PR 06's chronological projection and static paging; PR 07 matches its immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 07 action-chrome normalization",
+    "supersedes": "000abee588990cda6a567266fddefd67b6d37500a7997feb2d4e03e7c96fa371"
+  },
+  {
+    "path": "collections/albums/sample-event-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/albums/sample-event-2024/index.html",
+    "check": "references",
+    "before": "74ad6dd895bd404a0d2834ad50d92096066afe13b4da7226864a9cff238568d1",
+    "after": "968c107eb1b3315b0e85944edec4bae50f7fcb651b056c019b2e4ac969694bd1",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/albums/sample-event-2024/index.html",
+    "check": "visible-text",
+    "before": "d3f5adb35e69c4051297b4b91ed9e8ba3f0aaae69873cd6bc69d6475befefbe5",
+    "after": "d3f7b9ebacad6fb960023bb6451fbe9a9a62727c2698f3b5f9a8eda1b915c1a9",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored album content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-april-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-april-2024/index.html",
+    "check": "references",
+    "before": "d9f6675ee19a7e53fa550370f1caf03e495c6c441d4931dcc53f6b2463f3bee5",
+    "after": "c22503a0fba42d258b6b58130b3ed6f961725f31e382b86b8407272b4aa2a539",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-april-2024/index.html",
+    "check": "visible-text",
+    "before": "61837cb82aa4f37506cfafb1d1132d21e9385041e5a261ed92b6b0c9efce9376",
+    "after": "916d731aafb106fe4f9db6fcec311c44e20fd819d8e4aa6fd3b04f52f38b724c",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored playlist content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/albums/winter-wonderland-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/albums/winter-wonderland-2024/index.html",
+    "check": "references",
+    "before": "c024d5c221dcea434cbfea29201560388c700628df066235d1ba42c73388d556",
+    "after": "814fd9f69be62d43216f3fd7601f02e35ef21883b6b5a21780182b88a4795d44",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/albums/winter-wonderland-2024/index.html",
+    "check": "visible-text",
+    "before": "06d9a970ec7ec4f72ac9e0d2182da49b4bf1f379d99d9ebb92c445d19327d219",
+    "after": "69480e01d9e189954a6b2d3c4593e67bfd0cbab55ac167328aef97a22bec0de9",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-april-2025/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-april-2025/index.html",
+    "check": "references",
+    "before": "076e9846043fb04416ff76dbb11ac8e3891feea856692ef23a4b89f46cf320bb",
+    "after": "1884c99ef6e1e352d9e260ebe1a5a4a5865b92af595d16a34f4241e5bb2f41ee",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-april-2025/index.html",
+    "check": "visible-text",
+    "before": "621228a1215b7ee7d139f3ca187cd6059f498271bc725bde38692dbaf4c469c1",
+    "after": "fb780feca726b4e73c2e99f26a285f84dcf382971036f37cd6b2151d0dc9c25d",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-april-2026-2026-06-01/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-april-2026-2026-06-01/index.html",
+    "check": "references",
+    "before": "ab23560c28cf25da9292fa536b152d61ce2b1fd00a8583578c1c1d19993ffbe0",
+    "after": "439476e9d9439e13828cd6c4132d46088549165b568c241522bac7db8258a2d9",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-april-2026-2026-06-01/index.html",
+    "check": "visible-text",
+    "before": "a0ac0c60f5d2a77fd14920e10b763f5e49ba4709c9929bfd14effeeb1a6ef63f",
+    "after": "11e4b5c0bee9c9aaa9ecb02e945b9ddcece8b4a734177404b2852bfb15bbc725",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-august-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-august-2024/index.html",
+    "check": "references",
+    "before": "df8ddadcf28e40de48668cb99d0c4a0ade5df26a20b9712fe3589ca64fc1b443",
+    "after": "17051573b42fa1e4bd0f11f27174b8e721cfe5c95a33b337539f9d09d8565f31",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-august-2024/index.html",
+    "check": "visible-text",
+    "before": "bb5d6a605e57fecdcf012bd06da4c61d82e06d21a37956199cc1e12e677bac19",
+    "after": "c038ac7d2b20612140ee5c764db1485289bbeff39c49174f1d1ee08abdf7f1a5",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-august-2025/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-august-2025/index.html",
+    "check": "references",
+    "before": "18bb75f625c0db3594c53b98cd55d799608e0327e0b5583839a364b00f022a26",
+    "after": "6f2519346df096d96d7d52613b20f36ad3a2286703831701fe20c4c5c8334924",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-august-2025/index.html",
+    "check": "visible-text",
+    "before": "35408813ded2c29662fb83be3b878d70dc37aa6cae54418b30ea8ea014f8d0fc",
+    "after": "3cae2f031e23d9b1b2803123ca904d5e1859eed188560c3251ecc264c41f3aea",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-december-2025/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-december-2025/index.html",
+    "check": "references",
+    "before": "d26de7b23cddcf7e528ba181776443688dca8f398c4ed6c48e7c480822782c84",
+    "after": "02e22787ba555d28ee3677b8a8a3791205ac11db64c9ca6e9002e37c925cdbd7",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-december-2025/index.html",
+    "check": "visible-text",
+    "before": "7d48ba6af332a95f7ebd0846f53958569dea5e592e68cf686a89a835533a4ad1",
+    "after": "e01e9310b922d933dbe7eadde81d0311333a9eb3fc19e684be9e49b32ba6a8fe",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-fall-2023/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-fall-2023/index.html",
+    "check": "references",
+    "before": "17a66aa549eabe2db395a84ccd50c95dbc539f5ef19c9e631303e9330fbb57e8",
+    "after": "f9ebce79bbdfb579dc5daa8c8e54cd2e6bc2f35d6e564dff1b1106e53b519a96",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-fall-2023/index.html",
+    "check": "visible-text",
+    "before": "45ee201faab98bf6190af9042edd30701cbc475c87a740b08320966aad858133",
+    "after": "9d5780b870a7429ff1bb9b77176a9783dea0848948c768836cdbc30bbae0b557",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-february-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-february-2024/index.html",
+    "check": "references",
+    "before": "d42b46b94a43dfcbf6f9cadae370d2563db042479166086f882d158151f2ce72",
+    "after": "0e9f2010fc8a7173bbafd895f3e5e22529cabf76ba106727273a6838741a4af8",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-february-2024/index.html",
+    "check": "visible-text",
+    "before": "dc39bcce65fa47733b91442519f9644e167c660528a6190742bbab8d06899027",
+    "after": "ae92858fc4670bf8f1f8c613147f7db998a7ef889c451726ca508655d8bc4477",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-february-2025/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-february-2025/index.html",
+    "check": "references",
+    "before": "588ca11f3dd6809cc2526333508ad4dea0e748e52d113c38e5c1fc8c3bfd7c7e",
+    "after": "847f8ff47088d74347806491a5c6d4c9005ae041ac8f92a76669f2c70d889d64",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-february-2025/index.html",
+    "check": "visible-text",
+    "before": "dc4678cae8aeda919508a84a82e48fdd22bc6f31477de2c0a5cc254b620c5054",
+    "after": "70d310034b425bfa83885822014c07610ffebdd400886ab419b0e5de26df4f2a",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-february-2026-2026-03-01/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-february-2026-2026-03-01/index.html",
+    "check": "references",
+    "before": "f172f6e38cfca2145220a29d4fcf15a143de2f8043a52c9e6b864f74c38628e6",
+    "after": "9142911201fa535966775efc5db988f67a801dda225c226e22cc385cfcd3f9cb",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-february-2026-2026-03-01/index.html",
+    "check": "visible-text",
+    "before": "e36ee5e0aac862f4a1fd374ce33ab4e60ede517fbde737a58654ea17d1708b8e",
+    "after": "c2ceed3076e82c17cc0fef0332fd36de29696169efbadb920f2a7b33d64cc115",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-january-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-january-2024/index.html",
+    "check": "references",
+    "before": "777b5ded4991be6c27bbe05b5a9e9ea95a4bb392034b88e9acf6f0c6638dd571",
+    "after": "c4585e3962e7c11d2955fe2a4304f4b8bba377cb832114672df92b103f0d8bd9",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-january-2024/index.html",
+    "check": "visible-text",
+    "before": "de91f91c0a897ea6cce4a106a78cae534601089fb0cdb649d5a7708d6e27a744",
+    "after": "a2576eb621ca50069ec0349b4f5e1aea410e92986fd8d10d2e5b021ee4b2401e",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-january-2026/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-january-2026/index.html",
+    "check": "references",
+    "before": "5602c6540cd32c2aec89c4495fcd0c5cd1e225f0bcdfe5b7d9921b4e53b9a639",
+    "after": "03c55ecfb621a57debf47047bfde092d91cf04f7a7855e94f30c63bb7926edbb",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-january-2026/index.html",
+    "check": "visible-text",
+    "before": "d07e058543a26f0501fcb6b74484c053147390d9e466473c7b193106b0ff0607",
+    "after": "d99f4ef9b035639121bf89d11d75d03474799a1b7b6d580c2b33ec800410cbae",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-july-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-july-2024/index.html",
+    "check": "references",
+    "before": "12f89c7506a643af474c12a02521d66bcacb38f97c3667693331b56679c3cc8f",
+    "after": "16b6db6d22c11a48b2986cbde10dedf8cc4dcc811931cb43e62ce908218e7afd",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-july-2024/index.html",
+    "check": "visible-text",
+    "before": "8b5a80c65bef264a4d7a2e7063063c40ed451735fe10925a0b917e72a67d83c8",
+    "after": "ea12f4b14700f033283404bd3f4dceb3cf166646173480a26cb5eb5ee08c55ec",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-june-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-june-2024/index.html",
+    "check": "references",
+    "before": "c2600e10ece2e8b987c211c22de3d8d9e69b2c9dc4ba566167f0fa29ac097e3a",
+    "after": "5fd2e69b71122a08993fcfb5aa765eda158ea2e331b162d8e1f1659b4dae3d72",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-june-2024/index.html",
+    "check": "visible-text",
+    "before": "a8ed3d3089bc9f1332dd72306d54b0cd7085e55222b4630fdef4bb9029303ea7",
+    "after": "995e3fef878348313ef32e9ae78a8febe0922401e2b493c718db5d26e6ee0253",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-june-2025/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-june-2025/index.html",
+    "check": "references",
+    "before": "d6cc0e57ec34ba0e9777dd6601427b31851d4a7bc777f684980e8edfa0c4926b",
+    "after": "f77b8a45c9b161b788ed3ac97110db43002f7972bcb669285b11d1ef7af4040f",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-june-2025/index.html",
+    "check": "visible-text",
+    "before": "9b790fc969181e3727c63bc655ee33f87db3506e91da68d3eb2d7a7394aa0d5a",
+    "after": "622969af1a77fa7a9f3ec1b59378d880ce6a26b2cd69d0028b14c419a0297af6",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-june-2026-2026-07-10/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-june-2026-2026-07-10/index.html",
+    "check": "references",
+    "before": "63967d208804c1538a4e201d7ae2a7ce4fefb65868f3f7fe15d121692888e299",
+    "after": "b1478f755c2f6e2250d98a81d9bd24a0eca83aca0453c86c204a12b5bf297db6",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-june-2026-2026-07-10/index.html",
+    "check": "visible-text",
+    "before": "fffe2efeee4be177873fba5ecb98c4b552d13c07de213f6861a88584994410c3",
+    "after": "936e48c6f073143c82b857f9f2ae2a76bed94a41a0a0c1f8c4b79aeb90d2d7f1",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-march-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-march-2024/index.html",
+    "check": "references",
+    "before": "54a21f0c3c0a4cbd6550619b029998f036b52c1f3c4aaa708b9468d3c2c199a3",
+    "after": "82fb0c096313d882dbd7af4f5d259f2f4139c5a0d8865308ca5aeb4902bc998b",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-march-2024/index.html",
+    "check": "visible-text",
+    "before": "e45705effc124e5066fb6c9299f8cae38ae8eb56b162f4ca9c9f8f06f21b068f",
+    "after": "db4f288a058a2078c49172abc85e556dd92fc31bff80c497c752799500a6fc34",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-march-2026-2026-06-01/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-march-2026-2026-06-01/index.html",
+    "check": "references",
+    "before": "0bac4241f58965fe5b4edeb57adca686f74e4237f1644947b965ba733b499283",
+    "after": "21877e003aafd67f79292634d9803f5b7344f07ff8eab91aee01fb06c0c52c02",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-march-2026-2026-06-01/index.html",
+    "check": "visible-text",
+    "before": "fec0ed0d72991a2736b950c36c21b4e0799b778b8cbedce049e9eb73ad53341e",
+    "after": "48ebcbddecc24b28a9b35c0b3366234bfab381dce1b32757469933418b80159b",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-may-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-may-2024/index.html",
+    "check": "references",
+    "before": "c693bdc90daa7847283e1eb57b82ce0b330427e6dd995045dc96e8a49ec51fd6",
+    "after": "7cc4d36736ab0256a853ab87d74d48da2e50cb67cdf1cab264e82dda094fbb1c",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-may-2024/index.html",
+    "check": "visible-text",
+    "before": "13eb55a3361d4a4cbda51440cfce43e35d57076099bebe2900cd9fe2ec2d3fb0",
+    "after": "6a1bca0a2c708536cd237669d3d3ce62065a77cf714d3cf390b38f18bfbc2d4e",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-may-2025/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-may-2025/index.html",
+    "check": "references",
+    "before": "2fd8686606b8d68ec3443022e4e50b052dc88ef64caf6280a47f4d3d74963e85",
+    "after": "b88b00a3620fb45539e4c7778ca87e419a64d0522a088a53c1dfa4144cd954bb",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-may-2025/index.html",
+    "check": "visible-text",
+    "before": "64155f1a9f41e42990bacd150fc14a24e94bd38448ff8f37008992e9aecf5966",
+    "after": "ddaa24b25b73eeb5a30212a8c33b8341990e77fd59338a0d711db3b99ea3b58e",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-may-2026-2026-06-01/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-may-2026-2026-06-01/index.html",
+    "check": "references",
+    "before": "5ea11115c7e5caee6330f9be7bc9510dc2226b1f5cd31847ec4a55c70662c8c4",
+    "after": "d7c2766ac8040b5b67a674035e32f84957d76725e233766f1c84fef1ab22af94",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-may-2026-2026-06-01/index.html",
+    "check": "visible-text",
+    "before": "5b303e4a645d5c91a0586690b7e8391b757e7a8777cc765f15e732986be8c64e",
+    "after": "6f70f18aa988f1aac889267c6b2146623327e7ff7932e3fa0c7c73867eeaccf2",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-november-2025/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-november-2025/index.html",
+    "check": "references",
+    "before": "1df218f558f4f4dc8b0d78a888dd49df888189c760f5af7d1f366bc86ce48787",
+    "after": "cf02cbe412f2f405823617d1556093d25462d4d4b68d0cf498a8bc80e65d4a5e",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-november-2025/index.html",
+    "check": "visible-text",
+    "before": "1986da1e0f8a0b9aafb922422d49f50c5b74fcf8f776aa6fdb42c379e63f8b54",
+    "after": "6e3ffea65349ba247e137bae05c65e017976784045b817f8fba23c64550326d3",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-october-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-october-2024/index.html",
+    "check": "references",
+    "before": "f321f1eee158d8491552748c2454c7519c86f2d6f9d04a656ab6b8b6f5b3da93",
+    "after": "95dcb0ef61ac58d1f24a2c1292c775ec503c51806620c8e05cebc8942ea7e410",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-october-2024/index.html",
+    "check": "visible-text",
+    "before": "11e7d42a410be06743d8a97edcb877b97569cf3cbf5673cf483f9721f8f47ad8",
+    "after": "a41f9819d8802c6ae310c423582f14c905d1518cd7509753ff12c29f255b1406",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-october-2025/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-october-2025/index.html",
+    "check": "references",
+    "before": "534d3fb4ba9aa436df1c545b2f1a27f88881760216ac21ac0822f79980aae6de",
+    "after": "4904e74173949445041dd2cdbd03fa9c16a6953bdeba6e5426a177d5cb802123",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-october-2025/index.html",
+    "check": "visible-text",
+    "before": "a5ffcb06493ee4826384e5b0111c457ea09279f55ee56f461a4713784b06d742",
+    "after": "a09277d02e28d155e14dddce70cbdf3097364b80761d34a973e134d1de787bde",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-september-2024/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-september-2024/index.html",
+    "check": "references",
+    "before": "c2a3c6519cfcb519ad677822d952b40dc2e01665cf27621ad5f8176ea9935949",
+    "after": "798a24f7a3490b703fde8054c2f97239abc292160a1c6b5008c4411f36c86573",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-september-2024/index.html",
+    "check": "visible-text",
+    "before": "d4456219dbff6adfd208bda39f449df026a80a12d72e4daa7e359196aea10547",
+    "after": "9110ed85694830da2e04f5f26b6c536b0019835feb324421ea5c1a6fb49c3398",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-september-2025/index.html",
+    "check": "forms",
+    "before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "after": "16721666564428d1dfe10a4d42ab5aa3f9353e48353cfe8ff3297af706a077e6",
+    "reason": "The inherited PR 04 collection response action adds the standard Webmention form; its endpoint, method, fields, and target match the immediate parent.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-september-2025/index.html",
+    "check": "references",
+    "before": "2f68104f5e3e5880955d3a819187d27f1b35b6888474335ffe75ebdf95deea28",
+    "after": "5e0c06639680b2de00c67bae492b1eabe5925ea5fb35de78b65626cddb7e9193",
+    "reason": "The inherited PR 04 response action adds only the Contact, Webmentions documentation, and inbox form references; the immediate-parent reference set matches.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
+  },
+  {
+    "path": "collections/playlists/crate-finds-september-2025/index.html",
+    "check": "visible-text",
+    "before": "2820fdf671de7a6b2af0fc8f6f626a645756a2dc3b2fcb734f916285e08a270c",
+    "after": "b94d3c5e6ffefd1126f36b901d277352e908c8484de9a428e32e6082ed97c645",
+    "reason": "The inherited PR 04 response action adds the prompt 'Send me a message or webmention'; the authored collection content is unchanged.",
+    "approved_by": "Pending owner review in PR12 (#3084)",
+    "ticket": "PR 04 shared actions"
   }
 ]
