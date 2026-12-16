@@ -12,7 +12,7 @@ python -m pip install -r test-scripts\redesign\requirements.txt
 python -m unittest discover -s test-scripts\redesign\tests -v
 python test-scripts\redesign\inventory.py --public <baseline_public> --baseline-sha <40-char-sha> --input-snapshot-sha <input-hash> --out test-scripts\redesign\fixtures.json
 python test-scripts\redesign\compare.py --baseline <baseline_public_one> --candidate <baseline_public_two> --report <artifact_dir>\b0-self.json
-python test-scripts\redesign\compare.py --baseline <exact_parent_public> --candidate <candidate_public> --report <artifact_dir>\immediate-parent.json
+python test-scripts\redesign\compare.py --baseline <exact_parent_public> --candidate <candidate_public> --exceptions test-scripts\redesign\parent-exceptions.json --report <artifact_dir>\immediate-parent.json
 python test-scripts\redesign\compare.py --baseline <baseline_public> --candidate <candidate_public> --exceptions test-scripts\redesign\exceptions.json --report <artifact_dir>\cumulative.json
 dotnet fsi test-scripts\test-content-details.fsx
 python test-scripts\redesign\content_details.py --public <candidate_public> --fixtures test-scripts\redesign\fixtures.json --report <artifact_dir>\content-details.json
@@ -41,11 +41,13 @@ one Respond action/target and one Webmention form on album and playlist details,
 grids, multi-asset media galleries, authored code, tables, and custom media blocks.
 
 The workflow builds the exact PR parent once and compares it with the candidate separately from
-the exception-free B0 self-check and the cumulative B0 comparison. Do not pass the cumulative
-`exceptions.json` to the parent comparison. Review raw parent differences first, then add only
-exact, reviewed parent-to-candidate exceptions when they are needed. The workflow records the
-baseline, parent, candidate checkout and source-tree hashes, generated-output hashes, and tool
-versions in the redesign evidence artifact.
+the exception-free B0 self-check and the cumulative B0 comparison. The parent comparison uses
+`parent-exceptions.json`; the cumulative B0 comparison uses `exceptions.json`. Keep these ledgers
+separate because their fingerprints come from different baselines, and include only exact,
+reviewed changes from the current PR in the parent ledger. CI allowances document implementation
+scope; they do not replace Luis's final exception review. The workflow records the baseline, parent,
+candidate checkout and source-tree hashes, generated-output hashes, and tool versions in the
+redesign evidence artifact.
 
 `memex_contract.py` compares the normalized graph JSON bytes and semantics, graph Turtle/JSON-LD,
 entry routes and types, authored entry content, provenance, backlinks, entities, and schemas. It

@@ -835,8 +835,8 @@
     "check": "references",
     "before": "a94dda86064bcf9be0224e7130c01607e018faa28974d9768c9766487c9c8d0e",
     "after": "e7ceb41df5ca3e25fc7e77cff161c1264673e07b3b8931bdd31a56e7cf43a96d",
-    "reason": "PR 08 changes only AI Memex presentation, controls, graph accessibility, and view chrome; graph/RDF/entity data, authored entries, routes, provenance, and schemas remain exact.",
-    "approved_by": "Desert Observatory redesign approval",
+    "reason": "PR 08 adds direct entry links for the keyboard-accessible graph list while retaining existing routes and relation targets. Final owner exception review remains pending.",
+    "approved_by": "Implementation scope only; owner review pending",
     "ticket": "PR 08 AI Memex presentation"
   },
   {
@@ -844,8 +844,8 @@
     "check": "bytes",
     "before": "34d8db5ce245d1dfd537cc829e1d9df44af827888b3049f9505738f92f127aed",
     "after": "fe2c28c26049c05ab74572ff027d30789abe7f78adff2fa5a5f586068e27f402",
-    "reason": "PR 08 restyles AI Memex presentation and controls without changing generated graph or entry data.",
-    "approved_by": "Desert Observatory redesign approval",
+    "reason": "PR 08 restyles the Memex index, detail pages, and graph while retaining the existing data contract. Final owner exception review remains pending.",
+    "approved_by": "Implementation scope only; owner review pending",
     "ticket": "PR 08 AI Memex presentation"
   },
   {
@@ -853,8 +853,8 @@
     "check": "bytes",
     "before": "a6971bf04d8d86bc7dedbfb8717e03eb073ae5ff3c53cc7d9c1c46b2eadbc1dd",
     "after": "4f0a0c626c9611af06c3fcf7260739769ea6cf8580d0a40cff52bfd958e15800",
-    "reason": "PR 08 restyles AI Memex presentation and controls without changing generated graph or entry data.",
-    "approved_by": "Desert Observatory redesign approval",
+    "reason": "PR 08 adds graph selection and entry navigation; the Memex contract and browser gate cover data, routes, and interactions. Final owner exception review remains pending.",
+    "approved_by": "Implementation scope only; owner review pending",
     "ticket": "PR 08 AI Memex presentation"
   },
   {
@@ -862,8 +862,8 @@
     "check": "visible-text",
     "before": "017d6589f6599910d8ad18a1e064a74bfa62b02b2ce57d7b313d61551f233ad2",
     "after": "0e03f220e66e5542ed844d6aa5691e371fb9d8186c0840aba9ab94d57943b4c4",
-    "reason": "PR 08 changes only AI Memex presentation and graph accessibility; graph/RDF/entity data, authored entries, routes, provenance, and schemas remain exact.",
-    "approved_by": "Desert Observatory redesign approval",
+    "reason": "Superseded by the refreshed PR 08 output fingerprint; final owner exception review remains pending.",
+    "approved_by": "Implementation scope only; owner review pending",
     "ticket": "PR 08 AI Memex presentation"
   },
   {
@@ -871,8 +871,28 @@
     "check": "visible-text",
     "before": "222724a4b8772968aa693fb4f1ce2c952e2423d58e4b59dd23ee7519da59042b",
     "after": "e479ea9c5fb3679a9e0196d0bfc37572ad67068764b9b47b981d788c9b16485a",
-    "reason": "PR 08 changes only AI Memex presentation and graph accessibility; graph/RDF/entity data, authored entries, routes, provenance, and schemas remain exact.",
-    "approved_by": "Desert Observatory redesign approval",
+    "reason": "Superseded by the refreshed PR 08 output fingerprint; final owner exception review remains pending.",
+    "approved_by": "Implementation scope only; owner review pending",
     "ticket": "PR 08 AI Memex presentation"
+  },
+  {
+    "path": "resources/ai-memex/graph/index.html",
+    "check": "visible-text",
+    "before": "017d6589f6599910d8ad18a1e064a74bfa62b02b2ce57d7b313d61551f233ad2",
+    "after": "5c4119ec9afbbccb59f23e60384e21c6985fbd77ee5b12c9b3a83b6a84890d07",
+    "reason": "PR 08 adds graph controls, relationship counts, and a keyboard-friendly entry list; the Memex contract verifies graph data and routes. Final owner exception review remains pending.",
+    "approved_by": "Implementation scope only; owner review pending",
+    "ticket": "PR 08 AI Memex presentation",
+    "supersedes": "0e03f220e66e5542ed844d6aa5691e371fb9d8186c0840aba9ab94d57943b4c4"
+  },
+  {
+    "path": "resources/ai-memex/index.html",
+    "check": "visible-text",
+    "before": "ebbaea6c3e41805f8bbc267386f9d124d1cd52adf5cfc3c0af7943f13aeeb93d",
+    "after": "f69d3b866cf91a947d1cf54a6d314421e13f3d570eda47a61b8b784809307d6e",
+    "reason": "PR 08 restyles the Memex index and adds actual search and type filters; authored entries and provenance remain unchanged. Final owner exception review remains pending.",
+    "approved_by": "Implementation scope only; owner review pending",
+    "ticket": "PR 08 AI Memex presentation",
+    "supersedes": "e479ea9c5fb3679a9e0196d0bfc37572ad67068764b9b47b981d788c9b16485a"
   }
 ]
