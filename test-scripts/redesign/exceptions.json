@@ -912,6 +912,15 @@
     "ticket": "PR 08 AI Memex presentation"
   },
   {
+    "path": "resources/ai-memex/graph/index.html",
+    "check": "visible-text",
+    "before": "017d6589f6599910d8ad18a1e064a74bfa62b02b2ce57d7b313d61551f233ad2",
+    "after": "66a4cdf6bd0c141d4fd265dbf08e4133afefd2f66a413a81b8b2877e63b8b375",
+    "reason": "PR 08 orders the keyboard-friendly graph list by ordinal node ID for stable display; graph data and routes remain unchanged. Final owner exception review remains pending.",
+    "approved_by": "Implementation scope only; owner review pending",
+    "ticket": "PR 08 AI Memex presentation"
+  },
+  {
     "path": "resources/ai-memex/index.html",
     "check": "visible-text",
     "before": "3f70cf284d5014f89ce6bfeeb8491e753d5ed94dd8f1f2c543e51dd1b72cf19f",
