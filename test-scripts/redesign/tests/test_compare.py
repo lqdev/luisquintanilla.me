@@ -16,6 +16,7 @@ from compare import (
     first_difference,
     inspect_file,
     main,
+    inspect_html,
 )
 
 
@@ -271,6 +272,44 @@ class CompareTests(unittest.TestCase):
         self.assertIn(
             "visible-text",
             [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
+    def test_memex_index_visible_text_normalizes_date_ties_only(self):
+        first = (
+            '<li><a href="/resources/ai-memex/z-entry/">Z entry</a> · Jan 02, 2026</li>'
+            '<li><a href="/resources/ai-memex/a-entry/">A entry</a> · Jan 02, 2026</li>'
+            '<li><a href="/resources/ai-memex/older/">Older entry</a> · Jan 01, 2026</li>'
+        )
+        reversed_items = (
+            '<li><a href="/resources/ai-memex/older/">Older entry</a> · Jan 01, 2026</li>'
+            '<li><a href="/resources/ai-memex/a-entry/">A entry</a> · Jan 02, 2026</li>'
+            '<li><a href="/resources/ai-memex/z-entry/">Z entry</a> · Jan 02, 2026</li>'
+        )
+
+        def visible_text(items, path="resources/ai-memex/index.html"):
+            html = f'<html><body><ul class="ai-memex-list">{items}</ul></body></html>'
+            return inspect_html(html.encode(), path)["visible-text"]
+
+        self.assertEqual(visible_text(first), visible_text(reversed_items))
+        changed_content = reversed_items.replace("A entry", "Changed entry")
+        self.assertNotEqual(visible_text(first), visible_text(changed_content))
+
+        redesigned = (
+            '<li><time datetime="2026-01-02">Jan 02, 2026</time>'
+            '<a href="/resources/ai-memex/z-entry/">Z entry</a></li>'
+            '<li><time datetime="2026-01-02">Jan 02, 2026</time>'
+            '<a href="/resources/ai-memex/a-entry/">A entry</a></li>'
+        )
+        redesigned_reversed = (
+            '<li><time datetime="2026-01-02">Jan 02, 2026</time>'
+            '<a href="/resources/ai-memex/a-entry/">A entry</a></li>'
+            '<li><time datetime="2026-01-02">Jan 02, 2026</time>'
+            '<a href="/resources/ai-memex/z-entry/">Z entry</a></li>'
+        )
+        self.assertEqual(visible_text(redesigned), visible_text(redesigned_reversed))
+        self.assertNotEqual(
+            visible_text(first, "notes/index.html"),
+            visible_text(reversed_items, "notes/index.html"),
         )
 
     def test_valid_per_page_qr_bytes_are_allowed(self):

@@ -212,6 +212,17 @@ let private aiMemexTypeOrder entryType =
     | _ -> 5
 
 let aiMemexView (entries: AiMemex array) (collectionJsonLd: string) =
+    let publishedDate (entry: AiMemex) =
+        if not (String.IsNullOrEmpty(entry.Metadata.PublishedDate)) then
+            DateTimeOffset.Parse(entry.Metadata.PublishedDate).Date
+        else
+            DateTime.MinValue
+    let displayEntries =
+        entries
+        |> Array.sortWith (fun left right ->
+            let dateOrder = compare (publishedDate right) (publishedDate left)
+            if dateOrder <> 0 then dateOrder
+            else StringComparer.Ordinal.Compare(left.FileName, right.FileName))
     let entryTypes =
         entries
         |> Array.countBy (fun entry -> entry.Metadata.EntryType)
@@ -282,7 +293,7 @@ let aiMemexView (entries: AiMemex array) (collectionJsonLd: string) =
             _class "ai-memex-list"
             attr "data-total-entries" (string entries.Length)
         ] [
-            for entry in entries do
+            for entry in displayEntries do
                 li [
                     _class "ai-memex-list-item"
                     attr "data-entry-type" entry.Metadata.EntryType
@@ -339,6 +350,12 @@ let aiMemexView (entries: AiMemex array) (collectionJsonLd: string) =
     ]
 
 let aiMemexGraphView (graph: KnowledgeGraph.KnowledgeGraph) =
+    let graphListNodes =
+        graph.Nodes
+        |> Array.sortWith (fun left right ->
+            let titleOrder = StringComparer.OrdinalIgnoreCase.Compare(left.Title, right.Title)
+            if titleOrder <> 0 then titleOrder
+            else StringComparer.Ordinal.Compare(left.Id, right.Id))
     let entryTypes =
         graph.Nodes
         |> Array.map (fun node -> node.EntryType)
@@ -440,7 +457,7 @@ let aiMemexGraphView (graph: KnowledgeGraph.KnowledgeGraph) =
             summary [] [ Text $"Keyboard-friendly entry list ({graph.Nodes.Length})" ]
             p [] [ Text "Every graph entry is available as a link. Relationship counts come from graph.json." ]
             ul [ _class "ai-memex-graph-list" ] [
-                for node in graph.Nodes do
+                for node in graphListNodes do
                     li [
                         attr "data-node-id" node.Id
                         attr "data-entry-type" node.EntryType

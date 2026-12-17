@@ -7,6 +7,7 @@ import json
 import re
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -226,10 +227,27 @@ def main():
         "html.parser",
     )
     index_items = index.select("#memex-entry-list [data-entry-type]")
-    index_routes = sorted(
-        link.get("href")
-        for link in index.select("#memex-entry-list .ai-memex-card-title a[href]")
+
+    def index_route(item):
+        link = item.select_one(".ai-memex-card-title a[href]")
+        return link.get("href", "") if link else ""
+
+    def index_date(item):
+        time = item.select_one("time[datetime]")
+        if not time:
+            return datetime.min.date()
+        return datetime.fromisoformat(time["datetime"].replace("Z", "+00:00")).date()
+
+    expected_index_order = sorted(index_items, key=index_route)
+    expected_index_order.sort(key=index_date, reverse=True)
+    require(
+        [index_route(item) for item in index_items]
+        == [index_route(item) for item in expected_index_order],
+        failures,
+        "index-order",
+        "Memex entries must sort by published date descending, then route ascending",
     )
+    index_routes = sorted(index_route(item) for item in index_items)
     index_types = Counter(item.get("data-entry-type") for item in index_items)
     filter_types = {
         button.get("data-filter")
