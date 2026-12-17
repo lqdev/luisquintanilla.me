@@ -212,17 +212,6 @@ let private aiMemexTypeOrder entryType =
     | _ -> 5
 
 let aiMemexView (entries: AiMemex array) (collectionJsonLd: string) =
-    let publishedDate (entry: AiMemex) =
-        if not (String.IsNullOrEmpty(entry.Metadata.PublishedDate)) then
-            DateTimeOffset.Parse(entry.Metadata.PublishedDate).Date
-        else
-            DateTime.MinValue
-    let displayEntries =
-        entries
-        |> Array.sortWith (fun left right ->
-            let dateOrder = compare (publishedDate right) (publishedDate left)
-            if dateOrder <> 0 then dateOrder
-            else StringComparer.Ordinal.Compare(left.FileName, right.FileName))
     let entryTypes =
         entries
         |> Array.countBy (fun entry -> entry.Metadata.EntryType)
@@ -293,7 +282,7 @@ let aiMemexView (entries: AiMemex array) (collectionJsonLd: string) =
             _class "ai-memex-list"
             attr "data-total-entries" (string entries.Length)
         ] [
-            for entry in displayEntries do
+            for entry in entries do
                 li [
                     _class "ai-memex-list-item"
                     attr "data-entry-type" entry.Metadata.EntryType
@@ -352,10 +341,7 @@ let aiMemexView (entries: AiMemex array) (collectionJsonLd: string) =
 let aiMemexGraphView (graph: KnowledgeGraph.KnowledgeGraph) =
     let graphListNodes =
         graph.Nodes
-        |> Array.sortWith (fun left right ->
-            let titleOrder = StringComparer.OrdinalIgnoreCase.Compare(left.Title, right.Title)
-            if titleOrder <> 0 then titleOrder
-            else StringComparer.Ordinal.Compare(left.Id, right.Id))
+        |> Array.sortWith (fun left right -> StringComparer.Ordinal.Compare(left.Id, right.Id))
     let entryTypes =
         graph.Nodes
         |> Array.map (fun node -> node.EntryType)

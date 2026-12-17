@@ -27,20 +27,11 @@
     "ticket": "PR 08 AI Memex presentation"
   },
   {
-    "path": "resources/ai-memex/graph/index.html",
-    "check": "visible-text",
-    "before": "017d6589f6599910d8ad18a1e064a74bfa62b02b2ce57d7b313d61551f233ad2",
-    "after": "01f2c840f0581aab0b65255c187d260e6a78c57b0b9700d22e29e48354adb40e",
-    "reason": "PR 08 adds graph controls, relationship counts, and a keyboard-friendly entry list; rendering is now deterministic by title and ID, while Memex data and routes remain unchanged. Final owner exception review remains pending.",
-    "approved_by": "Implementation scope only; owner review pending",
-    "ticket": "PR 08 AI Memex presentation"
-  },
-  {
     "path": "resources/ai-memex/index.html",
     "check": "visible-text",
     "before": "3f70cf284d5014f89ce6bfeeb8491e753d5ed94dd8f1f2c543e51dd1b72cf19f",
     "after": "6ede312b6b80b9ff8a22cbfdc0c8e0d687e1caadf03e3351512b4cbb81a706f8",
-    "reason": "PR 08 restyles the Memex index and adds actual search and type filters; entries now sort by displayed publication date then route, while authored entries and provenance remain unchanged. Final owner exception review remains pending.",
+    "reason": "PR 08 restyles the Memex index and adds actual search and type filters; authored entries and provenance remain unchanged. Final owner exception review remains pending.",
     "approved_by": "Implementation scope only; owner review pending",
     "ticket": "PR 08 AI Memex presentation"
   }

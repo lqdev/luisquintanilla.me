@@ -7,7 +7,7 @@ import json
 import re
 import sys
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -234,9 +234,17 @@ def main():
 
     def index_date(item):
         time = item.select_one("time[datetime]")
-        if not time:
-            return datetime.min.date()
-        return datetime.fromisoformat(time["datetime"].replace("Z", "+00:00")).date()
+        if time:
+            return datetime.fromisoformat(time["datetime"].replace("Z", "+00:00"))
+        detail = BeautifulSoup(
+            route_path(args.candidate, index_route(item)).read_text(encoding="utf-8"),
+            "html.parser",
+        )
+        for selector in (".dt-published[datetime]", ".dt-updated[datetime]"):
+            time = detail.select_one(selector)
+            if time:
+                return datetime.fromisoformat(time["datetime"].replace("Z", "+00:00"))
+        return datetime.min.replace(tzinfo=timezone.utc)
 
     expected_index_order = sorted(index_items, key=index_route)
     expected_index_order.sort(key=index_date, reverse=True)
@@ -245,7 +253,14 @@ def main():
         == [index_route(item) for item in expected_index_order],
         failures,
         "index-order",
-        "Memex entries must sort by published date descending, then route ascending",
+        "Memex entries must sort by published or updated timestamp descending, then route ascending",
+    )
+    index_date_counts = Counter(index_date(item) for item in index_items)
+    require(
+        any(count > 1 for count in index_date_counts.values()),
+        failures,
+        "index-tied-dates",
+        "index ordering regression must exercise at least one tied publication timestamp",
     )
     index_routes = sorted(index_route(item) for item in index_items)
     index_types = Counter(item.get("data-entry-type") for item in index_items)
@@ -270,11 +285,18 @@ def main():
         "html.parser",
     )
     graph_list = graph_page.select("#memex-graph-list [data-node-id]")
+    graph_list_ids = [item.get("data-node-id") for item in graph_list]
     legend_types = {
         item.get("data-entry-type")
         for item in graph_page.select(".ai-memex-graph-legend-item[data-entry-type]")
     }
     require(len(graph_list) == len(nodes), failures, "graph-list-count", "graph list does not include every node")
+    require(
+        graph_list_ids == sorted(node.get("id") for node in nodes),
+        failures,
+        "graph-list-order",
+        "keyboard-friendly graph list must use ordinal node ID order",
+    )
     require(
         sorted(link.get("href") for link in graph_page.select("#memex-graph-list a[href]")) == expected_routes,
         failures,
