@@ -912,61 +912,12 @@
     "ticket": "PR 08 AI Memex presentation"
   },
   {
-    "path": "resources/ai-memex/graph/index.html",
-    "check": "visible-text",
-    "before": "017d6589f6599910d8ad18a1e064a74bfa62b02b2ce57d7b313d61551f233ad2",
-    "after": "0e03f220e66e5542ed844d6aa5691e371fb9d8186c0840aba9ab94d57943b4c4",
-    "reason": "Superseded by the refreshed PR 08 output fingerprint; final owner exception review remains pending.",
-    "approved_by": "Implementation scope only; owner review pending",
-    "ticket": "PR 08 AI Memex presentation"
-  },
-  {
-    "path": "resources/ai-memex/index.html",
-    "check": "visible-text",
-    "before": "222724a4b8772968aa693fb4f1ce2c952e2423d58e4b59dd23ee7519da59042b",
-    "after": "e479ea9c5fb3679a9e0196d0bfc37572ad67068764b9b47b981d788c9b16485a",
-    "reason": "Superseded by the refreshed PR 08 output fingerprint; final owner exception review remains pending.",
-    "approved_by": "Implementation scope only; owner review pending",
-    "ticket": "PR 08 AI Memex presentation"
-  },
-  {
-    "path": "resources/ai-memex/graph/index.html",
-    "check": "visible-text",
-    "before": "017d6589f6599910d8ad18a1e064a74bfa62b02b2ce57d7b313d61551f233ad2",
-    "after": "5c4119ec9afbbccb59f23e60384e21c6985fbd77ee5b12c9b3a83b6a84890d07",
-    "reason": "PR 08 adds graph controls, relationship counts, and a keyboard-friendly entry list; the Memex contract verifies graph data and routes. Final owner exception review remains pending.",
-    "approved_by": "Implementation scope only; owner review pending",
-    "ticket": "PR 08 AI Memex presentation",
-    "supersedes": "0e03f220e66e5542ed844d6aa5691e371fb9d8186c0840aba9ab94d57943b4c4"
-  },
-  {
-    "path": "resources/ai-memex/index.html",
-    "check": "visible-text",
-    "before": "ebbaea6c3e41805f8bbc267386f9d124d1cd52adf5cfc3c0af7943f13aeeb93d",
-    "after": "f69d3b866cf91a947d1cf54a6d314421e13f3d570eda47a61b8b784809307d6e",
-    "reason": "PR 08 restyles the Memex index and adds actual search and type filters; authored entries and provenance remain unchanged. Final owner exception review remains pending.",
-    "approved_by": "Implementation scope only; owner review pending",
-    "ticket": "PR 08 AI Memex presentation",
-    "supersedes": "e479ea9c5fb3679a9e0196d0bfc37572ad67068764b9b47b981d788c9b16485a"
-  },
-  {
-    "path": "resources/ai-memex/graph/index.html",
-    "check": "visible-text",
-    "before": "017d6589f6599910d8ad18a1e064a74bfa62b02b2ce57d7b313d61551f233ad2",
-    "after": "01f2c840f0581aab0b65255c187d260e6a78c57b0b9700d22e29e48354adb40e",
-    "reason": "PR 08 adds graph controls, relationship counts, and a keyboard-friendly entry list; rendering is now deterministic by title and ID, while Memex data and routes remain unchanged. Final owner exception review remains pending.",
-    "approved_by": "Implementation scope only; owner review pending",
-    "ticket": "PR 08 AI Memex presentation",
-    "supersedes": "5c4119ec9afbbccb59f23e60384e21c6985fbd77ee5b12c9b3a83b6a84890d07"
-  },
-  {
     "path": "resources/ai-memex/index.html",
     "check": "visible-text",
     "before": "3f70cf284d5014f89ce6bfeeb8491e753d5ed94dd8f1f2c543e51dd1b72cf19f",
     "after": "6ede312b6b80b9ff8a22cbfdc0c8e0d687e1caadf03e3351512b4cbb81a706f8",
-    "reason": "PR 08 restyles the Memex index and adds actual search and type filters; entries now sort by displayed publication date then route, while authored entries and provenance remain unchanged. Final owner exception review remains pending.",
+    "reason": "PR 08 restyles the Memex index and adds actual search and type filters; authored entries and provenance remain unchanged. Final owner exception review remains pending.",
     "approved_by": "Implementation scope only; owner review pending",
-    "ticket": "PR 08 AI Memex presentation",
-    "supersedes": "f69d3b866cf91a947d1cf54a6d314421e13f3d570eda47a61b8b784809307d6e"
+    "ticket": "PR 08 AI Memex presentation"
   }
 ]

@@ -62,7 +62,8 @@ redesign evidence artifact.
 
 `memex_contract.py` compares the normalized graph JSON bytes and semantics, graph Turtle/JSON-LD,
 entry routes and types, authored entry content, provenance, backlinks, entities, and schemas. It
-also checks generated index filters and the graph's no-JavaScript list.
+also checks newest-first index ordering with an ordinal route tie-break, generated index filters,
+and ordinal node ID ordering in the graph's no-JavaScript list.
 
 `browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
 reports Chromium, Firefox, and WebKit independently. It checks the shared toolbar on each content
