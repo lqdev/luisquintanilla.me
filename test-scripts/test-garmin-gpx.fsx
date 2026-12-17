@@ -9,6 +9,7 @@
 
 open System
 open System.IO
+open System.Text.Json
 open System.Xml.Linq
 
 let repoRoot =
@@ -18,6 +19,8 @@ let repoRoot =
 let gpxPath =
     Path.Combine(repoRoot, "_public", "collections", "travel",
                  "chicago-favorites", "chicago-favorites-garmin.gpx")
+let sourcePath =
+    Path.Combine(repoRoot, "Data", "chicago-favorites.json")
 
 if not (File.Exists gpxPath) then
     eprintfn "❌ Garmin GPX not found at %s — run `dotnet run` first." gpxPath
@@ -49,8 +52,10 @@ match doc with
         (let a = root.Attribute(XName.Get "creator") in a <> null && not (String.IsNullOrWhiteSpace a.Value))
 
     let waypoints = root.Elements(gpxNs + "wpt") |> Seq.toList
-    assertTrue "Chicago favorites produces 18 waypoints (per spec DoD)"
-        (waypoints.Length = 18)
+    use source = JsonDocument.Parse(File.ReadAllText sourcePath)
+    let expectedWaypoints = source.RootElement.GetProperty("places").GetArrayLength()
+    assertTrue "Chicago favorites produces one waypoint per source place"
+        (waypoints.Length = expectedWaypoints)
 
     // 2. Forbidden output elements absent
     let forbidden = ["metadata"; "desc"; "cmt"; "sym"; "type"; "extensions";
