@@ -643,10 +643,7 @@ async function main() {
 
           if (site === "candidate") {
             try {
-              for (const route of [
-                config.routes.home,
-                config.routes.presentations,
-              ]) {
+              for (const route of [config.routes.home, "/about/"]) {
                 await presentationPage.goto(`${server.origin}${route}`, {
                   waitUntil: "load",
                   timeout: 30_000,
@@ -660,9 +657,25 @@ async function main() {
                 );
                 if (leakedAssets.length) {
                   throw new Error(
-                    `Reveal assets leaked outside player page ${route}: ${leakedAssets}`,
+                    `Reveal assets leaked onto default-layout page ${route}: ${leakedAssets}`,
                   );
                 }
+              }
+              await presentationPage.goto(
+                `${server.origin}${config.routes.presentations}`,
+                { waitUntil: "load", timeout: 30_000 },
+              );
+              const indexedAssets = await presentationPage.evaluate(() =>
+                Array.from(
+                  document.querySelectorAll(
+                    'link[href*="/revealjs/"],script[src*="/revealjs/"],link[href$="/presentation-layouts.css"]',
+                  ),
+                ).map((node) => node.getAttribute("href") ?? node.getAttribute("src")),
+              );
+              if (!indexedAssets.length) {
+                throw new Error(
+                  `Reveal assets are missing from the indexed route ${config.routes.presentations}`,
+                );
               }
               addResult({
                 site,
