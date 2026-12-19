@@ -259,17 +259,17 @@ module Layouts
         ]
 
     let defaultLayout (pageTitle:string) (content:string) =
-        layoutCore true [] (defaultPageMetadata pageTitle) pageTitle content
+        layoutCore false [] (defaultPageMetadata pageTitle) pageTitle content
 
     /// defaultLayout with extra per-page <head> nodes injected.
     let defaultLayoutWithHead (extraHead: XmlNode list) (pageTitle:string) (content:string) =
-        layoutCore true extraHead (defaultPageMetadata pageTitle) pageTitle content
+        layoutCore false extraHead (defaultPageMetadata pageTitle) pageTitle content
 
     let defaultLayoutAt (metadata: PageMetadata) (pageTitle:string) (content:string) =
-        layoutCore true [] metadata pageTitle content
+        layoutCore false [] metadata pageTitle content
 
     let defaultLayoutWithHeadAt (extraHead: XmlNode list) (metadata: PageMetadata) (pageTitle:string) (content:string) =
-        layoutCore true extraHead metadata pageTitle content
+        layoutCore false extraHead metadata pageTitle content
 
     // Kept as the indexed-site layout for callers that share the historic key.
     // B0 includes the Reveal.js bundle on indexed pages too; preserve that scope.
