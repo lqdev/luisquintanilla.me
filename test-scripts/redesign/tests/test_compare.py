@@ -1,5 +1,6 @@
 import contextlib
 import io
+import hashlib
 import json
 import sys
 import tempfile
@@ -12,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from compare import (
     canonical,
     compare,
+    digest,
     digest as original_digest,
     first_difference,
     inspect_file,
@@ -558,25 +560,59 @@ class CompareTests(unittest.TestCase):
         )
         self.assertEqual(self.run_compare()["status"], "PASS")
 
-    def test_auto_approved_shared_asset_exception_is_consumed(self):
+    def test_unused_shared_asset_exception_is_rejected(self):
+        fingerprints = {
+            "before": digest(hashlib.sha256(b"old").hexdigest()),
+            "after": digest(hashlib.sha256(b"new").hexdigest()),
+        }
+        for relative in (
+            Path("assets/css/custom/main.css"),
+            Path("assets/js/share.js"),
+        ):
+            with self.subTest(path=relative):
+                for root in (self.base, self.candidate):
+                    asset = root / relative
+                    asset.parent.mkdir(parents=True, exist_ok=True)
+                    asset.write_bytes(b"same")
+                exception = {
+                    "path": relative.as_posix(),
+                    "check": "bytes",
+                    **fingerprints,
+                    "reason": "An unused legacy hash must remain visible.",
+                    "approved_by": "test owner",
+                    "ticket": "test",
+                }
+                report = self.run_compare([exception])
+                self.assertIn(
+                    ("unused-exception", relative.as_posix()),
+                    [
+                        (failure["check"], failure["path"])
+                        for failure in report["failures"]
+                    ],
+                )
+
+    def test_exact_shared_asset_exception_is_consumed(self):
         relative = Path("assets/css/custom/main.css")
+        before = b"before"
+        after = b"after"
         for root in (self.base, self.candidate):
-            asset = root / relative
-            asset.parent.mkdir(parents=True, exist_ok=True)
-            asset.write_bytes(b"same")
+            (root / relative).parent.mkdir(parents=True, exist_ok=True)
+        (self.base / relative).write_bytes(before)
+        (self.candidate / relative).write_bytes(after)
         exception = {
             "path": relative.as_posix(),
             "check": "bytes",
-            "before": "baseline",
-            "after": "candidate",
-            "reason": "Legacy hash remains recorded for the cumulative shell change.",
-            "approved_by": "Desert Observatory redesign approval",
-            "ticket": "PR 02 shell",
+            "before": digest(hashlib.sha256(before).hexdigest()),
+            "after": digest(hashlib.sha256(after).hexdigest()),
+            "reason": "The exact shared-shell asset delta is approved.",
+            "approved_by": "test owner",
+            "ticket": "test",
         }
         report = self.run_compare([exception])
-        self.assertNotIn(
-            "unused-exception",
-            [failure["check"] for failure in report["failures"]],
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(
+            [(difference["path"], difference["check"]) for difference in report["approved_differences"]],
+            [(relative.as_posix(), "bytes")],
         )
 
     def test_authored_body_preserves_preformatted_content(self):
