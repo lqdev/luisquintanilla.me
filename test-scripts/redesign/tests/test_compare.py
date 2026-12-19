@@ -12,7 +12,6 @@ from compare import (
     PROFILE_BASELINE_REFERENCES,
     compare,
     inspect_html,
-    normalize_reveal_asset_scope,
 )
 
 
@@ -372,17 +371,7 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
-    def test_non_player_reveal_assets_are_normalized_as_scoped(self):
-        references = [
-            ["link", {"href": "/lib/revealjs/dist/reveal.css"}],
-            ["a", {"href": "/about/"}],
-        ]
-        self.assertEqual(
-            normalize_reveal_asset_scope("posts/example/index.html", "references", references),
-            [["a", {"href": "/about/" }]],
-        )
-
-    def test_compare_accepts_removed_non_player_reveal_assets(self):
+    def test_removed_reveal_assets_are_reported_by_all_comparison_checks(self):
         (self.base / "index.html").write_text(
             HTML.replace(
                 "</head>",
@@ -390,9 +379,9 @@ class CompareTests(unittest.TestCase):
             )
         )
         report = self.run_compare()
-        self.assertEqual(
-            report["status"],
-            "PASS",
+        failures = {failure["check"] for failure in report["failures"]}
+        self.assertTrue(
+            {"head-links", "microformats", "references", "relations"} <= failures,
             report["failures"],
         )
 
@@ -404,46 +393,6 @@ class CompareTests(unittest.TestCase):
             )
         )
         self.assertEqual(self.run_compare()["status"], "PASS")
-
-    def test_player_reveal_assets_remain_protected(self):
-        references = [
-            ["link", {"href": "/lib/revealjs/dist/reveal.css"}],
-        ]
-        self.assertEqual(
-            normalize_reveal_asset_scope(
-                "resources/presentations/example/index.html",
-                "references",
-                references,
-            ),
-            references,
-        )
-
-    def test_non_player_reveal_microformats_are_normalized_as_scoped(self):
-        microformats = {
-            "rel-urls": {
-                "https://lqdev.me/lib/revealjs/dist/reveal.css": {
-                    "rels": ["stylesheet"]
-                },
-                "https://lqdev.me/about/": {"rels": ["canonical"]},
-            },
-            "rels": {
-                "stylesheet": [
-                    "https://lqdev.me/lib/revealjs/dist/reveal.css",
-                ],
-                "canonical": ["https://lqdev.me/about/"],
-            },
-        }
-        self.assertEqual(
-            normalize_reveal_asset_scope("index.html", "microformats", microformats),
-            {
-                "rel-urls": {
-                    "https://lqdev.me/about/": {"rels": ["canonical"]},
-                },
-                "rels": {
-                    "canonical": ["https://lqdev.me/about/"],
-                },
-            },
-        )
 
     def test_rss_full_content(self):
         (self.candidate / "blog.rss").write_text(
@@ -478,6 +427,21 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(self.run_compare([exception])["status"], "PASS")
         (self.candidate / "avatar.png").write_bytes(b"unexpected")
         self.assertEqual(self.run_compare([exception])["status"], "FAIL")
+
+    def test_duplicate_exact_exceptions_are_rejected(self):
+        (self.candidate / "avatar.png").write_bytes(b"new")
+        report = self.run_compare()
+        failure = next(
+            item for item in report["failures"] if item["path"] == "avatar.png"
+        )
+        exception = {
+            key: failure[key] for key in ("path", "check", "before", "after")
+        }
+        exception.update(
+            reason="approved bytes", approved_by="test owner", ticket="test"
+        )
+        with self.assertRaisesRegex(ValueError, "Duplicate exception"):
+            self.run_compare([exception, exception])
 
     def test_new_path_reported(self):
         (self.candidate / "design.html").write_text(HTML)

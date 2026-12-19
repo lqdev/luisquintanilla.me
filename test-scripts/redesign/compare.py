@@ -516,48 +516,6 @@ def normalize_volatile(path, check, value):
     return value, values
 
 
-def normalize_reveal_asset_scope(path, check, value):
-    if check not in ("head-links", "microformats", "references", "relations"):
-        return value
-    is_presentation_detail = (
-        path.startswith("resources/presentations/")
-        and path != "resources/presentations/index.html"
-    )
-    if is_presentation_detail:
-        return value
-
-    def is_reveal_asset(reference):
-        reference = str(reference).lower()
-        return "/revealjs/" in reference or reference.endswith(
-            "/presentation-layouts.css"
-        )
-
-    if check == "microformats":
-        normalized = json.loads(json.dumps(value or {}))
-        rel_urls = normalized.get("rel-urls", {})
-        normalized["rel-urls"] = {
-            url: record
-            for url, record in rel_urls.items()
-            if not is_reveal_asset(url)
-        }
-        normalized_relations = {
-            relation: [url for url in urls if not is_reveal_asset(url)]
-            for relation, urls in normalized.get("rels", {}).items()
-        }
-        normalized["rels"] = {
-            relation: urls
-            for relation, urls in normalized_relations.items()
-            if urls
-        }
-        return normalized
-
-    return [
-        reference
-        for reference in (value or [])
-        if not any(is_reveal_asset(attribute) for attribute in reference[1].values())
-    ]
-
-
 def compare(base, candidate, exceptions):
     before = files(base)
     after = files(candidate)
@@ -772,12 +730,6 @@ def compare(base, candidate, exceptions):
             )
             new_normalized, new_volatile = normalize_volatile(
                 relative, check, new_value
-            )
-            old_normalized = normalize_reveal_asset_scope(
-                relative, check, old_normalized
-            )
-            new_normalized = normalize_reveal_asset_scope(
-                relative, check, new_normalized
             )
             if (
                 old_volatile

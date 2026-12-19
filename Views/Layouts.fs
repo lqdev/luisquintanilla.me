@@ -148,7 +148,8 @@ module Layouts
     // Core site layout. `includeReveal` adds the Reveal.js presentation assets (CSS in head,
     // scripts + init in body); everything else is shared. Both variants emit the same
     // `<meta name="robots" content="nosnippet">` — nosnippet permits indexing but suppresses
-    // search-result snippets; the only real difference between the two is the Reveal.js bundle.
+    // search-result snippets. Keep Reveal.js asset scope site-wide to match the pinned B0 output;
+    // narrowing it changes references and rel metadata across many non-presentation pages.
     let private layoutCore (includeReveal: bool) (extraHead: XmlNode list) (metadata: PageMetadata) (pageTitle:string) (content:string) =
         html [_lang "en"] [
             head [] [
@@ -258,33 +259,32 @@ module Layouts
         ]
 
     let defaultLayout (pageTitle:string) (content:string) =
-        layoutCore false [] (defaultPageMetadata pageTitle) pageTitle content
+        layoutCore true [] (defaultPageMetadata pageTitle) pageTitle content
 
     /// defaultLayout with extra per-page <head> nodes injected.
     let defaultLayoutWithHead (extraHead: XmlNode list) (pageTitle:string) (content:string) =
-        layoutCore false extraHead (defaultPageMetadata pageTitle) pageTitle content
+        layoutCore true extraHead (defaultPageMetadata pageTitle) pageTitle content
 
     let defaultLayoutAt (metadata: PageMetadata) (pageTitle:string) (content:string) =
-        layoutCore false [] metadata pageTitle content
+        layoutCore true [] metadata pageTitle content
 
     let defaultLayoutWithHeadAt (extraHead: XmlNode list) (metadata: PageMetadata) (pageTitle:string) (content:string) =
-        layoutCore false extraHead metadata pageTitle content
+        layoutCore true extraHead metadata pageTitle content
 
     // Kept as the indexed-site layout for callers that share the historic key.
-    // Reveal.js belongs only to the presentation layout so its global selectors
-    // cannot leak into unrelated pages.
+    // B0 includes the Reveal.js bundle on indexed pages too; preserve that scope.
     let defaultIndexedLayout (pageTitle:string) (content:string) =
-        layoutCore false [] (defaultPageMetadata pageTitle) pageTitle content
+        layoutCore true [] (defaultPageMetadata pageTitle) pageTitle content
 
     /// defaultIndexedLayout with extra per-page <head> nodes injected.
     let defaultIndexedLayoutWithHead (extraHead: XmlNode list) (pageTitle:string) (content:string) =
-        layoutCore false extraHead (defaultPageMetadata pageTitle) pageTitle content
+        layoutCore true extraHead (defaultPageMetadata pageTitle) pageTitle content
 
     let defaultIndexedLayoutAt (metadata: PageMetadata) (pageTitle:string) (content:string) =
-        layoutCore false [] metadata pageTitle content
+        layoutCore true [] metadata pageTitle content
 
     let defaultIndexedLayoutWithHeadAt (extraHead: XmlNode list) (metadata: PageMetadata) (pageTitle:string) (content:string) =
-        layoutCore false extraHead metadata pageTitle content
+        layoutCore true extraHead metadata pageTitle content
 
 
 
