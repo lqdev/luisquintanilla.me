@@ -235,6 +235,27 @@ async function main() {
             },
             { lightingValue: lighting, presentationValue: presentation },
           );
+          const contrastRegion = page.getByRole("region", { name: "Design contrast matrix" });
+          assert(await contrastRegion.count() === 1, "Contrast matrix is not exposed as a named region");
+          assert(
+            await contrastRegion.getAttribute("tabindex") === "0",
+            "Contrast matrix is not keyboard focusable",
+          );
+          await contrastRegion.focus();
+          await page.keyboard.press("Tab");
+          await page.keyboard.press("Shift+Tab");
+          assert(
+            await contrastRegion.evaluate((node) => node === document.activeElement),
+            "Keyboard focus cannot return to the contrast matrix",
+          );
+          assert(
+            await contrastRegion.evaluate((node) => node.matches(":focus-visible")),
+            "Contrast matrix has no keyboard-visible focus state",
+          );
+          assert(
+            await contrastRegion.evaluate((node) => getComputedStyle(node).outlineStyle !== "none"),
+            "Contrast matrix has no visible keyboard focus indicator",
+          );
           const swatches = await page.locator(".design-swatch").evaluateAll((nodes) =>
             nodes.map((node) => ({
               palette: node.closest("[data-palette]")?.getAttribute("data-palette"),

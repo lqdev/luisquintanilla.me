@@ -629,6 +629,20 @@ async function checkMemexInteractions(browser, engineName, server, graph, out, a
   await check("graph-load", async () => {
     await page.goto(`${server.origin}/resources/ai-memex/graph/`, { waitUntil: "load" });
     await page.locator('#memex-graph[data-loaded="true"]').waitFor({ timeout: 30_000 });
+    const graphRegion = page.locator("#memex-graph");
+    if (await graphRegion.getAttribute("role") !== "group") {
+      throw new Error("Interactive graph container is not exposed as a group");
+    }
+    if (!(await graphRegion.getAttribute("aria-label"))?.includes(`${graph.nodes.length} entries`)) {
+      throw new Error("Interactive graph container is missing its entry count label");
+    }
+    const svg = page.locator("#memex-graph svg");
+    if (await svg.getAttribute("role") !== "group") {
+      throw new Error("Interactive graph SVG is not exposed as a group");
+    }
+    if (await svg.getAttribute("aria-label") !== "Interactive graph nodes") {
+      throw new Error("Interactive graph SVG is missing its accessible name");
+    }
   });
   await check("graph-dataset", async () => {
     const renderedNodes = await page.locator(".memex-graph-node").count();

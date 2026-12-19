@@ -319,6 +319,29 @@
   background: color-mix(in srgb, var(--accent-color) 8%, var(--card-background));
 }
 
+.travel-place-card,
+.travel-map-fallback {
+  color: var(--text-color);
+}
+
+.travel-collection-page .text-muted {
+  color: var(--text-color);
+  opacity: 1;
+}
+
+.travel-place-card a,
+.travel-map-fallback a,
+.travel-downloads a {
+  color: var(--text-color);
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.travel-downloads .btn-primary {
+  color: var(--on-accent);
+  text-decoration: none;
+}
+
 .leaflet-map-container {
   height: 25rem;
   min-height: 18rem;

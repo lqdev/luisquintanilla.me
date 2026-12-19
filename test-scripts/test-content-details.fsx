@@ -76,6 +76,7 @@ for (responseType, rsvpStatus) in [
     assertContains $"content-detail--{responseType}" detail
     assertContains "e-content post-content" detail
     assertContains "content-actions-toolbar" detail
+    assertContains "aria-label=\"Respond\"" detail
 
 let bookmarkDetail =
     LayoutViews.responsePostView

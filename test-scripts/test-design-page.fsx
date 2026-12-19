@@ -170,6 +170,11 @@ for palette in tokens.EnumerateObject() do
              && html.Contains($"data-value=\"{color.Value.GetString()}\""))
 check "page renders every computed contrast row"
     (html.Split("<th scope=\"row\">", StringSplitOptions.None).Length - 1 = 64)
+check "contrast matrix is a named, keyboard-focusable region"
+    (Regex.IsMatch(
+        html,
+        "<div\\b(?=[^>]*\\bclass=\"[^\"]*\\bdesign-table-scroll\\b[^\"]*\")(?=[^>]*\\brole=\"region\")(?=[^>]*\\baria-label=\"Design contrast matrix\")(?=[^>]*\\btabindex=\"0\")[^>]*>",
+        RegexOptions.IgnoreCase))
 check "page makes the ochre owner decision explicit"
     (html.Contains("Pending owner approval")
      && html.Contains("deep functional ochre")
