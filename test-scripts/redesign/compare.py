@@ -391,6 +391,8 @@ def inspect_html(raw, relative_path):
         for node in body_soup.select(selector):
             node.decompose()
     visible_soup = BeautifulSoup(str(body_soup), "html.parser")
+    for script in visible_soup.select('script[type="application/ld+json"]'):
+        script.decompose()
     normalize_memex_index_entry_order(visible_soup, relative_path)
     relations = [
         relation_record(tag)
