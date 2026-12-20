@@ -195,3 +195,88 @@ The final PR checklist reports:
 5. Residual design, browser, hosting, accessibility, performance, offline, and protocol risks.
 6. Rollback to the verified PR 12a commit, with no generated or evidence artifacts committed.
 
+## Local closeout for the PR 12a verification layer
+
+Validated HEAD: `17927196929c75e4e2f3d009be666dab651b903b`
+
+Immediate parent: `86eb36ad7948ca6305911347666370506d238928`
+
+The verification layer has 11 changed files and no change under `Builders/`, `Views/`, `_src/`,
+`ContentTypes.fs`, `TimelineData.fs`, or `PersonalSite.fsproj`. The worktree is clean. The
+verification evidence is external to the repository under `pr12-verification/`.
+
+Mechanical exception matching is not owner approval. The cumulative comparator consumed all 13
+exact exception rows and reported no unapproved difference, but every row in
+`test-scripts/redesign/exceptions.json` still names `Pending owner review` or
+`Implementation scope only; owner review pending`. The exception-approval gate is therefore
+`NOT RUN/blocking`, and the local packet is review-ready but not release-ready.
+
+| Gate | Status | Exact result |
+| --- | --- | --- |
+| Private-lock restore, build, strict generation | PASS | `dotnet restore --force-evaluate -p:NuGetLockFilePath=<private-lock>`, `dotnet build --no-restore -p:NuGetLockFilePath=<private-lock>`, and `dotnet run --no-build -- --strict`; 0 errors, one expected FS1104 warning, 1,912 items, 14,968 files. |
+| B0 self-determinism | PASS | Existing pinned-B0 evidence for `8f3b310e8f861fe9e8d33b09521c1baa603d9499`: 0 failures and 0 new paths. B0 source is unchanged. |
+| Candidate self-determinism | PASS | `compare.py` over two strict verification-layer generations; `candidate-self-fixed.json`: 0 failures and 0 new paths. |
+| Immediate parent identity | PASS | `compare.py --baseline <PR12a-public> --candidate _public --exceptions parent-exceptions.json`; `immediate-parent-fixed.json`: 0 unapproved differences and 0 new paths. |
+| Cumulative B0 mechanical ledger | PASS | `compare.py --baseline <B0-public> --candidate _public --exceptions exceptions.json`; `cumulative-fixed.json`: 0 unapproved differences and 258 expected new paths. |
+| Cumulative owner exception approval | NOT RUN | Blocking. All 13 exact rows still await owner approval. Consuming the rows proves only mechanical equivalence to the pending ledger. |
+| Routing, aliases, rewrites, MIME, fragments | PASS | `routing.py`; `routing-fixed.json`: 108 checks, 0 failures. Fragment targets are covered by the generated-page and browser suites. |
+| Timeline and paging | PASS | `timeline_checks.py`; `timeline-fixed.json`: 0 failures, 1,743 items, 8 filters, 178 pages, 49 duplicate-day boundaries, 5 Featured items. |
+| AI Memex | PASS | `memex_contract.py`; `memex-contract-fixed.json`: 0 failures. |
+| Content details | PASS | `test-content-details.fsx` and `content_details.py`; 15 detail routes and 13 indexes pass. |
+| Microformats2, JSON-LD, RDF, feeds, OPML, GPX, JSON, forms, authored content | PASS | Covered by the cumulative comparator plus the 5 RSS scripts, `test-garmin-gpx.fsx`, `test-social-discovery.fsx`, and the generated detail/Memex checks. |
+| ActivityPub and AT Protocol local artifacts | PASS | `test-atproto-document-json.fsx`, `test-atproto-response-mapping.fsx`, `test-atproto-media.fsx`, and `test-atproto-tid.fsx` pass; no live write runs. |
+| Webmention local contracts | PASS | Forms, endpoints, and actions pass the generated-output, detail, and browser tests. Production endpoint delivery is `NOT RUN`. |
+| Search, M3U, vCard, text-only, and generated binary/data outputs | PASS | `routing.py`, cumulative compare, `test-text-only-assets.fsx`, `test-redesign-assets.fsx`, and offline suite pass. Host response behavior remains `NOT RUN`. |
+| Browser matrix | PASS | Corrected-tree `browser-checks.mjs`: candidate 964 PASS, 0 FAIL, 0 `NOT RUN`; 33 B0-only failures are classified as fixed in candidate. `browser-fixed/report.json`. |
+| Presentation behavior | PASS | 78 PASS, 0 FAIL, 0 `NOT RUN`. `presentations/report.json`. The badge correction did not touch the presentation subsystem. |
+| Shell and appearance | PASS | 21 PASS, 0 FAIL, 0 `NOT RUN`. `shell/report.json`. The badge correction did not change shell controls. |
+| Design page | PASS | 29 PASS, 0 FAIL, 0 `NOT RUN`. `design/report.json`. The badge correction did not touch the Design page. |
+| Accessibility automation | PASS | Fresh corrected-tree `accessibility-checks.mjs`: 174 PASS, 0 FAIL, 0 `NOT RUN`; report written 2026-12-20 06:51:12. `accessibility-fixed/report.json`. |
+| Performance measurement | PASS | 9 PASS, 0 FAIL, 0 `NOT RUN`; `performance/report.json`. Owner-approved thresholds remain `NOT RUN`. |
+| Local offline/PWA behavior | PASS | Browser and specialized checks pass the local service-worker/cache and no-network paths covered by the suite. Production hosting remains `NOT RUN`. |
+| Automated QR decode | PASS | Browser/action checks decode representative and generated QR payloads; no candidate failure. |
+| Offline site and Node regressions | PASS | 25/25 commands in `tests.json` pass, including all five RSS scripts, AT Protocol, GPX, docs integrity, redesign assets/navigation/profile/Design, and the two follow Node tests. |
+| Release-focused F# fixtures | PASS | Release build plus `test-link-preview.fsx` passes all 25 link preview checks. |
+| Python redesign unit tests | PASS | `python -m unittest discover -s test-scripts/redesign/tests -v`: 59/59. |
+| Browser reporter tests | PASS | `node --test test-scripts/redesign/tests/test_browser_report.mjs`: 5/5. |
+| API | PASS | In `api/`: `npm ci`, `npm audit`, and `npm test`; 5/5 tests and 0 vulnerabilities. |
+| Static Web Apps file limit | PASS | 14,968 generated files, below the 15,000-file limit. |
+| Manual screen reader | NOT RUN | No manual assistive-technology session or hardware was available. |
+| Physical QR scan | NOT RUN | Automated decode passes; physical camera scans were not performed. |
+| Production hosting | NOT RUN | Azure response status, real redirects, CORS, content negotiation, and deployed MIME behavior were not tested. |
+| Production protocols | NOT RUN | No live ActivityPub delivery, AT Protocol sync, Webmention send, or production endpoint test ran. |
+| Performance thresholds | NOT RUN | Measurements pass as a capture gate, but no owner-approved threshold was supplied. |
+| Sensitive/private-data scan | NOT RUN | No dedicated closeout report was generated; evidence files remain external and the committed diff has no generated output. |
+
+The documented verification commands represented by these results are:
+
+```powershell
+$localLock = Join-Path $env:TEMP 'lqdev-pr12a-verification.lock.json'
+Copy-Item packages.lock.json $localLock
+$dotnet = '<private-dotnet-11-path>'
+& $dotnet restore --force-evaluate -p:NuGetLockFilePath=$localLock
+& $dotnet build --no-restore -p:NuGetLockFilePath=$localLock
+$env:GITHUB_TOKEN = ''
+$env:ACTIVITYPUB_STORAGE_CONNECTION = ''
+& $dotnet run --no-build -- --strict
+
+python -m unittest discover -s test-scripts/redesign/tests -v
+node --test test-scripts/redesign/tests/test_browser_report.mjs
+python test-scripts/redesign/compare.py --baseline <PR12a-public> --candidate _public --exceptions test-scripts/redesign/parent-exceptions.json --report <evidence>/immediate-parent-fixed.json
+python test-scripts/redesign/compare.py --baseline <B0-public> --candidate _public --exceptions test-scripts/redesign/exceptions.json --report <evidence>/cumulative-fixed.json
+python test-scripts/redesign/routing.py --public _public --config staticwebapp.config.json --report <evidence>/routing-fixed.json
+python test-scripts/redesign/timeline_checks.py --baseline <B0-public> --candidate _public --report <evidence>/timeline-fixed.json
+python test-scripts/redesign/memex_contract.py --baseline <B0-public> --candidate _public --report <evidence>/memex-contract-fixed.json
+node test-scripts/redesign/browser-checks.mjs --baseline <B0-public> --candidate _public --fixtures <evidence>/fixtures.generated.json --out <evidence>/browser-fixed
+node test-scripts/redesign/presentation-checks.mjs --baseline <B0-public> --candidate _public --fixtures <evidence>/fixtures.generated.json --out <evidence>/presentations
+node test-scripts/redesign/shell-checks.mjs --public _public --fixtures <evidence>/fixtures.generated.json --out <evidence>/shell
+node test-scripts/redesign/design-page-checks.mjs --public _public --out <evidence>/design
+node test-scripts/redesign/accessibility-checks.mjs --public _public --fixtures <evidence>/fixtures.generated.json --out <evidence>/accessibility-fixed
+node test-scripts/redesign/performance-checks.mjs --public _public --fixtures <evidence>/fixtures.generated.json --out <evidence>/performance
+```
+
+Overall closeout status is `BLOCKED — owner review pending`, not a release pass. The mechanical
+evidence is complete for the local candidate, but owner approval of the 13-row exception ledger is
+the required decision gate. Manual screen-reader, physical QR, production hosting/protocol, and
+performance-threshold gates remain explicitly `NOT RUN`.
+
