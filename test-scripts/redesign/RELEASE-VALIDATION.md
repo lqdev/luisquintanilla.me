@@ -1,7 +1,7 @@
 # Redesign release validation
 
-This is the cumulative evidence plan for PR 12 of the Desert Observatory stack. PR 12 started from
-the PR 00 baseline and is now rebased onto the finalized PR 11 branch. It does not report a final
+This is the cumulative evidence plan for the verification-only layer of PR 12. This layer is stacked
+on the locally verified PR 12a product commit. It adds no product output. It does not report a final
 result until every required row below has a recorded `PASS`, `FAIL`, or `NOT RUN` outcome and the
 complete parent stack has settled.
 
@@ -17,10 +17,10 @@ Record these values in every final report.
 | B0 commit | `8f3b310e8f861fe9e8d33b09521c1baa603d9499` |
 | B0 input snapshot | `70099290e2f6e46da067b8cfd1ccb1cede724792c3f930bca944232a4c0ed125` |
 | PR 00 through PR 11 commits | Parent-stack handoffs, one full SHA each |
-| Immediate parent commit | Finalized PR 11 head |
-| Candidate commit | Final PR 12 head |
-| Immediate parent PR | Final PR 11 draft PR |
-| Candidate PR base | Final PR 11 branch |
+| Immediate parent commit | Verified PR 12a product commit |
+| Candidate commit | Final verification-layer head |
+| Immediate parent PR | PR 12a draft PR |
+| Candidate PR base | PR 12a branch |
 
 Each parent handoff must state its base and head commit, changed routes and output families,
 intentional output differences, commands run, artifacts produced, defects found, and residual
@@ -41,7 +41,7 @@ The final evidence set contains:
 | --- | --- |
 | `b0-self.json` | Two clean B0 generations |
 | `candidate-self.json` | Two clean candidate generations |
-| `immediate-parent.json` | Final PR 11 output against the first candidate generation |
+| `immediate-parent.json` | PR 12a output against the first verification-layer generation |
 | `cumulative.json` | B0 output against the candidate, with no unused exceptions |
 | `routing.json` | Static route, rewrite, MIME, and redirect contract checks |
 | `protocols.json` | ActivityPub, AT Protocol, Webmention, feed, and discovery contracts |
@@ -61,10 +61,9 @@ smallest reproducible route, browser, viewport, mode, and sanitized error.
 Run these comparisons before any exception is considered.
 
 1. Build B0 twice from the pinned commit and compare with no accepted semantic changes.
-2. Build final PR 11 once and capture it as the immediate parent.
-3. Rebase PR 12 onto final PR 11. Build PR 12 twice and compare the two clean generations.
-4. Compare final PR 11 with the first PR 12 build. PR 12 should add no semantic output change unless
-   the PR fixes a reproduced integration defect and the report names that defect.
+2. Build verified PR 12a once and capture it as the immediate parent.
+3. Build the verification layer twice and compare the two clean generations.
+4. Compare PR 12a with the first verification-layer build. It must add no semantic output change.
 5. Compare B0 with final PR 12 using the PR 00 semantic harness. Every intentional redesign
    difference must be visible as a named, reviewable parent handoff difference. `exceptions.json`
    remains empty unless the owner explicitly approves an exact exception with reason and ticket.
@@ -194,5 +193,5 @@ The final PR checklist reports:
 3. Every failing command and blocker.
 4. All `NOT RUN` rows and reasons, including manual physical QR scans.
 5. Residual design, browser, hosting, accessibility, performance, offline, and protocol risks.
-6. Rollback to the finalized PR 11 commit, with no generated or evidence artifacts committed.
+6. Rollback to the verified PR 12a commit, with no generated or evidence artifacts committed.
 
