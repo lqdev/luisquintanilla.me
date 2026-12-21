@@ -67,10 +67,12 @@ why the hashes differ.
 - `test-docs-integrity.fsx`
 - `test-follow-choice.js` and `test-follow-processing.js`, run with Node
 
-Its api job runs `npm ci`, `npm audit`, and `npm test` in `api/`. The redesign job pins B0, generates
-it twice, compares generated output, validates static routes, and runs Chromium, Firefox, and
-WebKit smoke checks. It uploads reports and screenshots. The job never publishes, deploys,
-delivers federation, syncs AT Protocol, or sends Webmentions.
+Its api job runs `npm ci`, `npm audit`, and `npm test` in `api/`. The redesign job keeps B0 and its
+input snapshot pinned, checks B0 against itself, and validates its static routes. It reports B0 to
+candidate differences, then gates a same-input comparison between the PR base and candidate
+outputs. It also runs Chromium, Firefox, and WebKit smoke checks and uploads reports and
+screenshots. The job never publishes, deploys, delivers federation, syncs AT Protocol, or sends
+Webmentions.
 
 Run the same harness locally with the commands in
 [`test-scripts/redesign/README.md`](../../test-scripts/redesign/README.md). A missing browser or

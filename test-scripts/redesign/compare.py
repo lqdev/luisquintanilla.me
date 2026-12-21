@@ -425,6 +425,11 @@ def main():
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--exceptions", type=Path)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument(
+        "--report-only",
+        action="store_true",
+        help="Keep differences in the report without failing the process",
+    )
     args = parser.parse_args()
     try:
         if not args.baseline.is_dir() or not args.candidate.is_dir():
@@ -455,7 +460,9 @@ def main():
         "new paths;",
         args.report,
     )
-    return 0 if report["status"] == "PASS" else 1
+    return 0 if report["status"] == "PASS" or (
+        args.report_only and report["status"] == "FAIL"
+    ) else 1
 
 
 if __name__ == "__main__":

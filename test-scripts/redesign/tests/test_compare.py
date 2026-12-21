@@ -1,11 +1,15 @@
+import contextlib
+import io
+import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from compare import compare
+from compare import compare, main
 
 
 HTML = """<!doctype html><html lang="en"><head><title>Test</title>
@@ -52,6 +56,20 @@ class CompareTests(unittest.TestCase):
         (self.candidate / "avatar.png").unlink()
         self.assertIn(
             "missing", [failure["check"] for failure in self.run_compare()["failures"]]
+        )
+
+    def test_dropped_post_route_fails(self):
+        relative = Path("posts") / "example" / "index.html"
+        baseline_post = self.base / relative
+        baseline_post.parent.mkdir(parents=True)
+        baseline_post.write_text(HTML)
+
+        report = self.run_compare()
+
+        self.assertEqual(report["status"], "FAIL")
+        self.assertIn(
+            ("posts/example/index.html", "missing"),
+            [(failure["path"], failure["check"]) for failure in report["failures"]],
         )
 
     def test_protected_indieauth_relation(self):
@@ -136,6 +154,18 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_altered_rss_guid_fails(self):
+        changed_rss = RSS.replace("<guid>one</guid>", "<guid>two</guid>")
+        (self.candidate / "blog.rss").write_text(changed_rss)
+
+        report = self.run_compare()
+
+        self.assertEqual(report["status"], "FAIL")
+        self.assertIn(
+            ("blog.rss", "xml"),
+            [(failure["path"], failure["check"]) for failure in report["failures"]],
+        )
+
     def test_rdf_graph(self):
         (self.candidate / "graph.ttl").write_text(
             RDF.replace("schema:WebSite", "schema:CollectionPage")
@@ -164,6 +194,50 @@ class CompareTests(unittest.TestCase):
     def test_new_path_reported(self):
         (self.candidate / "design.html").write_text(HTML)
         self.assertEqual(self.run_compare()["new_paths"], ["design.html"])
+
+    def test_report_only_keeps_failures_and_new_paths_in_report(self):
+        (self.candidate / "avatar.png").unlink()
+        (self.candidate / "design.html").write_text(HTML)
+        report_path = self.base.parent / "report.json"
+        arguments = [
+            "compare.py",
+            "--baseline",
+            str(self.base),
+            "--candidate",
+            str(self.candidate),
+            "--report",
+            str(report_path),
+            "--report-only",
+        ]
+
+        with patch("sys.argv", arguments), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(), 0)
+
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        self.assertEqual(report["status"], "FAIL")
+        self.assertIn("avatar.png", [failure["path"] for failure in report["failures"]])
+        self.assertEqual(report["new_paths"], ["design.html"])
+
+    def test_report_only_does_not_hide_comparison_errors(self):
+        report_path = self.base.parent / "error.json"
+        arguments = [
+            "compare.py",
+            "--baseline",
+            str(self.base / "missing"),
+            "--candidate",
+            str(self.candidate),
+            "--report",
+            str(report_path),
+            "--report-only",
+        ]
+
+        with patch("sys.argv", arguments), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(), 1)
+
+        self.assertEqual(
+            json.loads(report_path.read_text(encoding="utf-8"))["status"],
+            "ERROR",
+        )
 
 
 if __name__ == "__main__":

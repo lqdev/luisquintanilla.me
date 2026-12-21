@@ -23,6 +23,11 @@ feeds/OPML/GPX, JSON, forms, authored `e-content`, raw presentation Markdown, an
 It fails missing files, parse failures, protected relation loss, and unused exceptions. It is not
 proof of browser interaction or host response behavior.
 
+CI keeps B0 and its input snapshot fixed, gates its self-comparison and route checks, and retains
+the B0-to-candidate comparison as a report of drift. That report preserves failures and new paths
+but does not decide whether the candidate regressed. The gate for regressions compares the live PR
+base and candidate generated from the same content snapshot.
+
 `browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
 reports Chromium, Firefox, and WebKit independently. A missing browser is `NOT RUN`, never a pass.
 Azure route headers/content negotiation, physical QR scans, screen-reader behavior, performance,
