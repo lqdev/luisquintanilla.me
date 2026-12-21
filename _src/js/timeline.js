@@ -23,16 +23,23 @@
             this.loadLink = root.querySelector("#loadMoreBtn");
             this.loadingIndicator = root.querySelector("#loadingIndicator");
             this.loadStatus = root.querySelector("#timelineLoadStatus");
+            this.fallbackLink = root.querySelector("#timelineFallbackLink");
             this.filterLinks = [...root.querySelectorAll(".filter-btn[data-filter]")];
             this.validFilters = new Set(this.filterLinks.map((link) => link.dataset.filter));
+            if (root.dataset.legacyFilter) {
+                this.validFilters.add(root.dataset.legacyFilter);
+            }
             this.currentFilter = root.dataset.filter || "all";
             this.basePage = Number.parseInt(root.dataset.page || "1", 10);
+            this.serverFilter = this.currentFilter;
+            this.serverPage = this.basePage;
             this.nextPage = Number.parseInt(root.dataset.page || "1", 10) + 1;
             this.loadedPages = 1;
             this.totalPages = Number.parseInt(root.dataset.totalPages || "1", 10);
             this.totalItems = Number.parseInt(root.dataset.totalItems || "0", 10);
             this.pageCache = new Map();
             this.controller = null;
+            this.operationId = 0;
             this.loading = false;
             this.autoUsed = false;
             this.observer = null;
@@ -59,8 +66,19 @@
             window.addEventListener("popstate", this.handlePopState);
             window.addEventListener("scroll", this.handleScroll, { passive: true });
 
+            const savedState = this.readTimelineState(history.state);
             const requestedFilter = this.filterFromLocation();
-            if (window.location.pathname === "/" && requestedFilter !== this.currentFilter) {
+            if (savedState) {
+                void this.activateFilter(savedState.filter, {
+                    history: "none",
+                    scrollY: savedState.scrollY,
+                    anchorId: savedState.anchorId,
+                    anchorTop: savedState.anchorTop,
+                    basePage: savedState.basePage,
+                    pages: savedState.loadedPages,
+                    allowAuto: savedState.loadedPages === 1,
+                });
+            } else if (window.location.pathname === "/" && requestedFilter !== this.currentFilter) {
                 void this.activateFilter(requestedFilter, {
                     history: "none",
                     scrollY: window.scrollY,
@@ -78,6 +96,25 @@
         filterFromLocation() {
             const requested = new URL(window.location.href).searchParams.get(FILTER_PARAMETER);
             return requested || "all";
+        }
+
+        readTimelineState(state) {
+            const timeline = state?.timeline;
+            if (
+                !timeline
+                || !this.validFilters.has(timeline.filter)
+                || !Number.isInteger(timeline.basePage)
+                || timeline.basePage < 1
+                || !Number.isInteger(timeline.loadedPages)
+                || timeline.loadedPages < 1
+                || !Number.isFinite(timeline.scrollY)
+                || timeline.scrollY < 0
+                || (timeline.anchorId !== undefined && typeof timeline.anchorId !== "string")
+                || (timeline.anchorTop !== undefined && !Number.isFinite(timeline.anchorTop))
+            ) {
+                return null;
+            }
+            return timeline;
         }
 
         saveHistoryState(scrollY = window.scrollY) {
@@ -118,41 +155,27 @@
             }
 
             const filter = event.currentTarget.dataset.filter;
-            if (!filter || filter === "featured") {
+            if (!filter) {
                 return;
             }
 
             event.preventDefault();
-            if (filter === this.currentFilter && window.location.pathname === "/") {
-                window.scrollTo({ top: 0, behavior: this.prefersReducedMotion() ? "auto" : "smooth" });
+            if (
+                filter === this.currentFilter
+                && this.basePage === 1
+                && this.loadedPages === 1
+            ) {
                 return;
             }
 
             this.saveHistoryState();
-            const url = new URL(window.location.href);
-            url.pathname = "/";
-            if (filter === "all") {
-                url.searchParams.delete(FILTER_PARAMETER);
-            } else {
-                url.searchParams.set(FILTER_PARAMETER, filter);
+            const label = event.currentTarget.textContent.trim();
+            if (this.loadStatus) {
+                this.loadStatus.textContent = `Loading ${label}.`;
             }
-
-            history.pushState(
-                {
-                    timeline: {
-                        filter,
-                        basePage: 1,
-                        loadedPages: 1,
-                        scrollY: 0,
-                    },
-                },
-                "",
-                `${url.pathname}${url.search}${url.hash}`,
-            );
-
             void this.activateFilter(filter, {
-                history: "none",
-                scrollY: 0,
+                history: "push",
+                scrollY: window.scrollY,
                 pages: 1,
                 allowAuto: true,
             });
@@ -160,7 +183,8 @@
 
         handleLoadClick(event) {
             if (
-                event.defaultPrevented
+                event.currentTarget.dataset.staticFallback === "true"
+                || event.defaultPrevented
                 || event.button !== 0
                 || event.metaKey
                 || event.ctrlKey
@@ -177,17 +201,19 @@
         }
 
         async handlePopState(event) {
-            const state = event.state?.timeline;
-            const filter = state?.filter || this.filterFromLocation();
-            const basePage = Math.max(1, Number.parseInt(state?.basePage || "1", 10));
-            const pages = Math.max(1, Number.parseInt(state?.loadedPages || "1", 10));
-            const scrollY = Number.isFinite(state?.scrollY) ? state.scrollY : 0;
+            const state = this.readTimelineState(event.state);
+            const filter = state?.filter || (
+                window.location.pathname === "/" ? this.filterFromLocation() : this.serverFilter
+            );
+            const basePage = state?.basePage || this.serverPage;
+            const pages = state?.loadedPages || 1;
+            const scrollY = state?.scrollY ?? 0;
 
             await this.activateFilter(filter, {
                 history: "none",
                 scrollY,
                 anchorId: state?.anchorId || "",
-                anchorTop: Number.isFinite(state?.anchorTop) ? state.anchorTop : null,
+                anchorTop: state?.anchorTop ?? null,
                 basePage,
                 pages,
                 allowAuto: pages === 1,
@@ -207,46 +233,84 @@
         }
 
         async activateFilter(filter, options) {
+            this.operationId += 1;
+            const operationId = this.operationId;
             this.abortPendingRequest();
             this.disconnectAutoLoad();
-            this.currentFilter = filter;
-            this.updateActiveFilter(filter);
-            this.basePage = Math.max(1, options.basePage || 1);
-            this.loadedPages = 0;
-            this.nextPage = this.basePage;
-            this.totalPages = 0;
-            this.totalItems = 0;
-            this.root.dataset.filter = filter;
-            this.initialContent.replaceChildren();
-            this.progressiveContent.replaceChildren();
             this.setLoading(false);
 
-            if (!this.validFilters.has(filter) || filter === "featured") {
-                this.showEmptyState();
+            if (!this.validFilters.has(filter)) {
+                this.currentFilter = filter;
+                this.updateActiveFilter(filter);
+                this.root.dataset.filter = filter;
+                this.basePage = 1;
+                this.loadedPages = 0;
+                this.totalPages = 0;
+                this.totalItems = 0;
+                this.nextPage = 1;
+                this.initialContent.replaceChildren();
+                this.progressiveContent.replaceChildren();
                 this.updateLoadMore();
+                this.updateEmptyState();
+                this.clearLoadError();
                 this.restoreScroll(options.scrollY, options.anchorId, options.anchorTop);
                 this.saveHistoryState(options.scrollY);
                 return;
             }
 
+            const controller = new AbortController();
+            this.controller = controller;
             try {
+                const basePage = Math.max(1, options.basePage || 1);
                 const requestedPages = Math.max(1, options.pages || 1);
-                const firstPage = await this.fetchPage(filter, this.basePage);
-                this.renderInitialPage(firstPage);
+                const firstPage = await this.fetchPage(filter, basePage, controller.signal);
+                const pages = [firstPage];
                 const lastPage = Math.min(
-                    this.basePage + requestedPages - 1,
+                    basePage + requestedPages - 1,
                     firstPage.totalPages,
                 );
-                for (let page = this.basePage + 1; page <= lastPage; page += 1) {
-                    const data = await this.fetchPage(filter, page);
-                    this.appendPage(data);
+                for (let page = basePage + 1; page <= lastPage; page += 1) {
+                    pages.push(await this.fetchPage(filter, page, controller.signal));
                 }
 
-                this.loadedPages = lastPage - this.basePage + 1;
-                this.nextPage = this.basePage + this.loadedPages;
+                if (operationId !== this.operationId) {
+                    return;
+                }
+
+                this.pauseVideos();
+                this.currentFilter = filter;
+                this.updateActiveFilter(filter);
+                this.root.dataset.filter = filter;
+                this.renderInitialPage(firstPage);
+                pages.slice(1).forEach((data) => this.appendPage(data));
+                this.basePage = firstPage.page;
+                this.loadedPages = pages.length;
+                this.nextPage = firstPage.page + pages.length;
                 this.updateLoadMore();
                 this.updateEmptyState();
+                this.clearLoadError();
+                if (this.loadStatus && this.totalItems > 0) {
+                    this.loadStatus.textContent =
+                        `${this.totalItems} ${this.totalItems === 1 ? "entry" : "entries"} found.`;
+                }
                 this.restoreScroll(options.scrollY, options.anchorId, options.anchorTop);
+                if (options.history === "push") {
+                    history.pushState(
+                        {
+                            ...(history.state && typeof history.state === "object"
+                                ? history.state
+                                : {}),
+                            timeline: {
+                                filter,
+                                basePage: this.basePage,
+                                loadedPages: this.loadedPages,
+                                scrollY: options.scrollY,
+                            },
+                        },
+                        "",
+                        window.location.href,
+                    );
+                }
                 this.saveHistoryState(options.scrollY);
 
                 this.autoUsed = !options.allowAuto;
@@ -254,8 +318,21 @@
                     this.setupAutoLoad();
                 }
             } catch (error) {
-                this.handleLoadError(error);
+                if (operationId === this.operationId) {
+                    this.handleLoadError(error, {
+                        message: "Could not load this timeline filter.",
+                        href: this.filterLinks.find((link) => link.dataset.filter === filter)?.href || "/",
+                    });
+                }
+            } finally {
+                if (operationId === this.operationId) {
+                    this.controller = null;
+                }
             }
+        }
+
+        pauseVideos() {
+            this.items.querySelectorAll("video").forEach((video) => video.pause());
         }
 
         async loadNextPage(source) {
@@ -263,12 +340,20 @@
                 return;
             }
 
+            this.operationId += 1;
+            const operationId = this.operationId;
+            const controller = new AbortController();
+            this.controller = controller;
             const page = this.nextPage;
             this.setLoading(true);
 
             try {
-                const data = await this.fetchPage(this.currentFilter, page);
+                const data = await this.fetchPage(this.currentFilter, page, controller.signal);
+                if (operationId !== this.operationId) {
+                    return;
+                }
                 this.appendPage(data);
+                this.clearLoadError();
                 this.loadedPages += 1;
                 this.nextPage = page + 1;
                 this.updateLoadMore();
@@ -277,27 +362,36 @@
                 this.root.dataset.autoAppend =
                     source === "auto" ? "true" : "false";
             } catch (error) {
-                this.handleLoadError(error);
+                if (operationId === this.operationId) {
+                    this.handleLoadError(error, {
+                        message: "Could not load older entries. Follow the link to open the static page.",
+                        href: this.loadLink?.href || "/",
+                        loadLinkFallback: true,
+                    });
+                }
             } finally {
-                this.setLoading(false);
+                if (operationId === this.operationId) {
+                    this.controller = null;
+                    this.setLoading(false);
+                }
             }
         }
 
-        async fetchPage(filter, page) {
+        async fetchPage(filter, page, signal) {
             const key = `${filter}:${page}`;
             if (this.pageCache.has(key)) {
                 return this.pageCache.get(key);
             }
 
-            this.controller = new AbortController();
             const path = filter === "all" && page === 1
                 ? "/"
-                : `/timeline/${encodeURIComponent(filter)}/page/${page}/`;
+                : filter === "featured" && page === 1
+                    ? "/featured/"
+                    : `/timeline/${encodeURIComponent(filter)}/page/${page}/`;
             const response = await fetch(path, {
                 headers: { Accept: "text/html" },
-                signal: this.controller.signal,
+                signal,
             });
-            this.controller = null;
 
             if (!response.ok) {
                 throw new Error(`Timeline page request failed with ${response.status}: ${path}`);
@@ -475,6 +569,9 @@
 
             if (!this.hasNextPage()) {
                 this.loadSection.hidden = true;
+                this.loadLink.removeAttribute("href");
+                delete this.loadLink.dataset.page;
+                delete this.loadLink.dataset.staticFallback;
                 return;
             }
 
@@ -504,14 +601,17 @@
             this.emptyState.hidden = this.totalItems > 0;
         }
 
-        showEmptyState() {
-            if (this.emptyState) {
-                this.emptyState.textContent = EMPTY_STATE;
-                this.emptyState.hidden = false;
+        clearLoadError() {
+            if (this.loadStatus) {
+                this.loadStatus.textContent = "";
             }
-            this.totalItems = 0;
-            this.totalPages = 0;
-            this.nextPage = 1;
+            if (this.fallbackLink) {
+                this.fallbackLink.hidden = true;
+                this.fallbackLink.removeAttribute("href");
+            }
+            if (this.loadLink) {
+                delete this.loadLink.dataset.staticFallback;
+            }
         }
 
         setLoading(loading) {
@@ -525,14 +625,20 @@
             }
         }
 
-        handleLoadError(error) {
+        handleLoadError(error, fallback) {
             if (error?.name === "AbortError") {
                 return;
             }
             console.error("Timeline load failed", error);
             if (this.loadStatus) {
-                this.loadStatus.textContent =
-                    "Could not load older entries. Use the link to open the static page.";
+                this.loadStatus.textContent = fallback.message;
+            }
+            if (this.fallbackLink) {
+                this.fallbackLink.href = fallback.href;
+                this.fallbackLink.hidden = Boolean(fallback.loadLinkFallback);
+            }
+            if (fallback.loadLinkFallback && this.loadLink) {
+                this.loadLink.dataset.staticFallback = "true";
             }
             this.updateLoadMore();
         }
@@ -569,9 +675,6 @@
             requestAnimationFrame(restore);
         }
 
-        prefersReducedMotion() {
-            return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        }
     }
 
     function initializeBackToTop() {
@@ -612,7 +715,48 @@
         updateVisibility();
     }
 
+    function initializeMastheadVideo() {
+        const video = document.querySelector("video[data-masthead-autoplay]");
+        if (!(video instanceof HTMLVideoElement)) {
+            return;
+        }
+
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const applyMotionPreference = () => {
+            if (reducedMotion.matches) {
+                const wasPlaying = !video.paused;
+                video.pause();
+                if (wasPlaying) {
+                    video.load();
+                }
+                video.dataset.autoplayState = "reduced-motion";
+                return;
+            }
+
+            video.muted = true;
+            video.play()
+                .then(() => {
+                    video.dataset.autoplayState = "playing";
+                })
+                .catch((error) => {
+                    if (error?.name === "NotAllowedError") {
+                        video.dataset.autoplayState = "blocked";
+                        return;
+                    }
+                    if (error?.name === "AbortError") {
+                        return;
+                    }
+                    video.dataset.autoplayState = "error";
+                    console.error("Could not autoplay masthead video", error);
+                });
+        };
+
+        applyMotionPreference();
+        reducedMotion.addEventListener("change", applyMotionPreference);
+    }
+
     function initializeTimeline() {
+        initializeMastheadVideo();
         const root = document.querySelector('[data-timeline-mode="paged"]');
         let pager = null;
         if (root) {

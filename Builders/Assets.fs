@@ -201,12 +201,8 @@ module AssetsBuilder
     // `_public/assets/images/qr/<type>/<slug>.svg`. Replaces the runtime
     // `qr-code-styling` JS modal in `_src/js/qrcode.js`.
     //
-    // The legacy downsized avatar path remains for compatibility. New per-page
-    // QRs embed the exact approved `/assets/identity/lq9a-rounded.svg` asset.
+    // Per-page QRs embed the approved `/assets/identity/lq9a-rounded.svg` asset.
     let buildPerPageQRs (outputDir: string) (items: UnifiedFeeds.UnifiedFeedItem list) =
-        let avatarSrc = Path.Join(outputDir, Constants.Avatar.displayFileName)
-        let smallAvatarPath = Path.Join(outputDir, "assets", "images", "qr", "_avatar-sm.png")
-        Services.QRStyled.ensureSmallAvatar avatarSrc smallAvatarPath |> ignore
         let lq9aCenterPath =
             Path.Join(outputDir, "assets", "identity", "lq9a-rounded.svg")
 

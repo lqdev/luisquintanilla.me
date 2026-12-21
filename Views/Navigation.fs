@@ -171,7 +171,7 @@ let private registeredExploreGroups =
 let private hrefKey href =
     if href = "/" then "/" else href.TrimEnd('/')
 
-/// One deduplicated directory model used by /explore/ and the homepage sidebar.
+/// One deduplicated directory model for /explore/.
 /// Desktop editorial navigation remains the first authority; the registered
 /// destination groups fill in specialized routes that are not header links.
 let exploreSections : ExploreSection list =
@@ -209,6 +209,7 @@ let siteHeader : XmlNode list =
         header [_class "site-header"; attr "role" "banner"] [
             div [_class "site-header-inner"] [
                 a [_class "site-brand"; _href "/"] [
+                    span [_class "site-brand-mark"; attr "aria-hidden" "true"] []
                     img [_src "/assets/identity/lq9a-rounded.svg"; _alt ""; _width "32"; _height "32"]
                     span [_class "site-brand-wordmark"] [Text Constants.Author.name]
                 ]
@@ -216,31 +217,31 @@ let siteHeader : XmlNode list =
                     a [_href "/explore/"] [Text "Explore"]
                     a [_href "/search/"] [Text "Search"]
                     a [_href "/feed/"] [Text "Subscribe"]
-                ]
-                tag "details" [_class "appearance-control"] [
-                    tag "summary" [_class "appearance-summary"] [Text "Appearance"]
-                    div [_class "appearance-panel"] [
-                        fieldset [] [
-                            legend [] [Text "Lighting"]
-                            div [_class "appearance-options"] [
-                                appearanceChoice "data-appearance-lighting" "system" "System"
-                                appearanceChoice "data-appearance-lighting" "day" "Day"
-                                appearanceChoice "data-appearance-lighting" "night" "Night"
+                    tag "details" [_class "appearance-control"] [
+                        tag "summary" [_class "appearance-summary"] [Text "Appearance"]
+                        div [_class "appearance-panel"] [
+                            fieldset [] [
+                                legend [] [Text "Lighting"]
+                                div [_class "appearance-options"] [
+                                    appearanceChoice "data-appearance-lighting" "system" "System"
+                                    appearanceChoice "data-appearance-lighting" "day" "Day"
+                                    appearanceChoice "data-appearance-lighting" "night" "Night"
+                                ]
                             ]
-                        ]
-                        fieldset [] [
-                            legend [] [Text "Presentation"]
-                            div [_class "appearance-options"] [
-                                appearanceChoice "data-appearance-presentation" "standard" "Standard"
-                                appearanceChoice "data-appearance-presentation" "field" "Field"
+                            fieldset [] [
+                                legend [] [Text "Presentation"]
+                                div [_class "appearance-options"] [
+                                    appearanceChoice "data-appearance-presentation" "standard" "Standard"
+                                    appearanceChoice "data-appearance-presentation" "field" "Field"
+                                ]
                             ]
-                        ]
-                        p [_class "appearance-status"; _id "appearance-status"; attr "aria-live" "polite"] [
-                            Text "System lighting · Standard presentation"
-                        ]
-                        tag "noscript" [] [
-                            p [_class "appearance-noscript"] [
-                                Text "Appearance preferences require JavaScript. Navigation remains available."
+                            p [_class "appearance-status"; _id "appearance-status"; attr "aria-live" "polite"] [
+                                Text "System lighting · Standard presentation"
+                            ]
+                            tag "noscript" [] [
+                                p [_class "appearance-noscript"] [
+                                    Text "Appearance preferences require JavaScript. Navigation remains available."
+                                ]
                             ]
                         ]
                     ]
@@ -269,19 +270,6 @@ let exploreDirectoryView : XmlNode =
                     ]
                 ]
         ]
-    ]
-
-let homeExploreSidebar : XmlNode =
-    aside [_class "home-explore-sidebar"; attr "aria-labelledby" "home-explore-title"] [
-        h2 [_id "home-explore-title"] [Text "Explore"]
-        for exploreSection in exploreSections do
-            div [_class "home-explore-group"] [
-                h3 [] [Text exploreSection.Title]
-                ul [] [
-                    for link in exploreSection.Links do
-                        li [] [a [_href link.Href] [Text link.Label]]
-                ]
-            ]
     ]
 
 // ---------------------------------------------------------------------------

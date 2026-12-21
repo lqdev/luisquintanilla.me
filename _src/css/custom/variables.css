@@ -31,6 +31,8 @@
   --text-muted: var(--muted);
   --border-color: var(--border);
   --background-subtle: var(--surface);
+  --tag-background: var(--tag);
+  --tag-text: var(--on-accent);
   
   /* Component Colors */
   --card-background: var(--surface);

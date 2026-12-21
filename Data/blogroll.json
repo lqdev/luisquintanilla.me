@@ -166,5 +166,12 @@
         "HtmlUrl": "https://www.raptitude.com/",
         "XmlUrl": "https://www.raptitude.com/feed/",
         "Added": "2026-12-06"
+    },
+    {
+        "Title": "Hugging Face Blog",
+        "Type": "rss",
+        "HtmlUrl": "https://huggingface.co/",
+        "XmlUrl": "https://huggingface.co/blog/feed.xml",
+        "Added": "2026-12-16"
     }
 ]
