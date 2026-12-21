@@ -637,11 +637,8 @@ async function checkMemexInteractions(browser, engineName, server, graph, out, a
       throw new Error("Interactive graph container is missing its entry count label");
     }
     const svg = page.locator("#memex-graph svg");
-    if (await svg.getAttribute("role") !== "group") {
-      throw new Error("Interactive graph SVG is not exposed as a group");
-    }
-    if (await svg.getAttribute("aria-label") !== "Interactive graph nodes") {
-      throw new Error("Interactive graph SVG is missing its accessible name");
+    if (await svg.getAttribute("aria-hidden") !== "true") {
+      throw new Error("The SVG should defer to the keyboard-accessible graph list");
     }
   });
   await check("graph-dataset", async () => {
