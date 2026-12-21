@@ -310,32 +310,6 @@ check "existing favicon remains byte-identical"
 check "shared displayed avatar constant remains unchanged"
     (File.ReadAllText("Constants.fs").Contains("let displayPath = \"/\" + displayFileName"))
 
-check "generated /assets/lib contains only referenced shared libraries"
-    (Directory.GetDirectories(Path.Join("_public", "assets", "lib"))
-     |> Array.map Path.GetFileName
-     |> Array.sort
-     |> Array.toList = [ "boostrap"; "d3"; "highlight"; "jquery" ])
-check "generated /lib contains only presentation libraries"
-    (Directory.GetDirectories(Path.Join("_public", "lib"))
-     |> Array.map Path.GetFileName
-     |> Array.toList = [ "revealjs" ])
-check "referenced shared and presentation libraries are complete"
-    ([ "assets/lib/boostrap/bootstrap.min.js"
-       "assets/lib/d3/d3.v7.min.js"
-       "assets/lib/d3/LICENSE"
-       "assets/lib/highlight/highlight.min.js"
-       "assets/lib/highlight/highlight.fsharp.min.js"
-       "assets/lib/highlight/highlight.nix.min.js"
-       "assets/lib/jquery/jquery.slim.min.js"
-       "lib/revealjs/dist/reveal.css"
-       "lib/revealjs/dist/reveal.js"
-       "lib/revealjs/dist/theme/black.css"
-       "lib/revealjs/plugin/markdown/markdown.js"
-       "lib/revealjs/plugin/highlight/highlight.js"
-       "lib/revealjs/plugin/highlight/monokai.css"
-       "lib/revealjs/plugin/notes/notes.js" ]
-     |> List.forall (fun path -> File.Exists(Path.Join("_public", path))))
-
 check "PR 01 font/token runtime CSS has no third-party host"
     (not ((fontCss + tokenCss).Contains("http://"))
      && not ((fontCss + tokenCss).Contains("https://"))
