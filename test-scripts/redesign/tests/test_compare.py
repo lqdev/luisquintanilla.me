@@ -146,6 +146,38 @@ class CompareTests(unittest.TestCase):
         self.edit("</article>", toolbar + "</article>")
         self.assertEqual(self.run_compare()["status"], "PASS")
 
+    def test_homepage_qr_toolbar_does_not_hide_malformed_note_changes(self):
+        baseline = """<!doctype html><html><body>
+<article class="h-entry"><div class="e-content"><img src="/review.png" alt="review"></div>
+<footer class="card-footer"></footer></article>
+<article class="h-entry"><div class="e-content"><p>Question?</p>
+<img width="394" height="425" alt="note" src="/note.png" />
+<p>Answer</p></div></article></body></html>"""
+        toolbar = """<div class="post-actions-toolbar"><details class="qr-code-disclosure">
+<summary aria-label="Show QR code" class="qr-code-btn permalink-action-btn">QR Code</summary>
+<div class="qr-code-panel"><img alt="QR code" class="qr-code-img" src="/qr.svg" />
+<a class="qr-code-download" download="page-qr.svg" href="/qr.svg">Download QR</a>
+</div></details></div>"""
+        (self.base / "index.html").write_text(baseline)
+        (self.candidate / "index.html").write_text(
+            baseline.replace(
+                '<footer class="card-footer"></footer>',
+                f'<footer class="card-footer">{toolbar}</footer>',
+            )
+        )
+
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+        candidate_page = self.candidate / "index.html"
+        candidate_page.write_text(
+            candidate_page.read_text().replace("<p>Answer</p>", "<p>Changed</p>")
+        )
+        report = self.run_compare()
+        self.assertIn(
+            ("index.html", "authored-body"),
+            [(failure["path"], failure["check"]) for failure in report["failures"]],
+        )
+
     def test_non_action_toolbar_content_still_fails(self):
         self.edit("</article>", "<p>Unexpected visible content</p></article>")
         self.assertIn(

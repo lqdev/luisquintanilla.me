@@ -160,6 +160,18 @@ def json_ld(soup):
     return sorted_values(values)
 
 
+def remove_action_chrome(soup):
+    for selector in (
+        ".post-actions-added",
+        ".post-actions-toolbar",
+        ".copy-permalink-btn, .web-share-btn, .qr-code-disclosure",
+        ".permalink-section > a.u-url, .permalink-info > a.u-url, "
+        "a.u-url.text-decoration-none",
+    ):
+        for node in soup.select(selector):
+            node.decompose()
+
+
 def inspect_html(raw, relative_path):
     soup = BeautifulSoup(raw, "html.parser")
     mf2_source = BeautifulSoup(str(soup), "html.parser")
@@ -168,19 +180,11 @@ def inspect_html(raw, relative_path):
             node.decompose()
     base_url = "https://lqdev.me/" + relative_path.removesuffix("index.html")
     mf2 = mf2py.Parser(doc=str(mf2_source), url=base_url).to_dict()
-    for added in soup.select(".post-actions-added"):
-        added.decompose()
-    for toolbar in soup.select(".post-actions-toolbar"):
-        toolbar.decompose()
-    for legacy_action in soup.select(
-        ".copy-permalink-btn, .web-share-btn, .qr-code-disclosure"
-    ):
-        legacy_action.decompose()
-    for permalink in soup.select(
-        ".permalink-section > a.u-url, .permalink-info > a.u-url, "
-        "a.u-url.text-decoration-none"
-    ):
-        permalink.decompose()
+    remove_action_chrome(soup)
+    authored_body_soup = soup
+    if relative_path == "index.html":
+        authored_body_soup = BeautifulSoup(raw, "html5lib")
+        remove_action_chrome(authored_body_soup)
     head = soup.head or soup
     html = soup.html
     shell = [str(node) for selector in SHELL_SELECTORS for node in soup.select(selector)]
@@ -248,7 +252,7 @@ def inspect_html(raw, relative_path):
         "microformats": mf2,
         "forms": forms,
         "authored-body": [
-            semantic_tree(tag) for tag in soup.select(".e-content")
+            semantic_tree(tag) for tag in authored_body_soup.select(".e-content")
         ],
         "raw-slide-source": [
             tag.get_text()
