@@ -305,28 +305,29 @@ async function assertBrowseCardContract(page) {
   }
 
   const videos = page.locator('.browse-card[data-type="media"] .browse-media-video video');
-  if (!(await videos.count())) throw new Error("No uploaded video has a native in-feed player");
-  const videoProblems = await videos.evaluateAll((items) =>
-    items.map((video) => {
-      const card = video.closest(".browse-card");
-      const title = card?.querySelector(".card-title");
-      const caption = card?.querySelector(".browse-media-source");
-      const problems = [];
-      if (!video.hasAttribute("controls")) problems.push("native controls");
-      if (!video.hasAttribute("playsinline")) problems.push("playsinline");
-      if (video.getAttribute("preload") !== "none") problems.push("preload none");
-      if (video.hasAttribute("autoplay")) problems.push("autoplay");
-      if (!title || !(title.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING)) {
-        problems.push("title before player");
-      }
-      if (!caption || !(video.compareDocumentPosition(caption) & Node.DOCUMENT_POSITION_FOLLOWING)) {
-        problems.push("caption after player");
-      }
-      return problems;
-    }).flat(),
-  );
-  if (videoProblems.length) {
-    throw new Error(`In-feed video contract failed: ${videoProblems.join(", ")}`);
+  if (await videos.count()) {
+    const videoProblems = await videos.evaluateAll((items) =>
+      items.map((video) => {
+        const card = video.closest(".browse-card");
+        const title = card?.querySelector(".card-title");
+        const caption = card?.querySelector(".browse-media-source");
+        const problems = [];
+        if (!video.hasAttribute("controls")) problems.push("native controls");
+        if (!video.hasAttribute("playsinline")) problems.push("playsinline");
+        if (video.getAttribute("preload") !== "none") problems.push("preload none");
+        if (video.hasAttribute("autoplay")) problems.push("autoplay");
+        if (!title || !(title.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+          problems.push("title before player");
+        }
+        if (!caption || !(video.compareDocumentPosition(caption) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+          problems.push("caption after player");
+        }
+        return problems;
+      }).flat(),
+    );
+    if (videoProblems.length) {
+      throw new Error(`In-feed video contract failed: ${videoProblems.join(", ")}`);
+    }
   }
 
   const thumbnails = await cards.locator(".browse-youtube-thumbnail").count();
@@ -391,6 +392,12 @@ function assert(condition, message) {
 }
 
 async function timelineInteractionChecks(browser, server, candidateRoot, out, engineName) {
+  const manifest = JSON.parse(
+    await fs.readFile(path.join(candidateRoot, "timeline", "manifest.json"), "utf8"),
+  );
+  const allFilter = manifest.filters.find((filter) => filter.key === "all");
+  assert(allFilter?.totalPages > 1, "All timeline must have a later page for boundary checks");
+
   for (const viewport of [[1440, 900], [390, 844]]) {
     const label = `${viewport[0]}x${viewport[1]}`;
     const context = await browser.newContext({
@@ -646,25 +653,36 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
       "Invalid filter did not retain the existing empty state and requested address",
     );
 
-    const boundaryDate = await page.evaluate(async () => {
-      const loadPage = async (path) => {
+    const boundary = await page.evaluate(async (totalPages) => {
+      const loadPage = async (pageNumber) => {
+        const path = pageNumber === 1
+          ? "/"
+          : `/timeline/all/page/${pageNumber}/`;
         const response = await fetch(path, { headers: { Accept: "text/html" } });
         if (!response.ok) throw new Error(`Static timeline page request failed: ${path}`);
         return new DOMParser().parseFromString(await response.text(), "text/html");
       };
-      const [pageThree, pageFour] = await Promise.all([
-        loadPage("/timeline/all/page/3/"),
-        loadPage("/timeline/all/page/4/"),
-      ]);
-      const pageThreeItems = pageThree.querySelectorAll("#timelineItems .content-card");
-      const pageFourItems = pageFour.querySelectorAll("#timelineItems .content-card");
-      const lastDate = pageThreeItems.item(pageThreeItems.length - 1)?.dataset.dateKey;
-      const firstDate = pageFourItems.item(0)?.dataset.dateKey;
-      return lastDate && lastDate === firstDate ? lastDate : null;
-    });
-    const boundaryPage = 3;
-    assert(boundaryDate, "Fixture is missing its duplicate-day page boundary");
-    await page.goto(`${server.origin}/timeline/all/page/3/`, { waitUntil: "load" });
+      for (let pageNumber = 1; pageNumber < totalPages; pageNumber += 1) {
+        const [current, next] = await Promise.all([
+          loadPage(pageNumber),
+          loadPage(pageNumber + 1),
+        ]);
+        const currentItems = current.querySelectorAll("#timelineItems .content-card");
+        const nextItems = next.querySelectorAll("#timelineItems .content-card");
+        const lastDate = currentItems.item(currentItems.length - 1)?.dataset.dateKey;
+        const firstDate = nextItems.item(0)?.dataset.dateKey;
+        if (lastDate && lastDate === firstDate) {
+          return { pageNumber, dateKey: lastDate };
+        }
+      }
+      return null;
+    }, allFilter.totalPages);
+    assert(boundary, "All timeline data lacks a same-day page boundary");
+    const { pageNumber: boundaryPage, dateKey: boundaryDate } = boundary;
+    const boundaryPath = boundaryPage === 1
+      ? "/"
+      : `/timeline/all/page/${boundaryPage}/`;
+    await page.goto(`${server.origin}${boundaryPath}`, { waitUntil: "load" });
     const staticPageFirstId = await page.locator(".content-card").first().getAttribute("id");
     await page.evaluate(() =>
       document.querySelector('.filter-btn[data-filter="notes"]').click(),
@@ -673,10 +691,10 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
       () => document.querySelector(".content-card")?.dataset.filterKey === "notes",
     );
     await page.goBack();
-    await page.waitForFunction((id) =>
+    await page.waitForFunction(({ id, pagePath }) =>
       document.querySelector(".content-card")?.id === id &&
-      window.location.pathname === `/timeline/all/page/${boundaryPage}/`,
-    staticPageFirstId);
+      window.location.pathname === pagePath,
+    { id: staticPageFirstId, pagePath: boundaryPath });
     await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 200);
     assert(
@@ -751,7 +769,7 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
       return [...currentIds, ...nextIds];
     });
     assert(expectedMediaIds.length > 20, "Media union does not exercise a second page");
-    await page.locator("#loadMoreBtn").click();
+    await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
     await page.waitForFunction(
       (count) => document.querySelectorAll("#timelineItems .content-card").length === count,
       expectedMediaIds.length,
@@ -880,23 +898,41 @@ async function timelinePaginationLayoutChecks(browser, server, candidateRoot, ou
   assert(noteFilter?.totalPages > 1, "Notes must have a later page for pagination checks");
   assert(mediaFilter?.totalItems > 20, "Media must exercise a partial final page");
   let duplicateDayPage = null;
-  for (let pageNumber = 1; pageNumber < allFilter.totalPages; pageNumber += 1) {
-    const current = JSON.parse(
-      await fs.readFile(
-        path.join(candidateRoot, "timeline", "all", `page-${pageNumber}.json`),
-        "utf8",
-      ),
-    );
-    const next = JSON.parse(
-      await fs.readFile(
-        path.join(candidateRoot, "timeline", "all", `page-${pageNumber + 1}.json`),
-        "utf8",
-      ),
-    );
-    if (current.items.at(-1)?.dateKey === next.items[0]?.dateKey) {
-      duplicateDayPage = pageNumber;
-      break;
-    }
+  const boundaryContext = await browser.newContext({
+    serviceWorkers: "block",
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+  await boundaryContext.route("**/*", routeBlocker(server.origin));
+  const boundaryProbe = await boundaryContext.newPage();
+  try {
+    await boundaryProbe.goto(`${server.origin}/`, { waitUntil: "load" });
+    duplicateDayPage = await boundaryProbe.evaluate(async (totalPages) => {
+      const loadPage = async (pageNumber) => {
+        const path = pageNumber === 1
+          ? "/"
+          : `/timeline/all/page/${pageNumber}/`;
+        const response = await fetch(path, {
+          headers: { Accept: "text/html" },
+        });
+        if (!response.ok) throw new Error(`Static timeline page request failed: ${pageNumber}`);
+        return new DOMParser().parseFromString(await response.text(), "text/html");
+      };
+      for (let pageNumber = 1; pageNumber < totalPages; pageNumber += 1) {
+        const [current, next] = await Promise.all([
+          loadPage(pageNumber),
+          loadPage(pageNumber + 1),
+        ]);
+        const currentItems = current.querySelectorAll("#timelineItems .content-card");
+        const nextItems = next.querySelectorAll("#timelineItems .content-card");
+        const lastDate = currentItems.item(currentItems.length - 1)?.dataset.dateKey;
+        const firstDate = nextItems.item(0)?.dataset.dateKey;
+        if (lastDate && lastDate === firstDate) return pageNumber;
+      }
+      return null;
+    }, allFilter.totalPages);
+  } finally {
+    await boundaryContext.close();
   }
   assert(duplicateDayPage, "All timeline data lacks a same-day page boundary");
 
@@ -1159,12 +1195,11 @@ async function mediaPreviewChecks(browser, server) {
   });
   await context.route("**/*", routeBlocker(server.origin));
 
-  const videoUrl = "https://cdn.lqdev.tech/files/videos/heroes-video-silent.mp4";
   const videoFixture = await fs.readFile(
     new URL("../fixtures/browse-video-test.mp4", import.meta.url),
   );
   const videoRequests = [];
-  await context.route(videoUrl, async (route) => {
+  await context.route("https://cdn.lqdev.tech/files/videos/**", async (route) => {
     const range = route.request().headers().range;
     videoRequests.push(range || "");
     const match = range?.match(/^bytes=(\d*)-(\d*)$/);
@@ -1263,6 +1298,61 @@ async function mediaPreviewChecks(browser, server) {
       `Media photos are cropped or have no layout box: ${JSON.stringify(imageLayout)}`,
     );
 
+    const video = page.locator(
+      '.browse-card[data-type="media"] .browse-media-video video',
+    ).first();
+    assert(await video.count(), "Media timeline has no in-feed video player");
+    const videoSource = await video.evaluate((element) =>
+      element.currentSrc || element.src || element.querySelector("source")?.src || "",
+    );
+    assert(
+      videoSource.startsWith("https://cdn.lqdev.tech/files/videos/"),
+      `Media timeline video does not use the expected CDN path: ${videoSource}`,
+    );
+    await video.scrollIntoViewIfNeeded();
+    assert(videoRequests.length === 0, "Video source was requested before the user played it");
+    const videoElement = await video.elementHandle();
+
+    stage = "play native video";
+    await videoElement.evaluate((element) => {
+      element.muted = true;
+      return element.play();
+    });
+    await page.waitForFunction(() => {
+      const element = document.querySelector(
+        '.browse-card[data-type="media"] .browse-media-video video',
+      );
+      return element && !element.paused && element.currentTime > 0.25 && element.readyState >= 2;
+    });
+    assert(videoRequests.length > 0, "Native player did not request the video when played");
+
+    await videoElement.evaluate((element) => element.pause());
+    await page.waitForFunction(() => document.querySelector(
+      '.browse-card[data-type="media"] .browse-media-video video',
+    )?.paused);
+    stage = "seek native video";
+    await videoElement.evaluate((element) => { element.currentTime = 1.5; });
+    await page.waitForFunction(() => {
+      const element = document.querySelector(
+        '.browse-card[data-type="media"] .browse-media-video video',
+      );
+      return element && Math.abs(element.currentTime - 1.5) < 0.2;
+    });
+
+    await videoElement.evaluate((element) => element.play());
+    stage = "pause native video when filtering";
+    await page.waitForFunction(() => {
+      const element = document.querySelector(
+        '.browse-card[data-type="media"] .browse-media-video video',
+      );
+      return element && !element.paused;
+    });
+    await page.locator('.filter-btn[data-filter="posts"]').click();
+    await page.waitForFunction(
+      () => document.querySelector('.filter-btn[data-filter="posts"]').classList.contains("active"),
+    );
+    assert(await videoElement.evaluate((element) => element.paused), "Filtering away did not pause playback");
+
     stage = "load home timeline";
     await page.goto(`${server.origin}/`, { waitUntil: "load" });
     const thumbnail = page.locator(".browse-youtube-thumbnail").first();
@@ -1288,56 +1378,6 @@ async function mediaPreviewChecks(browser, server) {
         thumbnailHref?.includes("youtube.com/watch"),
       "A failed YouTube thumbnail removed or changed its video link",
     );
-
-    const video = page.locator(
-      '.browse-card[data-type="media"] .browse-media-video video[src*="heroes-video-silent.mp4"]',
-    ).first();
-    assert(await video.count(), "Heroes feed card has no video player");
-    await video.scrollIntoViewIfNeeded();
-    assert(videoRequests.length === 0, "Video source was requested before the user played it");
-    const videoElement = await video.elementHandle();
-
-    stage = "play native video";
-    await videoElement.evaluate((element) => {
-      element.muted = true;
-      return element.play();
-    });
-    await page.waitForFunction(
-      () => {
-        const element = document.querySelector(
-          '.browse-card[data-type="media"] .browse-media-video video[src*="heroes-video-silent.mp4"]',
-        );
-        return element && !element.paused && element.currentTime > 0.25 && element.readyState >= 2;
-      },
-    );
-    assert(videoRequests.length > 0, "Native player did not request the video when played");
-
-    await videoElement.evaluate((element) => element.pause());
-    await page.waitForFunction(
-      () => document.querySelector(
-        '.browse-card[data-type="media"] .browse-media-video video[src*="heroes-video-silent.mp4"]',
-      ).paused,
-    );
-    stage = "seek native video";
-    await videoElement.evaluate((element) => { element.currentTime = 1.5; });
-    await page.waitForFunction(
-      () => Math.abs(document.querySelector(
-        '.browse-card[data-type="media"] .browse-media-video video[src*="heroes-video-silent.mp4"]',
-      ).currentTime - 1.5) < 0.2,
-    );
-
-    await videoElement.evaluate((element) => element.play());
-    stage = "pause native video when filtering";
-    await page.waitForFunction(
-      () => !document.querySelector(
-        '.browse-card[data-type="media"] .browse-media-video video[src*="heroes-video-silent.mp4"]',
-      ).paused,
-    );
-    await page.locator('.filter-btn[data-filter="posts"]').click();
-    await page.waitForFunction(
-      () => document.querySelector('.filter-btn[data-filter="posts"]').classList.contains("active"),
-    );
-    assert(await videoElement.evaluate((element) => element.paused), "Filtering away did not pause playback");
   } catch (error) {
     throw new Error(`Failed to ${stage}: ${error}`);
   } finally {

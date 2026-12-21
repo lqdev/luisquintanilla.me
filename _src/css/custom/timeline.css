@@ -599,6 +599,11 @@ details.avatar-flip .avatar-flip-image:hover {
   margin-bottom: 0;
 }
 
+.browse-excerpt a {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
 .browse-excerpt-paragraph,
 .browse-preview-heading {
   margin: 0 0 var(--spacing-sm);
