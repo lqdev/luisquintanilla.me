@@ -28,6 +28,9 @@
   --accent-color: var(--accent);
   --hover-color: var(--cactus-flower);
   --link-color: var(--accent);
+  --text-muted: var(--muted);
+  --tag-background: var(--tag);
+  --tag-text: var(--on-accent);
   
   /* Component Colors */
   --card-background: var(--surface);

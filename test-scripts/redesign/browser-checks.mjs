@@ -214,6 +214,55 @@ function routeBlocker(origin) {
   };
 }
 
+async function assertBrowseBadgeGeometry(card, expectDate) {
+  const geometry = await card.evaluate((node) => {
+    const rect = (element) => {
+      if (!element) return null;
+      const { x, y, width, height, bottom } = element.getBoundingClientRect();
+      return { x, y, width, height, bottom, centerX: x + width / 2 };
+    };
+    const date = node.querySelector(".publication-date");
+    const firstBodyBlock = node.querySelector(".card-body")?.firstElementChild;
+    return {
+      card: rect(node),
+      badge: rect(node.querySelector(".browse-type-marker")),
+      date: date && getComputedStyle(date).display !== "none" ? rect(date) : null,
+      firstBodyBlock: rect(firstBodyBlock),
+      labelWhiteSpace: getComputedStyle(node.querySelector(".browse-type-label")).whiteSpace,
+    };
+  });
+  const context = `id=${await card.getAttribute("id")} geometry=${JSON.stringify(geometry)}`;
+  if (!geometry.badge?.width || !geometry.badge.height) {
+    throw new Error(`Type badge is hidden or empty: ${context}`);
+  }
+  if (Math.abs(geometry.badge.centerX - geometry.card.centerX) > 1) {
+    throw new Error(`Type badge is not centered on its card: ${context}`);
+  }
+  if (Math.abs(geometry.badge.y + geometry.badge.height / 2 - geometry.card.y) > 1.5) {
+    throw new Error(`Type badge does not straddle the card edge: ${context}`);
+  }
+  if (geometry.labelWhiteSpace !== "nowrap") {
+    throw new Error(`Type badge label can wrap: ${context}`);
+  }
+  if (expectDate) {
+    if (!geometry.date) throw new Error(`Filtered card has no date: ${context}`);
+    const badgeToDate = geometry.date.y - geometry.badge.bottom;
+    const dateToBody = geometry.firstBodyBlock.y - geometry.date.bottom;
+    if (Math.abs(geometry.date.x - geometry.firstBodyBlock.x) > 1) {
+      throw new Error(`Date and content do not share an inset: ${context}`);
+    }
+    if (Math.abs(badgeToDate - 8) > 2 || dateToBody < -1 || dateToBody > 6) {
+      throw new Error(`Filtered badge/date/content spacing is not compact: ${context}`);
+    }
+  } else {
+    if (geometry.date) throw new Error(`All card repeats its grouped date: ${context}`);
+    const badgeToBody = geometry.firstBodyBlock.y - geometry.badge.bottom;
+    if (Math.abs(badgeToBody - 8) > 2) {
+      throw new Error(`All badge-to-content spacing is not compact: ${context}`);
+    }
+  }
+}
+
 async function assertBrowseCardContract(page) {
   const cards = page.locator(".content-card.browse-card");
   const cardCount = await cards.count();
@@ -223,6 +272,9 @@ async function assertBrowseCardContract(page) {
   }
   if ((await cards.locator(".browse-excerpt").count()) < 1) {
     throw new Error("Initial browse cards contain no authored excerpts");
+  }
+  for (const card of await cards.all()) {
+    await assertBrowseBadgeGeometry(card, false);
   }
 
   const defects = await cards.evaluateAll((items) =>
@@ -239,6 +291,69 @@ async function assertBrowseCardContract(page) {
       .filter(Boolean),
   );
   if (defects.length) throw new Error(`Initial browse contract failures: ${JSON.stringify(defects)}`);
+
+  const decorativeCuration = await cards.evaluateAll((items) =>
+    items.some((card) =>
+      card.classList.contains("pinned-post") || card.querySelector(".pin-indicator"),
+    ),
+  );
+  if (decorativeCuration) throw new Error("Pinned styling appeared outside the Featured surface");
+
+  const noteIcon = page.locator('.browse-card[data-type="notes"] .browse-type-icon').first();
+  if (!(await noteIcon.count()) || !(await noteIcon.textContent()).includes("\u{1F5D2}")) {
+    throw new Error("Note cards do not use the lined-paper glyph");
+  }
+
+  const videos = page.locator('.browse-card[data-type="media"] .browse-media-video video');
+  if (!(await videos.count())) throw new Error("No uploaded video has a native in-feed player");
+  const videoProblems = await videos.evaluateAll((items) =>
+    items.map((video) => {
+      const card = video.closest(".browse-card");
+      const title = card?.querySelector(".card-title");
+      const caption = card?.querySelector(".browse-media-source");
+      const problems = [];
+      if (!video.hasAttribute("controls")) problems.push("native controls");
+      if (!video.hasAttribute("playsinline")) problems.push("playsinline");
+      if (video.getAttribute("preload") !== "none") problems.push("preload none");
+      if (video.hasAttribute("autoplay")) problems.push("autoplay");
+      if (!title || !(title.compareDocumentPosition(video) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+        problems.push("title before player");
+      }
+      if (!caption || !(video.compareDocumentPosition(caption) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+        problems.push("caption after player");
+      }
+      return problems;
+    }).flat(),
+  );
+  if (videoProblems.length) {
+    throw new Error(`In-feed video contract failed: ${videoProblems.join(", ")}`);
+  }
+
+  const thumbnails = await cards.locator(".browse-youtube-thumbnail").count();
+  if (!thumbnails) throw new Error("No authored YouTube target thumbnail was rendered");
+  const thumbnailProblems = await cards.evaluateAll((items) =>
+    items.flatMap((card) =>
+      [...card.querySelectorAll(".browse-youtube-thumbnail")].flatMap((image) => {
+        const target = image.closest("a");
+        const url = new URL(image.getAttribute("src"), location.href);
+        const problems = [];
+        if (!target?.href.includes("youtube.com/watch") && !target?.href.includes("youtu.be/")) {
+          problems.push("thumbnail target");
+        }
+        if (url.protocol !== "https:" || !["img.youtube.com", "i.ytimg.com"].includes(url.hostname)) {
+          problems.push("thumbnail origin");
+        }
+        if (image.getAttribute("referrerpolicy") !== "no-referrer") problems.push("referrer policy");
+        if (image.getAttribute("loading") !== "lazy") problems.push("lazy loading");
+        if (!card.querySelector(".browse-target-url")) problems.push("visible target URL");
+        if (card.querySelector(".browse-target iframe, .browse-target video")) problems.push("embedded player");
+        return problems;
+      }),
+    ),
+  );
+  if (thumbnailProblems.length) {
+    throw new Error(`Authored YouTube thumbnail contract failed: ${JSON.stringify(thumbnailProblems)}`);
+  }
 }
 
 async function assertLazyBrowseType(page, filterType, metadataSelector) {
@@ -260,6 +375,7 @@ async function assertLazyBrowseType(page, filterType, metadataSelector) {
   if (!(await typedCard.locator(".browse-type-icon").count())) {
     throw new Error(`${filterType} card has no type icon`);
   }
+  await assertBrowseBadgeGeometry(typedCard, true);
   if (!(await typedCard.locator(".copy-permalink-btn").count())
       || !(await typedCard.locator(".web-share-btn").count())
       || !(await typedCard.locator(".qr-code-disclosure").count())) {
@@ -296,6 +412,12 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
       path: path.join(out, `candidate-${engineName}-${label}-timeline-20.png`),
       fullPage: false,
     });
+    const initialAddress = page.url();
+    await page.evaluate(() => {
+      window.__initialTimelineMastheadVideo =
+        document.querySelector(".profile-masthead-video");
+      window.__initialTimelineDocument = document;
+    });
 
     const postsFilter = page.locator('.filter-btn[data-filter="posts"]');
     await postsFilter.focus();
@@ -308,12 +430,22 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
         ),
     );
     const filteredUrl = new URL(page.url());
-    assert(filteredUrl.pathname === "/", "Enhanced filter did not return to the home route");
+    assert(page.url() === initialAddress, "Enhanced filter changed the address");
+    assert(filteredUrl.searchParams.get("campaign") === "keep" && filteredUrl.hash === "#timeline",
+      "Enhanced filter changed existing query or fragment state");
     assert(
-      filteredUrl.searchParams.get("campaign") === "keep"
-        && filteredUrl.searchParams.get("filter") === "posts"
-        && filteredUrl.hash === "#timeline",
-      "Enhanced filter did not preserve query and fragment state",
+      await page.evaluate(() => document === window.__initialTimelineDocument),
+      "Enhanced filter replaced the main document",
+    );
+    assert(
+      await page.evaluate(
+        () => document.querySelector(".profile-masthead-video") === window.__initialTimelineMastheadVideo,
+      ),
+      "Enhanced filter replaced the masthead video",
+    );
+    assert(
+      (await page.locator('.filter-btn[aria-current="page"]').count()) === 1,
+      "Enhanced filter did not expose exactly one current filter",
     );
     assert(
       await page.evaluate(() => {
@@ -365,6 +497,16 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
 
     await page.locator("#loadMoreBtn").click();
     await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 60);
+    const restoredAddress = page.url();
+    await page.reload({ waitUntil: "load" });
+    await page.waitForFunction(
+      () => document.querySelectorAll(".content-card").length === 60
+        && document.querySelector(".unified-timeline")?.dataset.filter === "posts",
+    );
+    assert(
+      page.url() === restoredAddress,
+      "Reload did not restore the selected timeline while preserving the address",
+    );
     await page.screenshot({
       path: path.join(out, `candidate-${engineName}-${label}-timeline-paged.png`),
       fullPage: false,
@@ -428,20 +570,38 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
     await page.waitForFunction(
       () => document.querySelector("#timelineEmpty")?.textContent.trim() === "No entries found.",
     );
-    assert(await page.locator("#timelineEmpty").isVisible(), "Missing exact empty state");
+    assert(
+      await page.locator("#timelineEmpty").isVisible()
+        && new URL(page.url()).searchParams.get("filter") === "not-a-real-filter",
+      "Invalid filter did not retain the existing empty state and requested address",
+    );
 
-    const pageThree = JSON.parse(
-      await fs.readFile(path.join(candidateRoot, "timeline", "all", "page-3.json"), "utf8"),
-    );
-    const pageFour = JSON.parse(
-      await fs.readFile(path.join(candidateRoot, "timeline", "all", "page-4.json"), "utf8"),
-    );
-    const boundaryDate =
-      pageThree.items.at(-1).dateKey === pageFour.items[0].dateKey
-        ? pageThree.items.at(-1).dateKey
-        : null;
-    assert(boundaryDate, "Fixture is missing its duplicate-day page boundary");
-    await page.goto(`${server.origin}/timeline/all/page/3/`, { waitUntil: "load" });
+    const allFilter = JSON.parse(
+      await fs.readFile(path.join(candidateRoot, "timeline", "manifest.json"), "utf8"),
+    ).filters.find((filter) => filter.key === "all");
+    let boundaryDate = null;
+    let boundaryPage = null;
+    for (let pageNumber = 2; pageNumber < allFilter.totalPages; pageNumber += 1) {
+      const currentPage = JSON.parse(
+        await fs.readFile(
+          path.join(candidateRoot, "timeline", "all", `page-${pageNumber}.json`),
+          "utf8",
+        ),
+      );
+      const nextPage = JSON.parse(
+        await fs.readFile(
+          path.join(candidateRoot, "timeline", "all", `page-${pageNumber + 1}.json`),
+          "utf8",
+        ),
+      );
+      if (currentPage.items.at(-1)?.dateKey === nextPage.items[0]?.dateKey) {
+        boundaryDate = currentPage.items.at(-1).dateKey;
+        boundaryPage = pageNumber;
+        break;
+      }
+    }
+    assert(boundaryPage, "Fixture is missing a duplicate-day page boundary");
+    await page.goto(`${server.origin}/timeline/all/page/${boundaryPage}/`, { waitUntil: "load" });
     const staticPageFirstId = await page.locator(".content-card").first().getAttribute("id");
     await page.evaluate(() =>
       document.querySelector('.filter-btn[data-filter="notes"]').click(),
@@ -452,7 +612,7 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
     await page.goBack();
     await page.waitForFunction((id) =>
       document.querySelector(".content-card")?.id === id &&
-      window.location.pathname === "/timeline/all/page/3/",
+      window.location.pathname === `/timeline/all/page/${boundaryPage}/`,
     staticPageFirstId);
     await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 40);
@@ -464,8 +624,15 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
     );
 
     await page.goto(`${server.origin}/`, { waitUntil: "load" });
+    const featuredStartUrl = page.url();
+    await page.evaluate(() => {
+      window.__featuredStartVideo = document.querySelector(".profile-masthead-video");
+      window.__featuredStartDocument = document;
+    });
     await page.locator('.filter-btn[data-filter="featured"]').click();
-    await page.waitForURL(`${server.origin}/featured/`);
+    await page.waitForFunction(
+      () => document.querySelector(".unified-timeline")?.dataset.filter === "featured",
+    );
     assert((await page.locator(".content-card").count()) === 5, "Expected five Featured items");
     assert(
       (await page.locator(".timeline-date-group").count()) === 0,
@@ -475,10 +642,637 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
       (await page.locator(".publication-date:visible").count()) === 5,
       "Featured did not show a date on every item",
     );
+    assert(
+      page.url() === featuredStartUrl
+        && await page.evaluate(
+          () => document === window.__featuredStartDocument
+            && document.querySelector(".profile-masthead-video") === window.__featuredStartVideo,
+        ),
+      "Featured transition navigated, changed the address, or replaced the masthead video",
+    );
+    await page.locator('.filter-btn[data-filter="posts"]').click();
+    await page.waitForFunction(
+      () => document.querySelector(".unified-timeline")?.dataset.filter === "posts",
+    );
+    await page.locator('.filter-btn[data-filter="featured"]').click();
+    await page.waitForFunction(
+      () => document.querySelector(".unified-timeline")?.dataset.filter === "featured",
+    );
+    assert(
+      (await page.locator(".content-card").count()) === 5
+        && page.url() === featuredStartUrl
+        && await page.evaluate(() => document === window.__featuredStartDocument),
+      "Posts-to-Featured filtering did not remain in place",
+    );
+
+    await page.goto(`${server.origin}/`, { waitUntil: "load" });
+    assert(
+      (await page.locator('.filter-btn[data-filter="album-collection"]').count()) === 0,
+      "Albums still appear as a separate timeline filter",
+    );
+    await page.locator('.filter-btn[data-filter="media"]').click();
+    await page.waitForFunction(
+      () => document.querySelector(".unified-timeline")?.dataset.filter === "media" &&
+        document.querySelectorAll("#timelineItems .content-card").length === 20,
+    );
+    const mediaPages = [
+      JSON.parse(await fs.readFile(path.join(candidateRoot, "timeline", "media", "page-1.json"), "utf8")),
+      JSON.parse(await fs.readFile(path.join(candidateRoot, "timeline", "media", "page-2.json"), "utf8")),
+    ];
+    const expectedMediaIds = mediaPages.flatMap((data) => data.items.map((item) => item.id));
+    assert(expectedMediaIds.length > 20, "Media union does not exercise a second page");
+    await page.locator("#loadMoreBtn").click();
+    await page.waitForFunction(
+      (count) => document.querySelectorAll("#timelineItems .content-card").length === count,
+      expectedMediaIds.length,
+    );
+    const mediaCardIds = await page.locator("#timelineItems .content-card").evaluateAll((cards) =>
+      cards.map((card) => card.id),
+    );
+    const albumCount = await page.locator('#timelineItems .content-card[data-type="album-collection"]').count();
+    assert(
+      JSON.stringify(mediaCardIds) === JSON.stringify(expectedMediaIds) && albumCount > 0,
+      "Chronological Media pages do not retain album cards in sequence",
+    );
+
+    await page.goto(`${server.origin}/timeline/album-collection/page/1/`, { waitUntil: "load" });
+    assert(
+      (await page.locator(".unified-timeline").getAttribute("data-legacy-filter")) === "album-collection" &&
+        (await page.locator(".content-filters .filter-context").innerText()) === "Albums" &&
+        (await page.locator('.filter-btn[data-filter="album-collection"]').count()) === 0 &&
+        (await page.locator(".content-card").count()) > 0 &&
+        !(await page.locator("#timelineEmpty").isVisible()),
+      "Legacy album timeline route was not retained without a duplicate filter",
+    );
+
     await page.screenshot({
       path: path.join(out, `candidate-${engineName}-${label}-featured.png`),
       fullPage: false,
     });
+    await context.close();
+  }
+}
+
+async function assertTimelineTextWidths(page, desktop, context) {
+  const result = await page.evaluate((isDesktop) => {
+    const contentWidth = (element) => {
+      const style = getComputedStyle(element);
+      return element.clientWidth
+        - Number.parseFloat(style.paddingLeft)
+        - Number.parseFloat(style.paddingRight);
+    };
+    const samples = [];
+    for (const excerpt of document.querySelectorAll(".browse-card .browse-excerpt")) {
+      const available = contentWidth(excerpt.parentElement);
+      samples.push({
+        kind: "excerpt",
+        actual: excerpt.getBoundingClientRect().width,
+        available,
+        hyphens: getComputedStyle(excerpt).hyphens,
+        wordBreak: getComputedStyle(excerpt).wordBreak,
+        overflowWrap: getComputedStyle(excerpt).overflowWrap,
+      });
+      if (!excerpt.matches("p")) {
+        for (const paragraph of excerpt.querySelectorAll(":scope > p")) {
+          samples.push({
+            kind: "excerpt paragraph",
+            actual: paragraph.getBoundingClientRect().width,
+            available: contentWidth(excerpt),
+            hyphens: getComputedStyle(paragraph).hyphens,
+            wordBreak: getComputedStyle(paragraph).wordBreak,
+            overflowWrap: getComputedStyle(paragraph).overflowWrap,
+          });
+        }
+      }
+    }
+
+    const postBody = document.querySelector(".content-detail--post .content-prose--post");
+    const postParagraphs = postBody
+      ? [...postBody.querySelectorAll(":scope > p")].slice(0, 3).map((paragraph) => ({
+          kind: "post paragraph",
+          actual: paragraph.getBoundingClientRect().width,
+          available: contentWidth(postBody),
+          hyphens: getComputedStyle(paragraph).hyphens,
+          wordBreak: getComputedStyle(paragraph).wordBreak,
+          overflowWrap: getComputedStyle(paragraph).overflowWrap,
+        }))
+      : [];
+    return {
+      samples,
+      postParagraphs,
+      pageWidth: document.documentElement.scrollWidth,
+      viewportWidth: document.documentElement.clientWidth,
+    };
+  }, desktop);
+
+  const isFullPost = page.url().includes("/posts/creating-music-videos-gpt-astra-63-2026-12-15/");
+  assert(
+    result.samples.length > 0 || (isFullPost && result.postParagraphs.length > 0),
+    `No text blocks to measure at ${context}`,
+  );
+  const textBlocks = [...result.samples, ...result.postParagraphs];
+  for (const sample of textBlocks) {
+    const widthError = Math.abs(sample.actual - sample.available);
+    assert(
+      desktop ? widthError <= 2 : sample.actual <= sample.available + 2,
+      `${sample.kind} does not fit its text column at ${context}: ${JSON.stringify(sample)}`,
+    );
+    if (desktop) {
+      assert(
+        sample.hyphens === "manual"
+          && sample.wordBreak === "normal"
+          && sample.overflowWrap === "anywhere",
+        `${sample.kind} has unexpected desktop wrapping styles at ${context}: ${JSON.stringify(sample)}`,
+      );
+    } else {
+      assert(
+        sample.hyphens === "auto",
+        `${sample.kind} changed mobile hyphenation at ${context}: ${JSON.stringify(sample)}`,
+      );
+    }
+  }
+  assert(
+    result.pageWidth <= result.viewportWidth + 2,
+    `Text width check caused horizontal overflow at ${context}: ${JSON.stringify(result)}`,
+  );
+  return result;
+}
+
+async function timelinePaginationLayoutChecks(browser, server, candidateRoot, out, engineName) {
+  await fs.mkdir(out, { recursive: true });
+  const manifest = JSON.parse(
+    await fs.readFile(path.join(candidateRoot, "timeline", "manifest.json"), "utf8"),
+  );
+  const postFilter = manifest.filters.find((filter) => filter.key === "posts");
+  const noteFilter = manifest.filters.find((filter) => filter.key === "notes");
+  const mediaFilter = manifest.filters.find((filter) => filter.key === "media");
+  const allFilter = manifest.filters.find((filter) => filter.key === "all");
+  assert(postFilter?.totalPages > 1, "Posts must have a later page for pagination checks");
+  assert(noteFilter?.totalPages > 1, "Notes must have a later page for pagination checks");
+  assert(mediaFilter?.totalItems > 20, "Media must exercise a partial final page");
+  let duplicateDayPage = null;
+  for (let pageNumber = 1; pageNumber < allFilter.totalPages; pageNumber += 1) {
+    const current = JSON.parse(
+      await fs.readFile(
+        path.join(candidateRoot, "timeline", "all", `page-${pageNumber}.json`),
+        "utf8",
+      ),
+    );
+    const next = JSON.parse(
+      await fs.readFile(
+        path.join(candidateRoot, "timeline", "all", `page-${pageNumber + 1}.json`),
+        "utf8",
+      ),
+    );
+    if (current.items.at(-1)?.dateKey === next.items[0]?.dateKey) {
+      duplicateDayPage = pageNumber;
+      break;
+    }
+  }
+  assert(duplicateDayPage, "All timeline data lacks a same-day page boundary");
+
+  for (const viewport of [[1440, 900], [769, 900], [768, 900], [390, 844]]) {
+    const [width, height] = viewport;
+    const desktop = width > 768;
+    const contextName = `${engineName} ${width}x${height}`;
+    const context = await browser.newContext({
+      viewport: { width, height },
+      serviceWorkers: "block",
+      colorScheme: "dark",
+      reducedMotion: "reduce",
+    });
+    await context.route("**/*", routeBlocker(server.origin));
+    const page = await context.newPage();
+    page.setDefaultTimeout(15_000);
+    const requestedJson = [];
+    let stage = "open homepage";
+    page.on("request", (request) => {
+      if (/\/timeline\/(?:posts|notes|media)\/page-\d+\.json$/.test(request.url())) {
+        requestedJson.push(new URL(request.url()).pathname);
+      }
+    });
+
+    try {
+      await page.goto(`${server.origin}/`, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      const initialAddress = page.url();
+      await page.evaluate(() => {
+        window.__paginationDocument = document;
+      });
+      await page.locator('.filter-btn[data-filter="posts"]').click();
+      await page.waitForFunction(
+        () => document.querySelector(".unified-timeline")?.dataset.filter === "posts"
+          && document.querySelectorAll("#timelineItems .content-card").length === 20,
+      );
+      await assertTimelineTextWidths(page, desktop, `${contextName} Posts page 1`);
+      if (desktop) {
+        const paragraphs = await page.locator(".browse-card .browse-excerpt").evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const rect = node.getBoundingClientRect();
+            return { width: rect.width, height: rect.height, text: node.innerText };
+          }),
+        );
+        assert(
+          paragraphs.some((paragraph) => paragraph.width > 600),
+          `Desktop excerpt remains narrow at ${contextName}: ${JSON.stringify(paragraphs.slice(0, 3))}`,
+        );
+      }
+      assert(page.url() === initialAddress, `Filter click changed the address at ${contextName}`);
+      assert(
+        await page.evaluate(() => document === window.__paginationDocument),
+        `Filter click navigated the document at ${contextName}`,
+      );
+
+      stage = "scroll to start automatic Posts pagination";
+      const loadSection = page.locator("#loadMoreSection");
+      await loadSection.scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelectorAll("#timelineItems .content-card").length === 40);
+      await page.waitForTimeout(300);
+      assert(
+        (await page.locator("#timelineItems .content-card").count()) === 40
+          && requestedJson.filter((url) => url.endsWith("posts/page-2.json")).length === 1
+          && !requestedJson.includes("/timeline/posts/page-3.json"),
+        `Automatic pagination did not stop after one batch at ${contextName}: ${JSON.stringify(requestedJson)}`,
+      );
+      await assertTimelineTextWidths(page, desktop, `${contextName} Posts page 2`);
+
+      stage = "activate the manual Posts pagination";
+      await page.locator("#loadMoreBtn").scrollIntoViewIfNeeded();
+      if (width <= 768) await page.locator("#loadMoreBtn").focus();
+      if (width <= 768) {
+        await page.keyboard.press("Enter");
+      } else {
+        await page.locator("#loadMoreBtn").click();
+      }
+      await page.waitForFunction(() => document.querySelectorAll("#timelineItems .content-card").length === 60);
+      const buttonGeometry = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll("#timelineItems .content-card")];
+        const last = cards.at(-1);
+        const newBatchFirst = cards[40];
+        const button = document.querySelector("#loadMoreBtn");
+        const lastRect = last.getBoundingClientRect();
+        const firstRect = newBatchFirst.getBoundingClientRect();
+        const buttonRect = button.getBoundingClientRect();
+        return {
+          count: cards.length,
+          opaque: cards.filter((card) =>
+            Number.parseFloat(getComputedStyle(card).opacity) > 0.99,
+          ).length,
+          gap: buttonRect.top - lastRect.bottom,
+          firstNewTop: firstRect.top,
+          firstNewBottom: firstRect.bottom,
+          viewportHeight: innerHeight,
+          buttonHref: button.getAttribute("href"),
+          buttonPage: button.dataset.page,
+        };
+      });
+      assert(
+        buttonGeometry.opaque === 60
+          && buttonGeometry.gap >= 0
+          && buttonGeometry.gap <= 80
+          && buttonGeometry.firstNewTop < buttonGeometry.viewportHeight
+          && buttonGeometry.firstNewBottom > 0
+          && buttonGeometry.buttonHref === `/timeline/posts/page/4/`
+          && buttonGeometry.buttonPage === "4",
+        `Older batch is hidden, too far away, or incorrectly paged at ${contextName}: ${JSON.stringify(buttonGeometry)}`,
+      );
+      await assertTimelineTextWidths(page, desktop, `${contextName} Posts appended page`);
+      await page.screenshot({
+        path: path.join(out, `${engineName}-${width}x${height}-posts-appended.png`),
+      });
+
+      stage = "append the All timeline across a same-day boundary";
+      const allPageRoute = duplicateDayPage === 1
+        ? "/"
+        : `/timeline/all/page/${duplicateDayPage}/`;
+      await page.evaluate(() => history.replaceState(null, "", location.href));
+      await page.goto(`${server.origin}${allPageRoute}`, {
+        waitUntil: "load",
+      });
+      await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
+      await page.waitForFunction(
+        () => document.querySelectorAll("#timelineItems .content-card").length === 40,
+      );
+      const mergedDateGroups = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll("#timelineItems .content-card")];
+        const priorDate = cards[19]?.dataset.dateKey;
+        return {
+          count: cards.length,
+          opaque: cards.filter((card) =>
+            Number.parseFloat(getComputedStyle(card).opacity) > 0.99,
+          ).length,
+          matchingGroups: document.querySelectorAll(
+            `.timeline-date-group[data-date-key="${priorDate}"]`,
+          ).length,
+        };
+      });
+      assert(
+        mergedDateGroups.count === 40
+          && mergedDateGroups.opaque === 40
+          && mergedDateGroups.matchingGroups === 1,
+        `All timeline did not append visible cards without splitting the day group at ${contextName}: ${JSON.stringify(mergedDateGroups)}`,
+      );
+
+      stage = "measure full-post text";
+      const fullPost = "/posts/creating-music-videos-gpt-astra-63-2026-12-15/";
+      await page.goto(`${server.origin}${fullPost}`, { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      await assertTimelineTextWidths(page, desktop, `${contextName} full post`);
+
+      for (const [route, filter, filterPages] of [
+        ["/featured/", "posts", postFilter.totalPages],
+        [`/timeline/posts/page/${postFilter.totalPages}/`, "notes", noteFilter.totalPages],
+      ]) {
+        stage = `restore ${filter} pagination from ${route}`;
+        await page.goto(`${server.origin}${route}`, { waitUntil: "load" });
+        assert(
+          await page.locator("#loadMoreSection").isHidden()
+            && (await page.locator("#loadMoreBtn").getAttribute("href")) === null
+            && (await page.locator("#loadMoreBtn").getAttribute("data-page")) === null,
+          `Exhausted route exposes an older destination at ${contextName} ${route}`,
+        );
+        await page.locator(`.filter-btn[data-filter="${filter}"]`).click();
+        await page.waitForFunction(
+          (filterKey) => document.querySelector(".unified-timeline")?.dataset.filter === filterKey
+            && document.querySelectorAll("#timelineItems .content-card").length === 20,
+          filter,
+        );
+        assert(
+          (await page.locator("#loadMoreSection").isVisible())
+            && (await page.locator("#loadMoreBtn").getAttribute("href")) === `/timeline/${filter}/page/2/`
+            && (await page.locator("#loadMoreBtn").getAttribute("data-page")) === "2",
+          `Filter change did not restore the older link at ${contextName} ${route}`,
+        );
+        await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
+        await page.waitForFunction(
+          () => document.querySelectorAll("#timelineItems .content-card").length === 40,
+        );
+        assert(filterPages > 1, `Destination filter has no next page: ${filter}`);
+        await assertTimelineTextWidths(page, desktop, `${contextName} restored ${filter} page 2`);
+      }
+
+      stage = "finish the partial Media page";
+      await page.goto(`${server.origin}/`, { waitUntil: "load" });
+      await page.locator('.filter-btn[data-filter="media"]').click();
+      await page.waitForFunction(
+        () => document.querySelector(".unified-timeline")?.dataset.filter === "media"
+          && document.querySelectorAll("#timelineItems .content-card").length === 20,
+      );
+      await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
+      await page.waitForFunction(
+        (totalItems) => document.querySelectorAll("#timelineItems .content-card").length === totalItems,
+        mediaFilter.totalItems,
+      );
+      assert(
+        await page.locator("#loadMoreSection").isHidden()
+          && (await page.locator("#loadMoreBtn").getAttribute("href")) === null
+          && (await page.locator("#loadMoreBtn").getAttribute("data-page")) === null,
+        `Partial final page did not hide the older control at ${contextName}`,
+      );
+    } catch (error) {
+      const state = await page.evaluate(() => ({
+        url: location.href,
+        filter: document.querySelector(".unified-timeline")?.dataset.filter,
+        page: document.querySelector(".unified-timeline")?.dataset.page,
+        totalPages: document.querySelector(".unified-timeline")?.dataset.totalPages,
+        itemCount: document.querySelectorAll("#timelineItems .content-card").length,
+        loadSection: document.querySelector("#loadMoreSection")?.outerHTML,
+        status: document.querySelector("#timelineLoadStatus")?.textContent,
+      })).catch(() => null);
+      throw new Error(
+        `${contextName} ${stage}: ${error.message}; state=${JSON.stringify(state)}; requests=${JSON.stringify(requestedJson)}`,
+      );
+    } finally {
+      await context.close();
+    }
+  }
+
+  const noJsContext = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    javaScriptEnabled: false,
+    serviceWorkers: "block",
+  });
+  await noJsContext.route("**/*", routeBlocker(server.origin));
+  const noJsPage = await noJsContext.newPage();
+  try {
+    await noJsPage.goto(`${server.origin}/timeline/posts/page/1/`);
+    assert(
+      (await noJsPage.locator("#loadMoreBtn").getAttribute("href")) === "/timeline/posts/page/2/",
+      "No-JavaScript page 1 does not expose a static older-page link",
+    );
+    await noJsPage.locator("#loadMoreBtn").click();
+    await noJsPage.waitForURL(`${server.origin}/timeline/posts/page/2/`);
+    assert(
+      (await noJsPage.locator(".content-card").count()) === 20,
+      "No-JavaScript static older page did not render",
+    );
+    for (const route of [
+      "/featured/",
+      `/timeline/posts/page/${postFilter.totalPages}/`,
+    ]) {
+      await noJsPage.goto(`${server.origin}${route}`);
+      assert(
+        await noJsPage.locator("#loadMoreSection").isHidden()
+          && (await noJsPage.locator("#loadMoreBtn").getAttribute("href")) === null
+          && (await noJsPage.locator("#loadMoreBtn").getAttribute("data-page")) === null,
+        `No-JavaScript exhausted route exposes an older link: ${route}`,
+      );
+    }
+  } finally {
+    await noJsContext.close();
+  }
+}
+
+async function mediaPreviewChecks(browser, server) {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    serviceWorkers: "block",
+    colorScheme: "dark",
+  });
+  await context.route("**/*", routeBlocker(server.origin));
+
+  const videoUrl = "https://cdn.lqdev.tech/files/videos/heroes-video-silent.mp4";
+  const videoFixture = await fs.readFile(
+    new URL("../fixtures/browse-video-test.mp4", import.meta.url),
+  );
+  const videoRequests = [];
+  await context.route(videoUrl, async (route) => {
+    const range = route.request().headers().range;
+    videoRequests.push(range || "");
+    const match = range?.match(/^bytes=(\d*)-(\d*)$/);
+    if (!match) {
+      await route.fulfill({
+        status: 200,
+        contentType: "video/mp4",
+        headers: {
+          "Accept-Ranges": "bytes",
+          "Content-Length": String(videoFixture.length),
+        },
+        body: videoFixture,
+      });
+      return;
+    }
+
+    const suffixLength = match[1] ? null : Number(match[2]);
+    const start = match[1]
+      ? Number(match[1])
+      : Math.max(0, videoFixture.length - suffixLength);
+    const end = match[1] && match[2]
+      ? Math.min(Number(match[2]), videoFixture.length - 1)
+      : videoFixture.length - 1;
+    if (start >= videoFixture.length || start > end) {
+      await route.fulfill({
+        status: 416,
+        headers: { "Content-Range": `bytes */${videoFixture.length}` },
+      });
+      return;
+    }
+    const body = videoFixture.subarray(start, end + 1);
+    await route.fulfill({
+      status: 206,
+      contentType: "video/mp4",
+      headers: {
+        "Accept-Ranges": "bytes",
+        "Content-Length": String(body.length),
+        "Content-Range": `bytes ${start}-${end}/${videoFixture.length}`,
+      },
+      body,
+    });
+  });
+
+  let thumbnailReferrer = null;
+  await context.route(
+    "https://img.youtube.com/vi/*/0.jpg",
+    async (route) => {
+      thumbnailReferrer = route.request().headers().referer || null;
+      await route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="18"><rect width="32" height="18" fill="#456"/></svg>',
+      });
+    },
+  );
+
+  const page = await context.newPage();
+  page.setDefaultTimeout(15_000);
+  let stage = "load media timeline";
+  try {
+    await page.goto(`${server.origin}/timeline/media/page/1/`, { waitUntil: "load" });
+    const imageSources = await page.locator(
+      '.browse-card[data-type="media"] .browse-media-image img',
+    ).evaluateAll((images) =>
+      images.map((image) => {
+        const source = image.src;
+        image.loading = "eager";
+        image.src = `data:image/svg+xml,${encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#456"/></svg>',
+        )}`;
+        return source;
+      }),
+    );
+    assert(
+      imageSources.every((source) => new URL(source).hostname === "cdn.lqdev.tech"),
+      `Media photos do not use the expected image host: ${imageSources.join(", ")}`,
+    );
+    stage = "load media image fixtures";
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll(
+        '.browse-card[data-type="media"] .browse-media-image img',
+      )].every((image) => image.complete && image.naturalWidth > 0),
+    );
+    const imageLayout = await page.locator(
+      '.browse-card[data-type="media"] .browse-media-image img',
+    ).evaluateAll((images) =>
+      images.map((image) => ({
+        fit: getComputedStyle(image).objectFit,
+        width: image.getBoundingClientRect().width,
+        height: image.getBoundingClientRect().height,
+      })),
+    );
+    assert(imageLayout.length > 0, "Media timeline has no image cards to check");
+    assert(
+      imageLayout.every((image) => image.fit === "contain" && image.width > 0 && image.height > 0),
+      `Media photos are cropped or have no layout box: ${JSON.stringify(imageLayout)}`,
+    );
+
+    stage = "load home timeline";
+    await page.goto(`${server.origin}/`, { waitUntil: "load" });
+    const thumbnail = page.locator(".browse-youtube-thumbnail").first();
+    assert(await thumbnail.count(), "The authored YouTube thumbnail is missing from the browse feed");
+    await thumbnail.scrollIntoViewIfNeeded();
+    stage = "load authored YouTube thumbnail";
+    await page.waitForFunction(
+      () => document.querySelector(".browse-youtube-thumbnail")?.naturalWidth > 0,
+    );
+    assert(thumbnailReferrer === null, "YouTube thumbnail request sent a referrer");
+    const thumbnailLink = thumbnail.locator("xpath=ancestor::a");
+    const thumbnailHref = await thumbnailLink.getAttribute("href");
+    await thumbnail.evaluate((image) => {
+      image.src = new URL("/missing-thumbnail.jpg", image.src).href;
+    });
+    stage = "preserve video link after thumbnail failure";
+    await page.waitForFunction(() => {
+      const image = document.querySelector(".browse-youtube-thumbnail");
+      return image?.complete && image.naturalWidth === 0;
+    });
+    assert(
+      (await thumbnailLink.getAttribute("href")) === thumbnailHref &&
+        thumbnailHref?.includes("youtube.com/watch"),
+      "A failed YouTube thumbnail removed or changed its video link",
+    );
+
+    const video = page.locator(
+      '.browse-card[data-type="media"] .browse-media-video video[src*="heroes-video-silent.mp4"]',
+    ).first();
+    assert(await video.count(), "Heroes feed card has no video player");
+    await video.scrollIntoViewIfNeeded();
+    assert(videoRequests.length === 0, "Video source was requested before the user played it");
+    const videoElement = await video.elementHandle();
+
+    stage = "play native video";
+    await videoElement.evaluate((element) => {
+      element.muted = true;
+      return element.play();
+    });
+    await page.waitForFunction(
+      () => {
+        const element = document.querySelector(
+          '.browse-card[data-type="media"] .browse-media-video video[src*="heroes-video-silent.mp4"]',
+        );
+        return element && !element.paused && element.currentTime > 0.25 && element.readyState >= 2;
+      },
+    );
+    assert(videoRequests.length > 0, "Native player did not request the video when played");
+
+    await videoElement.evaluate((element) => element.pause());
+    await page.waitForFunction(
+      () => document.querySelector(
+        '.browse-card[data-type="media"] .browse-media-video video[src*="heroes-video-silent.mp4"]',
+      ).paused,
+    );
+    stage = "seek native video";
+    await videoElement.evaluate((element) => { element.currentTime = 1.5; });
+    await page.waitForFunction(
+      () => Math.abs(document.querySelector(
+        '.browse-card[data-type="media"] .browse-media-video video[src*="heroes-video-silent.mp4"]',
+      ).currentTime - 1.5) < 0.2,
+    );
+
+    await videoElement.evaluate((element) => element.play());
+    stage = "pause native video when filtering";
+    await page.waitForFunction(
+      () => !document.querySelector(
+        '.browse-card[data-type="media"] .browse-media-video video[src*="heroes-video-silent.mp4"]',
+      ).paused,
+    );
+    await page.locator('.filter-btn[data-filter="posts"]').click();
+    await page.waitForFunction(
+      () => document.querySelector('.filter-btn[data-filter="posts"]').classList.contains("active"),
+    );
+    assert(await videoElement.evaluate((element) => element.paused), "Filtering away did not pause playback");
+  } catch (error) {
+    throw new Error(`Failed to ${stage}: ${error}`);
+  } finally {
     await context.close();
   }
 }
@@ -1085,6 +1879,9 @@ async function checkSpecializedOffline(browser, engineName, server, config, addR
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.focus && !["media-preview", "post-actions", "timeline-pagination"].includes(args.focus)) {
+    throw new Error(`Unsupported --focus value: ${args.focus}`);
+  }
   const config = JSON.parse(await fs.readFile(args.fixtures, "utf8"));
   if (!/^[0-9a-f]{40}$/i.test(config.baseline_sha ?? "")) {
     throw new Error("Fixture manifest must contain the 40-character B0 SHA");
@@ -1105,7 +1902,87 @@ async function main() {
     results.push(result);
   }
 
-  try {
+  if (args.focus) {
+    if (args.focus === "timeline-pagination") {
+      try {
+        if (!selectedEngines.length) {
+          throw new Error("No supported browser engines matched BROWSER_ENGINES");
+        }
+        for (const [engineName, browserType] of selectedEngines) {
+          let browser;
+          try {
+            browser = await browserType.launch({ headless: true });
+            await timelinePaginationLayoutChecks(
+              browser,
+              candidateServer,
+              path.resolve(args.candidate),
+              path.join(out, `timeline-pagination-${engineName}`),
+              engineName,
+            );
+            addResult({
+              site: "candidate",
+              engine: engineName,
+              viewport: "1440x900, 769x900, 768x900, 390x844, no-js",
+              check: "timeline-pagination-and-text-widths",
+              status: "PASS",
+            });
+          } catch (error) {
+            addResult({
+              site: "candidate",
+              engine: engineName,
+              check: "timeline-pagination-and-text-widths",
+              status: "FAIL",
+              error: String(error),
+            });
+          } finally {
+            await browser?.close();
+          }
+        }
+      } finally {
+        await baselineServer.close();
+        await candidateServer.close();
+      }
+    } else {
+      let browser;
+      try {
+        browser = await chromium.launch({ headless: true });
+        if (args.focus === "media-preview") {
+          await mediaPreviewChecks(browser, candidateServer);
+          addResult({
+            site: "candidate",
+            engine: "chromium",
+            viewport: "1280x900",
+            check: "media-preview-playback-and-fallback",
+            status: "PASS",
+          });
+        } else {
+          await runPostActionChecks({
+            browser,
+            engine: "chromium",
+            serverOrigin: candidateServer.origin,
+            candidateRoot: path.resolve(args.candidate),
+            homeRoute: config.routes.home,
+            out: path.join(out, "post-actions-chromium"),
+            addResult,
+          });
+        }
+      } catch (error) {
+        addResult({
+          site: "candidate",
+          engine: "chromium",
+          viewport: "1280x900",
+          check: args.focus,
+          status: "FAIL",
+          error: String(error),
+        });
+      } finally {
+        await browser?.close();
+        await baselineServer.close();
+        await candidateServer.close();
+      }
+    }
+  } else {
+    try {
     if (!selectedEngines.length) {
       throw new Error(`No supported browser engines matched BROWSER_ENGINES`);
     }
@@ -1207,6 +2084,30 @@ async function main() {
             await context.close();
           }
 
+          if (site === "candidate" && engineName === "chromium") {
+            try {
+              await mediaPreviewChecks(browser, server);
+              addResult({
+                site,
+                engine: engineName,
+                viewport: "1280x900",
+                route: "/",
+                check: "media-preview-playback-and-layout",
+                status: "PASS",
+              });
+            } catch (error) {
+              addResult({
+                site,
+                engine: engineName,
+                viewport: "1280x900",
+                route: "/",
+                check: "media-preview-playback-and-layout",
+                status: "FAIL",
+                error: String(error),
+              });
+            }
+          }
+
           if (site === "candidate") {
             for (const viewport of profileViewports) {
               for (const theme of ["light", "dark"]) {
@@ -1240,39 +2141,51 @@ async function main() {
                   ]) {
                     if (!homeText.includes(copy)) throw new Error(`Missing approved copy: ${copy}`);
                   }
-                  const banner = home.locator("img.profile-masthead-image");
-                  if ((await banner.count()) !== 1) throw new Error("Missing masthead image");
+                  const banner = home.locator("video.profile-masthead-video");
+                  if ((await banner.count()) !== 1) throw new Error("Missing masthead video");
+                  const bannerState = await banner.evaluate((video) => {
+                    const source = video.querySelector('source[type="video/mp4"]');
+                    const fallback = video.querySelector("img.profile-masthead-image");
+                    return {
+                      poster: video.getAttribute("poster"),
+                      source: source?.getAttribute("src"),
+                      autoplay: video.hasAttribute("data-masthead-autoplay"),
+                      controls: video.hasAttribute("controls"),
+                      muted: video.hasAttribute("muted"),
+                      loop: video.hasAttribute("loop"),
+                      playsInline: video.hasAttribute("playsinline"),
+                      preload: video.getAttribute("preload"),
+                      ariaLabel: video.getAttribute("aria-label"),
+                      objectFit: getComputedStyle(video).objectFit,
+                      fallbackSrc: fallback?.getAttribute("src"),
+                      fallbackAlt: fallback?.getAttribute("alt"),
+                    };
+                  });
                   if (
-                    (await banner.getAttribute("src")) !==
-                    "/assets/images/redesign/monument-valley-mobile-480.jpg"
+                    bannerState.poster !== "/assets/images/redesign/hero-galaxy-still.avif" ||
+                    bannerState.source !== "/assets/images/redesign/hero-loop-galaxy.mp4" ||
+                    bannerState.fallbackSrc !== bannerState.poster ||
+                    !bannerState.fallbackAlt ||
+                    !bannerState.autoplay ||
+                    !bannerState.controls ||
+                    !bannerState.muted ||
+                    !bannerState.loop ||
+                    !bannerState.playsInline ||
+                    bannerState.preload !== "none" ||
+                    !bannerState.ariaLabel
                   ) {
-                    throw new Error("Masthead fallback is not the approved PR 01 asset");
-                  }
-                  const bannerState = await banner.evaluate((image) => ({
-                    complete: image.complete,
-                    currentSrc: image.currentSrc,
-                    naturalWidth: image.naturalWidth,
-                    objectFit: getComputedStyle(image).objectFit,
-                  }));
-                  if (
-                    !bannerState.complete ||
-                    bannerState.naturalWidth === 0 ||
-                    !bannerState.currentSrc.includes("/assets/images/redesign/monument-valley-")
-                  ) {
-                    throw new Error("Masthead image did not load");
+                    throw new Error(`Masthead video contract failed: ${JSON.stringify(bannerState)}`);
                   }
                   if (bannerState.objectFit !== "cover") {
-                    throw new Error("Masthead image is not cropped with object-fit: cover");
+                    throw new Error("Masthead video is not cropped with object-fit: cover");
                   }
+                  const posterResponse = await page.request.get(
+                    `${server.origin}${bannerState.poster}`,
+                  );
+                  if (!posterResponse.ok()) throw new Error("Masthead poster did not load");
                   const credit = home.locator("a.profile-masthead-credit");
-                  if (
-                    (await credit.count()) !== 1 ||
-                    (await credit.innerText()).trim() !== "Photo by Joseph Corl on Unsplash" ||
-                    (await credit.getAttribute("href")) !==
-                      "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA" ||
-                    !(await credit.isVisible())
-                  ) {
-                    throw new Error("Missing visible masthead credit");
+                  if (await credit.count()) {
+                    throw new Error("Homepage displays redundant attribution for its own video");
                   }
 
                   const avatar = home.locator("details.avatar-flip .avatar-flip-image");
@@ -1685,22 +2598,13 @@ async function main() {
               }
               if (!focusedQr) throw new Error("QR action is not reachable by keyboard");
               await keyboardPage.keyboard.press("Enter");
-              if (
-                (await keyboardPage
-                  .locator(config.selectors.qr)
-                  .first()
-                  .getAttribute("open")) === null
-              ) {
-                throw new Error("QR disclosure did not open from keyboard");
+              const qrToggle = keyboardPage.locator("button.qr-code-toggle");
+              if ((await qrToggle.getAttribute("aria-expanded")) !== "true") {
+                throw new Error("Enhanced QR action did not open from keyboard");
               }
               await keyboardPage.keyboard.press("Enter");
-              if (
-                (await keyboardPage
-                  .locator(config.selectors.qr)
-                  .first()
-                  .getAttribute("open")) !== null
-              ) {
-                throw new Error("QR disclosure did not close from keyboard");
+              if ((await qrToggle.getAttribute("aria-expanded")) !== "false") {
+                throw new Error("Enhanced QR action did not close from keyboard");
               }
               await keyboardPage.screenshot({
                 path: path.join(out, `candidate-${engineName}-keyboard-article.png`),
@@ -1819,6 +2723,7 @@ async function main() {
     await baselineServer.close();
     await candidateServer.close();
   }
+  }
 
   const summary = summarizeBrowserResults(results);
   const report = {
@@ -1826,7 +2731,13 @@ async function main() {
     baseline_sha: config.baseline_sha,
     results,
     scope:
-      "Static B0 smoke plus cumulative profile, shared-action, chronology, content-detail, Memex, and specialized collection checks, including local doubles, no-JS, keyboard, mobile, and offline cache behavior. Hosting, accessibility, performance, physical QR scans, and production PWA behavior require later gates.",
+      args.focus === "media-preview"
+        ? "Focused Chromium verification of media image containment, YouTube thumbnail referrer and link fallback, native video playback and seeking, and pause-on-filter behavior."
+        : args.focus === "post-actions"
+          ? "Focused Chromium verification of detail-page actions, sharing and clipboard fallbacks, QR generation and decoding, response forms, and no-JS behavior."
+        : args.focus === "timeline-pagination"
+          ? "Focused cross-engine verification of visible paged cards, static and enhanced older links, and responsive card and post text widths."
+        : "Static B0 smoke plus cumulative profile, shared-action, chronology, content-detail, Memex, and specialized collection checks, including local doubles, no-JS, keyboard, mobile, and offline cache behavior. Hosting, accessibility, performance, physical QR scans, and production PWA behavior require later gates.",
   };
   await fs.writeFile(
     path.join(out, "report.json"),

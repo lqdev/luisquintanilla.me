@@ -53,6 +53,25 @@ assertContains "cdn.example.test/cover.jpg" reviewWithCover
 assertNotContains "review-card-media" reviewWithoutCover
 assertNotContains "book-placeholder" reviewWithoutCover
 
+let browseToolbar =
+    ComponentViews.postToolbar ComponentViews.PostToolbarContext.Browse "/posts/action-test/"
+    |> render
+
+let detailToolbar =
+    ComponentViews.postToolbar ComponentViews.PostToolbarContext.Detail "/posts/action-test/"
+    |> render
+
+assertNotContains "continue-action-btn" browseToolbar
+assertNotContains "continue-action-btn" detailToolbar
+assertNotContains ">View<" detailToolbar
+assertContains "copy-permalink-btn" browseToolbar
+assertContains "web-share-btn" browseToolbar
+assertContains "respond-action-btn" browseToolbar
+assertContains "qr-code-disclosure" browseToolbar
+assertContains "respond-action-btn" detailToolbar
+assertContains "qr-code-disclosure" detailToolbar
+assertContains "post-action-controls" detailToolbar
+
 for (responseType, rsvpStatus) in [
     ("reply", None)
     ("reshare", None)

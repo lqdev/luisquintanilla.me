@@ -164,34 +164,28 @@ let qrCodeButton (relativeUrl: string) =
 let postToolbar (context: PostToolbarContext) (relativeUrl: string) =
     let permalink = "/" + relativeUrl.Trim('/') + "/"
     let canonicalUrl = canonicalPermalink permalink
-    let (navigationLabel, respondUrl) =
+    let respondUrl =
         match context with
-        | PostToolbarContext.Browse -> ("Continue", permalink + "#respond")
-        | PostToolbarContext.Detail -> ("View", "#respond")
+        | PostToolbarContext.Browse -> permalink + "#respond"
+        | PostToolbarContext.Detail -> "#respond"
 
     div [
         _class "post-actions-toolbar permalink-info"
         attr "data-post-url" canonicalUrl
         attr "aria-label" "Post actions"
     ] [
-        a [
-            _href permalink
-            _class "continue-action-btn permalink-action-btn permalink-link"
-            attr "aria-label" (navigationLabel + " to " + permalink)
-        ] [
-            tag "span" [ _class "button-icon"; attr "aria-hidden" "true" ] [ str "→" ]
-            tag "span" [ _class "button-label" ] [ Text navigationLabel ]
-        ]
-        copyPermalinkButton permalink
-        webShareButton permalink
-        qrCodeButton permalink
-        a [
-            _href respondUrl
-            _class "respond-action-btn permalink-action-btn"
-            attr "aria-label" "Respond"
-        ] [
-            tag "span" [ _class "button-icon"; attr "aria-hidden" "true" ] [ str "↩" ]
-            tag "span" [ _class "button-label" ] [ Text "Respond" ]
+        div [ _class "post-action-controls" ] [
+            copyPermalinkButton permalink
+            webShareButton permalink
+            a [
+                _href respondUrl
+                _class "respond-action-btn permalink-action-btn"
+                attr "aria-label" "Respond"
+            ] [
+                tag "span" [ _class "button-icon"; attr "aria-hidden" "true" ] [ str "↩" ]
+                tag "span" [ _class "button-label" ] [ Text "Respond" ]
+            ]
+            qrCodeButton permalink
         ]
         span [ _class "post-action-status"; attr "role" "status"; attr "aria-live" "polite" ] []
         div [ _class "post-action-url-fallback"; flag "hidden" ] [

@@ -171,12 +171,26 @@ module HomepageBuilder
         let featuredProjected =
             featuredItems
             |> TimelineViews.renderTimelineItems pinnedUrls true
+        let featuredJsonPage: TimelineData.TimelineJsonPage =
+            { filter = TimelineData.FeaturedFilter
+              page = 1
+              pageSize = TimelineData.PageSize
+              totalItems = featuredProjected.Length
+              totalPages = if featuredProjected.IsEmpty then 0 else 1
+              items = featuredProjected |> List.toArray }
+        writeTimelineJson
+            (timelineJsonPath TimelineData.FeaturedFilter 1)
+            featuredJsonPage
         writeTimelineHtml
             "featured/index.html"
             "/featured/"
             "Featured - Luis Quintanilla"
             "A curated set of featured writing and updates."
-            (TimelineViews.featuredTimelineView filters featuredProjected)
+            (TimelineViews.featuredTimelineView
+                filters
+                featuredJsonPage.totalPages
+                featuredJsonPage.totalItems
+                featuredProjected)
 
         let filterManifests =
             filters
@@ -197,9 +211,7 @@ module HomepageBuilder
                     { key = filter.Key
                       label = filter.Label
                       href = filter.Href
-                      dataPath =
-                        if filter.Key = TimelineData.FeaturedFilter then ""
-                        else $"/timeline/{Uri.EscapeDataString(filter.Key)}/page-{{page}}.json"
+                      dataPath = $"/timeline/{Uri.EscapeDataString(filter.Key)}/page-{{page}}.json"
                       totalItems = totalItems
                       totalPages = totalPages }
 

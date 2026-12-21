@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate PR06 timeline chronology, pagination, filters, and static fallbacks."""
+"""Validate candidate timeline chronology, pagination, filters, and static fallbacks."""
 
 import argparse
 import hashlib
@@ -105,12 +105,12 @@ def main():
     )
     check("all" in filters and "featured" in filters, "required-filters", failures)
 
-    expected_urls = registry_universe(args.baseline)
+    expected_urls = registry_universe(args.candidate)
     check(
         len(expected_urls) == manifest["totalItems"],
         "registry-total",
         failures,
-        {"feed": len(expected_urls), "manifest": manifest["totalItems"]},
+        {"index": len(expected_urls), "manifest": manifest["totalItems"]},
     )
     check(
         len(expected_urls) == len(set(expected_urls)),
@@ -204,8 +204,23 @@ def main():
                 check(
                     soup.select_one("#loadMoreBtn") is not None
                     and soup.select_one("#loadMoreBtn").get("href")
-                    == f"/timeline/{filter_key}/page/{index + 1}/",
+                    == f"/timeline/{filter_key}/page/{index + 1}/"
+                    and soup.select_one("#loadMoreBtn").get("data-page")
+                    == str(index + 1)
+                    and soup.select_one("#loadMoreSection").get("hidden") is None,
                     f"{filter_key}-{index}-older-link",
+                    failures,
+                )
+            else:
+                older_link = soup.select_one("#loadMoreBtn")
+                load_section = soup.select_one("#loadMoreSection")
+                check(
+                    older_link is not None
+                    and older_link.get("href") is None
+                    and older_link.get("data-page") is None
+                    and load_section is not None
+                    and load_section.get("hidden") is not None,
+                    f"{filter_key}-{index}-exhausted-pager-shell",
                     failures,
                 )
 
@@ -284,9 +299,55 @@ def main():
     for filter_key, entries in catalog.items():
         if filter_key == "all":
             continue
+        expected_content_types = (
+            {"media", "album-collection"}
+            if filter_key == "media"
+            else {filter_key}
+        )
         check(
-            all(item["filter"] == filter_key for item in entries),
+            all(item["filter"] in expected_content_types for item in entries),
             f"{filter_key}-subtype-semantics",
+            failures,
+        )
+
+    media_urls = {
+        item["url"]
+        for item in all_entries
+        if item["contentType"] in {"media", "album-collection"}
+    }
+    check(
+        {item["url"] for item in catalog.get("media", [])} == media_urls,
+        "media-filter-includes-albums",
+        failures,
+    )
+    home = BeautifulSoup(
+        (args.candidate / "index.html").read_text(encoding="utf-8"),
+        "html.parser",
+    )
+    home_filter_keys = {
+        link.get("data-filter")
+        for link in home.select(".content-filters .filter-btn")
+    }
+    check("media" in home_filter_keys, "visible-media-filter", failures)
+    check("album-collection" not in home_filter_keys, "albums-not-a-separate-filter", failures)
+
+    album_manifest = filters.get("album-collection")
+    if album_manifest and album_manifest["totalPages"] > 0:
+        album_page = BeautifulSoup(
+            static_page(
+                args.candidate,
+                "album-collection",
+                1,
+                album_manifest["totalPages"],
+            ).read_text(encoding="utf-8"),
+            "html.parser",
+        )
+        timeline_root = album_page.select_one(".unified-timeline")
+        check(
+            timeline_root is not None
+            and timeline_root.get("data-legacy-filter") == "album-collection"
+            and album_page.select_one(".content-filters .filter-context") is not None,
+            "legacy-album-route-retained-with-context",
             failures,
         )
 
@@ -298,10 +359,6 @@ def main():
     }
     check(filter_urls == set(all_urls), "filter-registry-union", failures)
 
-    home = BeautifulSoup(
-        (args.candidate / "index.html").read_text(encoding="utf-8"),
-        "html.parser",
-    )
     check(len(home.select(".content-card")) == 20, "home-first-20", failures)
     check(
         not home.find_all("script", {"type": "application/json"}),
@@ -326,6 +383,27 @@ def main():
         pinned_by_slug[(entry["fileName"], entry["contentType"])]
         for entry in sorted(pinned_config, key=lambda entry: entry["order"])
     ]
+    featured_json = load_json(
+        args.candidate / "timeline" / "featured" / "page-1.json"
+    )
+    featured_manifest = filters["featured"]
+    expected_featured_urls = [item["url"] for item in expected_featured]
+    check(
+        featured_json["filter"] == "featured"
+        and featured_json["page"] == 1
+        and featured_json["totalItems"] == len(expected_featured)
+        and featured_json["totalPages"] == (1 if expected_featured else 0)
+        and [item["url"] for item in featured_json["items"]] == expected_featured_urls,
+        "featured-json-curated-order-and-totals",
+        failures,
+    )
+    check(
+        featured_manifest["dataPath"] == "/timeline/featured/page-{page}.json"
+        and featured_manifest["totalItems"] == len(expected_featured)
+        and featured_manifest["totalPages"] == (1 if expected_featured else 0),
+        "featured-manifest-data-path-and-totals",
+        failures,
+    )
     featured = BeautifulSoup(
         (args.candidate / "featured" / "index.html").read_text(encoding="utf-8"),
         "html.parser",
@@ -345,6 +423,16 @@ def main():
     check(
         not featured.select(".timeline-date-group"),
         "featured-not-chronologically-grouped",
+        failures,
+    )
+    check(
+        featured.select_one("#loadMoreSection") is not None
+        and featured.select_one("#loadMoreSection").get("hidden") is not None
+        and featured.select_one("#loadMoreBtn") is not None
+        and featured.select_one("#loadMoreBtn").get("href") is None
+        and featured.select_one("#loadMoreBtn").get("data-page") is None
+        and featured.select_one("#timelineLoadStatus[aria-live='polite']") is not None,
+        "featured-shares-progressive-pager-shell",
         failures,
     )
     featured_in_all = [

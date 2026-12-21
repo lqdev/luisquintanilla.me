@@ -50,6 +50,12 @@ bounded auto-load, history/scroll, no-JS, keyboard, date-group merge, and Featur
 evidence set. AI Memex checks cover search, filters, graph selection, D3 controls, drag, pan,
 keyboard navigation, node routes, and the no-JavaScript list. A missing browser is `NOT RUN`, never
 a pass.
+The timeline pager also generates a single JSON page for the configured Featured set. JavaScript
+uses the existing pager to filter any timeline view without changing the address or replacing the
+masthead; Back and Forward restore the selected filter and loaded pages. The original filter links
+remain usable when JavaScript is unavailable, including the static Featured and paginated routes.
+The generated JSON and browser checks verify Featured order, unchanged addresses, no main-frame
+navigation, and preservation of the masthead video.
 The candidate also runs at 200% zoom and uses Tab and Enter to open and close the detail-page QR
 disclosure. Azure route headers/content negotiation, physical QR scans, screen-reader behavior,
 performance, and offline PWA behavior remain separate staged release gates.
