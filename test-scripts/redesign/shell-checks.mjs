@@ -95,6 +95,32 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+function colorChannels(color) {
+  const rgb = color.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (rgb) return rgb.slice(1).map(Number);
+  const hex = color.match(/^#([0-9a-f]{6})$/i);
+  if (hex) {
+    return [0, 2, 4].map((index) => Number.parseInt(hex[1].slice(index, index + 2), 16));
+  }
+  throw new Error(`Unsupported computed color: ${color}`);
+}
+
+function sameColor(first, second) {
+  return colorChannels(first).join(",") === colorChannels(second).join(",");
+}
+
+function contrastRatio(first, second) {
+  const luminance = (color) => {
+    const [red, green, blue] = colorChannels(color).map((channel) => {
+      const value = channel / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const values = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
 async function contextFor(browser, origin, options = {}) {
   const context = await browser.newContext({
     serviceWorkers: "block",
@@ -266,6 +292,139 @@ async function main() {
           await systemPage.emulateMedia({ colorScheme: "light" });
           await systemPage.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "day");
           await systemContext.close();
+        });
+
+        await record(engine, "button and outline contrast in every lighting mode", async () => {
+          const context = await contextFor(browser, server.origin, {
+            colorScheme: "light",
+            reducedMotion: "reduce",
+          });
+          const page = await context.newPage();
+          await page.goto(`${server.origin}/`, { waitUntil: "load" });
+          await page.locator(".appearance-summary").click();
+          await page.evaluate(() => {
+            const primary = document.createElement("button");
+            primary.className = "btn btn-primary";
+            primary.textContent = "Primary contrast probe";
+            primary.dataset.contrastProbe = "primary";
+            const secondary = document.createElement("button");
+            secondary.className = "btn btn-secondary";
+            secondary.textContent = "Outline contrast probe";
+            secondary.dataset.contrastProbe = "outline";
+            document.body.append(primary, secondary);
+          });
+
+          const verifyContrast = async (expectedTheme, expectedMode, label) => {
+            await page.evaluate(() =>
+              document.querySelector('[data-contrast-probe="outline"]').focus({ preventScroll: true }),
+            );
+            await page.mouse.move(1, 1);
+            const styles = await page.evaluate(() => {
+              const root = document.documentElement;
+              const primary = document.querySelector('[data-contrast-probe="primary"]');
+              const outline = document.querySelector('[data-contrast-probe="outline"]');
+              const primaryStyle = getComputedStyle(primary);
+              const outlineStyle = getComputedStyle(outline);
+              const rootStyle = getComputedStyle(root);
+              return {
+                theme: root.getAttribute("data-theme"),
+                mode: root.getAttribute("data-mode"),
+                lighting: root.getAttribute("data-lighting"),
+                buttonTextToken: primaryStyle.getPropertyValue("--button-text").trim(),
+                onAccentToken: primaryStyle.getPropertyValue("--on-accent").trim(),
+                buttonBackgroundToken: primaryStyle.getPropertyValue("--button-background").trim(),
+                rootButtonTextToken: rootStyle.getPropertyValue("--button-text").trim(),
+                primaryText: primaryStyle.color,
+                primaryBackground: primaryStyle.backgroundColor,
+                pageBackground: getComputedStyle(document.body).backgroundColor,
+                outlineText: outlineStyle.color,
+                outlineBorder: outlineStyle.borderTopColor,
+                focusOutline: outlineStyle.outlineColor,
+                focusOutlineStyle: outlineStyle.outlineStyle,
+              };
+            });
+            assert(styles.theme === expectedTheme, `${label}: expected ${expectedTheme}, got ${styles.theme}`);
+            assert(styles.mode === expectedMode, `${label}: expected ${expectedMode} mode, got ${styles.mode}`);
+            assert(styles.buttonTextToken && !styles.buttonTextToken.includes("var("), `${label}: --button-text did not resolve`);
+            assert(
+              sameColor(styles.buttonTextToken, styles.primaryText),
+              `${label}: primary button text does not use resolved --button-text (${styles.primaryText} vs ${styles.buttonTextToken})`,
+            );
+            assert(
+              sameColor(styles.buttonTextToken, styles.onAccentToken),
+              `${label}: --button-text does not use --on-accent (${styles.buttonTextToken} vs ${styles.onAccentToken}; root ${styles.rootButtonTextToken})`,
+            );
+            assert(
+              sameColor(styles.buttonBackgroundToken, styles.primaryBackground),
+              `${label}: primary button background does not use its resolved theme token (${styles.primaryBackground} vs ${styles.buttonBackgroundToken})`,
+            );
+            assert(
+              contrastRatio(styles.primaryText, styles.primaryBackground) >= 4.5,
+              `${label}: primary button text contrast is below 4.5:1 (${styles.primaryText} on ${styles.primaryBackground})`,
+            );
+            assert(
+              contrastRatio(styles.outlineText, styles.pageBackground) >= 4.5,
+              `${label}: outlined button text contrast is below 4.5:1`,
+            );
+            assert(
+              contrastRatio(styles.outlineBorder, styles.pageBackground) >= 3,
+              `${label}: outlined button border contrast is below 3:1`,
+            );
+            assert(
+              styles.focusOutlineStyle === "solid"
+                && contrastRatio(styles.focusOutline, styles.pageBackground) >= 3,
+              `${label}: focus outline contrast is below 3:1 (${styles.focusOutline} on ${styles.pageBackground})`,
+            );
+          };
+
+          await verifyContrast("day", "standard", "system light");
+          await page.locator('[data-appearance-lighting="day"]').click();
+          await verifyContrast("day", "standard", "explicit day");
+          await page.locator('[data-appearance-presentation="field"]').click();
+          await verifyContrast("day", "field", "day field");
+          await page.locator('[data-appearance-lighting="night"]').click();
+          await verifyContrast("night", "field", "night field");
+          await page.locator('[data-appearance-presentation="standard"]').click();
+          await verifyContrast("night", "standard", "explicit night");
+          await page.locator('[data-appearance-lighting="system"]').click();
+          await verifyContrast("day", "standard", "system light restored");
+          await page.emulateMedia({ colorScheme: "dark" });
+          await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "night");
+          await verifyContrast("night", "standard", "system dark");
+
+          const designPage = await context.newPage();
+          await designPage.emulateMedia({ colorScheme: "dark" });
+          await designPage.goto(`${server.origin}/design/`, { waitUntil: "load" });
+          await designPage.locator(".appearance-summary").click();
+          const verifyDesignLinkCue = async (label, expectedTheme, expectedMode) => {
+            const link = designPage.locator(".design-page-footer p a").first();
+            const style = await link.evaluate((node) => {
+              const computed = getComputedStyle(node);
+              return {
+                theme: document.documentElement.getAttribute("data-theme"),
+                mode: document.documentElement.getAttribute("data-mode"),
+                decoration: computed.textDecorationLine,
+                offset: computed.textUnderlineOffset,
+              };
+            });
+            assert(style.theme === expectedTheme, `${label}: expected ${expectedTheme}, got ${style.theme}`);
+            assert(style.mode === expectedMode, `${label}: expected ${expectedMode}, got ${style.mode}`);
+            assert(style.decoration.includes("underline"), `${label}: design-page text link has no persistent underline`);
+            assert(style.offset !== "auto", `${label}: design-page underline has no offset`);
+          };
+          await verifyDesignLinkCue("system dark link", "night", "standard");
+          await designPage.emulateMedia({ colorScheme: "light" });
+          await designPage.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "day");
+          await verifyDesignLinkCue("system light link", "day", "standard");
+          await designPage.locator('[data-appearance-lighting="day"]').click();
+          await verifyDesignLinkCue("explicit day link", "day", "standard");
+          await designPage.locator('[data-appearance-presentation="field"]').click();
+          await verifyDesignLinkCue("day field link", "day", "field");
+          await designPage.locator('[data-appearance-lighting="night"]').click();
+          await verifyDesignLinkCue("night field link", "night", "field");
+          await designPage.locator('[data-appearance-presentation="standard"]').click();
+          await verifyDesignLinkCue("explicit night link", "night", "standard");
+          await context.close();
         });
 
         await record(engine, "denied storage and Field mode", async () => {
