@@ -13,6 +13,7 @@ from compare import (
     canonical,
     compare,
     digest as original_digest,
+    first_difference,
     inspect_file,
     main,
 )
@@ -166,10 +167,21 @@ class CompareTests(unittest.TestCase):
 
     def test_authored_body_preserves_preformatted_content(self):
         self.edit("Full authored article", "Short")
-        self.assertIn(
-            "authored-body",
-            [failure["check"] for failure in self.run_compare()["failures"]],
+        report = self.run_compare()
+        failure = next(
+            item
+            for item in report["failures"]
+            if item["check"] == "authored-body"
         )
+        self.assertEqual(failure["first_difference"]["path"], "$[0][2][0][2][0]")
+        self.assertEqual(failure["first_difference"]["before"], '"Full authored article"')
+        self.assertEqual(failure["first_difference"]["after"], '"Short"')
+
+    def test_first_difference_reports_missing_semantic_node(self):
+        difference = first_difference([["pre", {}, ["body"]]], [])
+        self.assertEqual(difference["path"], "$[0]")
+        self.assertEqual(difference["before"], '["pre",{},["body"]]')
+        self.assertEqual(difference["after"], "<missing>")
 
     def test_raw_slide_markdown(self):
         self.edit("# Slide", "# Changed slide")

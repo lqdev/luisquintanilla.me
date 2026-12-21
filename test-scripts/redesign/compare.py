@@ -69,6 +69,57 @@ def digest(value):
     return hashlib.sha256(canonical(value).encode("utf-8")).hexdigest()
 
 
+def first_difference(before, after, path="$"):
+    def preview(value):
+        serialized = canonical(value)
+        return serialized if len(serialized) <= 240 else serialized[:237] + "..."
+
+    if type(before) is not type(after):
+        return {
+            "path": path,
+            "before": preview(before),
+            "after": preview(after),
+        }
+    if isinstance(before, dict):
+        for key in sorted(before.keys() | after.keys()):
+            if key not in before:
+                return {
+                    "path": f"{path}.{key}",
+                    "before": "<missing>",
+                    "after": preview(after[key]),
+                }
+            if key not in after:
+                return {
+                    "path": f"{path}.{key}",
+                    "before": preview(before[key]),
+                    "after": "<missing>",
+                }
+            difference = first_difference(before[key], after[key], f"{path}.{key}")
+            if difference:
+                return difference
+    elif isinstance(before, list):
+        for index, (old_item, new_item) in enumerate(zip(before, after)):
+            difference = first_difference(old_item, new_item, f"{path}[{index}]")
+            if difference:
+                return difference
+        if len(before) != len(after):
+            index = min(len(before), len(after))
+            return {
+                "path": f"{path}[{index}]",
+                "before": preview(before[index]) if index < len(before) else "<missing>",
+                "after": preview(after[index]) if index < len(after) else "<missing>",
+                "before_length": len(before),
+                "after_length": len(after),
+            }
+    elif before != after:
+        return {
+            "path": path,
+            "before": preview(before),
+            "after": preview(after),
+        }
+    return None
+
+
 def sha256_bytes(value):
     return hashlib.sha256(value).hexdigest()
 
@@ -358,6 +409,8 @@ def compare(base, candidate, exceptions):
             "before_sample": canonical(old)[:600],
             "after_sample": canonical(new)[:600],
         }
+        if path == "index.html" and check == "authored-body":
+            difference["first_difference"] = first_difference(old, new)
         if check == "shared-shell" and old_hash != new_hash:
             if len(approved_shell_changes) < 10:
                 approved_shell_changes.append(
