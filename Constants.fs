@@ -112,7 +112,8 @@ module Pwa =
 
     /// Service-worker cache version. Bump deliberately when the precache set or
     /// cached asset contents change so clients evict stale entries.
-    let cacheVersion = "v1.0.3"
+    /// v1.0.6 refreshes cached assets for the timeline pager and responsive text layout.
+    let cacheVersion = "v1.0.6"
 
     /// Files precached by the service worker on install (`STATIC_CACHE_URLS`)
     /// and the source of truth for the injected list.

@@ -182,39 +182,39 @@
         "Added": "2026-10-30"
     },
     {
-       "Title": "Galaxy Brain",
-       "Type": "rss",
-       "HtmlUrl": "https://www.theatlantic.com/podcasts/galaxy-brain/",
-       "XmlUrl": "https://feeds.megaphone.fm/galaxybrain",
-       "Added": "2026-10-30"
+        "Title": "Galaxy Brain",
+        "Type": "rss",
+        "HtmlUrl": "https://www.theatlantic.com/podcasts/galaxy-brain/",
+        "XmlUrl": "https://feeds.megaphone.fm/galaxybrain",
+        "Added": "2026-10-30"
     },
     {
-       "Title": "The Why Files",
-       "Type": "rss",
-       "HtmlUrl": "https://thewhyfiles.com/podcast/",
-       "XmlUrl": "https://anchor.fm/s/89358408/podcast/rss",
-       "Added": "2026-10-30"
+        "Title": "The Why Files",
+        "Type": "rss",
+        "HtmlUrl": "https://thewhyfiles.com/podcast/",
+        "XmlUrl": "https://anchor.fm/s/89358408/podcast/rss",
+        "Added": "2026-10-30"
     },
     {
-       "Title": "Off Protocol",
-       "Type": "rss",
-       "HtmlUrl": "https://atproto.com/off-protocol",
-       "XmlUrl": "https://atproto.com/off-protocol/rss.xml",
-       "Added": "2026-10-30"
+        "Title": "Off Protocol",
+        "Type": "rss",
+        "HtmlUrl": "https://atproto.com/off-protocol",
+        "XmlUrl": "https://atproto.com/off-protocol/rss.xml",
+        "Added": "2026-10-30"
     },
     {
-       "Title": "Decoder",
-       "Type": "rss",
-       "HtmlUrl": "https://www.theverge.com/decoder-podcast-with-nilay-patel",
-       "XmlUrl": "https://feeds.megaphone.fm/recodedecode",
-       "Added": "2026-10-30"
+        "Title": "Decoder",
+        "Type": "rss",
+        "HtmlUrl": "https://www.theverge.com/decoder-podcast-with-nilay-patel",
+        "XmlUrl": "https://feeds.megaphone.fm/recodedecode",
+        "Added": "2026-10-30"
     },
     {
-       "Title": "The 404 Media Podcast",
-       "Type": "rss",
-       "HtmlUrl": "https://www.404media.co/the-404-media-podcast/",
-       "XmlUrl": "https://feeds.megaphone.fm/TBIEA2761282490",
-       "Added": "2026-10-30" 
+        "Title": "The 404 Media Podcast",
+        "Type": "rss",
+        "HtmlUrl": "https://www.404media.co/the-404-media-podcast/",
+        "XmlUrl": "https://feeds.megaphone.fm/TBIEA2761282490",
+        "Added": "2026-10-30"
     },
     {
         "Title": "The AI Daily Brief",
@@ -224,17 +224,24 @@
         "Added": "2026-10-30"
     },
     {
-       "Title": "Soul Boom",
-       "Type": "rss",
-       "HtmlUrl": "https://www.soulboom.com/",
-       "XmlUrl": "https://feeds.megaphone.fm/soulboom",
-       "Added": "2026-10-30"
+        "Title": "Soul Boom",
+        "Type": "rss",
+        "HtmlUrl": "https://www.soulboom.com/",
+        "XmlUrl": "https://feeds.megaphone.fm/soulboom",
+        "Added": "2026-10-30"
     },
     {
-       "Title": "Ram Dass Here and Now",
-       "Type": "rss",
-       "HtmlUrl": "https://www.ramdass.org/format/ram-dass-here-and-now-podcast/",
-       "XmlUrl": "https://rss.art19.com/ram-dass-here-and-now",
-       "Added": "2026-10-30"
+        "Title": "Ram Dass Here and Now",
+        "Type": "rss",
+        "HtmlUrl": "https://www.ramdass.org/format/ram-dass-here-and-now-podcast/",
+        "XmlUrl": "https://rss.art19.com/ram-dass-here-and-now",
+        "Added": "2026-10-30"
+    },
+    {
+        "Title": "The Arthur Podcast",
+        "Type": "rss",
+        "HtmlUrl": "https://www.pbs.org/parents/shows/arthur/podcast",
+        "XmlUrl": "https://feeds.wgbh.org/2469/feed-rss.xml",
+        "Added": "2026-12-06"
     }
 ]

@@ -3,7 +3,8 @@
 
 .content-detail-shell,
 .content-detail {
-  width: min(100%, 78rem);
+  width: 100%;
+  max-width: 60rem;
   margin-inline: auto;
 }
 
@@ -15,19 +16,26 @@ body:has(.content-detail) .nav-overlay {
 
 body:has(.content-detail) .main-content {
   margin-left: 0;
+  padding-inline: 24px;
+}
+
+body:has(.content-detail) .main-content > .content-wrapper {
+  max-width: 60rem;
 }
 
 .individual-post.content-detail {
-  max-width: 75ch;
-  padding: clamp(var(--spacing-md), 4vw, var(--spacing-xl));
+  max-width: none;
+  margin-inline: 0;
+  padding: 0;
 }
 
 .content-detail__header {
   max-width: 72ch;
+  margin-inline: 0;
 }
 
 .content-detail__body {
-  margin-inline: auto;
+  margin-inline: 0;
 }
 
 .content-prose {
@@ -40,6 +48,29 @@ body:has(.content-detail) .main-content {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.08rem;
   line-height: 1.78;
+}
+
+.content-prose--post {
+  max-width: 84ch;
+  margin-inline: 0;
+}
+
+@media (width > 768px) {
+  .content-detail--post .content-prose--post > p {
+    max-width: none;
+    hyphens: manual;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.content-prose--post img,
+.content-prose--post video,
+.content-prose--post iframe,
+.content-prose--post embed,
+.content-prose--post object {
+  max-width: 100%;
+  margin-inline: 0;
 }
 
 .content-prose--note,
@@ -85,8 +116,8 @@ body:has(.content-detail) .main-content {
 
 .content-detail--album,
 .content-detail--playlist {
-  max-width: 75rem;
-  padding: clamp(var(--spacing-md), 4vw, var(--spacing-xl));
+  max-width: none;
+  padding: 0;
 }
 
 .content-detail__target {
@@ -234,12 +265,6 @@ body:has(.content-detail) .main-content {
 }
 
 @media (max-width: 48rem) {
-  .individual-post.content-detail,
-  .content-detail--album,
-  .content-detail--playlist {
-    padding-inline: 0;
-  }
-
   .content-prose {
     max-width: none;
   }
@@ -254,6 +279,12 @@ body:has(.content-detail) .main-content {
 
   .review-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  body:has(.content-detail) .main-content {
+    padding-inline: 16px;
   }
 }
 

@@ -38,9 +38,41 @@ let attribute (name: string) (tag: Match) =
     if match'.Success then Some match'.Groups[1].Value else None
 
 let home = read (Path.Combine("_public", "index.html"))
+let featured = page "featured"
 let about = page "about"
 let contact = page "contact"
+let textOnlyHome = page "text"
 let textOnlyAbout = page (Path.Combine("text", "about"))
+let heroVideoPath = "/assets/images/redesign/hero-loop-galaxy.mp4"
+let heroPosterPath = "/assets/images/redesign/hero-galaxy-still.avif"
+let feedPageUsesHeroVideo (html: string) =
+    let masthead =
+        Regex.Match(
+            html,
+            "<header\\b(?=[^>]*\\bprofile-masthead\\b)[^>]*>(?<inner>.*?)</header>",
+            RegexOptions.IgnoreCase ||| RegexOptions.Singleline)
+    if not masthead.Success then
+        false
+    else
+        let inner = masthead.Groups["inner"].Value
+        match tagWithClass "video" "profile-masthead-video" inner,
+              tagWithClass "img" "profile-masthead-image" inner with
+        | Some video, Some fallback ->
+            attribute "poster" video = Some heroPosterPath
+            && inner.Contains($"src=\"{heroVideoPath}\"", StringComparison.Ordinal)
+            && inner.Contains("type=\"video/mp4\"", StringComparison.Ordinal)
+            && attribute "controls" video = Some "controls"
+            && attribute "muted" video = Some "muted"
+            && attribute "loop" video = Some "loop"
+            && attribute "playsinline" video = Some "playsinline"
+            && attribute "preload" video = Some "none"
+            && attribute "data-masthead-autoplay" video = Some "true"
+            && attribute "src" fallback = Some heroPosterPath
+            && (attribute "alt" fallback |> Option.exists (String.IsNullOrWhiteSpace >> not))
+            && not (inner.Contains("monument-valley-", StringComparison.Ordinal))
+            && not (inner.Contains("profile-masthead-credit", StringComparison.Ordinal))
+            && not (Regex.IsMatch(inner, "<picture\\b", RegexOptions.IgnoreCase))
+        | _ -> false
 
 printfn "=== Redesign profile-page presentation ==="
 
@@ -67,33 +99,86 @@ match tagWithClass "img" "avatar-flip-image" home with
         attribute "width" image = Some "96" && attribute "height" image = Some "96")
 | None ->
     check "Homepage contains its avatar image" false
+check "Homepage hero video and AVIF poster are copied to static output" (
+    File.Exists(publicPath heroVideoPath)
+    && File.Exists(publicPath heroPosterPath))
+match tagWithClass "video" "profile-masthead-video" home with
+| Some video ->
+    check "Homepage video uses the local MP4 and matching AVIF poster" (
+        attribute "poster" video = Some heroPosterPath
+        && home.Contains($"src=\"{heroVideoPath}\"", StringComparison.Ordinal)
+        && home.Contains("type=\"video/mp4\"", StringComparison.Ordinal))
+    check "Homepage video has native pause controls and inline muted looping playback" (
+        attribute "controls" video = Some "controls"
+        && attribute "muted" video = Some "muted"
+        && attribute "loop" video = Some "loop"
+        && attribute "playsinline" video = Some "playsinline"
+        && attribute "preload" video = Some "none")
+    check "Homepage video does not autoplay before reduced-motion preferences are checked" (
+        not (Regex.IsMatch(video.Value, "(?:^|\\s)autoplay(?:\\s|=|>)", RegexOptions.IgnoreCase))
+        && attribute "data-masthead-autoplay" video = Some "true")
+| None ->
+    check "Homepage contains its masthead video" false
 match tagWithClass "img" "profile-masthead-image" home with
 | Some image ->
-    let source = attribute "src" image |> Option.defaultValue ""
-    check "Homepage masthead uses the approved PR 01 fallback" (
-        source = "/assets/images/redesign/monument-valley-mobile-480.jpg")
-    check "Homepage masthead asset exists in generated output" (
-        not (String.IsNullOrWhiteSpace(source)) && File.Exists(publicPath source))
-    check "Homepage masthead has descriptive alt text" (
-        attribute "alt" image
-        |> Option.exists (fun alt -> not (String.IsNullOrWhiteSpace(alt))))
-    check "Homepage masthead selects approved mobile and desktop sources" (
-        home.Contains("monument-valley-mobile-1440.avif", StringComparison.Ordinal)
-        && home.Contains("monument-valley-desktop-1920.avif", StringComparison.Ordinal))
+    check "Homepage video fallback uses the AVIF poster and descriptive text" (
+        attribute "src" image = Some heroPosterPath
+        && (attribute "alt" image
+            |> Option.exists (fun alt -> not (String.IsNullOrWhiteSpace(alt)))))
 | None ->
-    check "Homepage contains the Monument Valley masthead" false
-let mastheadCredit =
-    Regex.Match(
+    check "Homepage contains an accessible static video fallback" false
+check "Homepage does not repeat attribution for its own video" (
+    not (home.Contains("profile-masthead-credit", StringComparison.Ordinal))
+    && not (home.Contains("Muted excerpt from my Heroes by Flying Lotus video", StringComparison.Ordinal)))
+check "Text-only homepage remains free of video assets and markup" (
+    not (textOnlyHome.Contains("profile-masthead-video", StringComparison.Ordinal))
+    && not (textOnlyHome.Contains("hero-loop-galaxy", StringComparison.Ordinal)))
+let timelineRoot = publicPath "timeline"
+let timelinePages =
+    Directory.EnumerateFiles(timelineRoot, "index.html", SearchOption.AllDirectories)
+    |> Seq.map (fun path -> Path.GetRelativePath(Path.Combine(root, "_public"), path))
+    |> Seq.toList
+let requiredFeedPages =
+    [ "index.html"
+      Path.Combine("featured", "index.html")
+      Path.Combine("timeline", "all", "page", "2", "index.html")
+      Path.Combine("timeline", "posts", "page", "1", "index.html")
+      Path.Combine("timeline", "posts", "page", "2", "index.html")
+      Path.Combine("timeline", "album-collection", "page", "1", "index.html") ]
+let missingFeedPages =
+    requiredFeedPages
+    |> List.filter (fun relativePath ->
+        not (File.Exists(Path.Combine(root, "_public", relativePath))))
+let generatedFeedPages =
+    (requiredFeedPages @ timelinePages)
+    |> List.distinct
+    |> List.filter (fun relativePath ->
+        File.Exists(Path.Combine(root, "_public", relativePath)))
+let invalidVideoPages =
+    generatedFeedPages
+    |> List.filter (fun relativePath ->
+        let html = File.ReadAllText(Path.Combine(root, "_public", relativePath))
+        not (feedPageUsesHeroVideo html))
+let pagesWithSidebar =
+    generatedFeedPages
+    |> List.filter (fun relativePath ->
+        let html = File.ReadAllText(Path.Combine(root, "_public", relativePath))
+        Regex.IsMatch(html, "<aside\\b[^>]*class=\"[^\"]*\\bhome-explore-sidebar\\b"))
+check "All generated feed routes use the same video masthead" (
+    timelinePages.Length > 0
+    && missingFeedPages.IsEmpty
+    && invalidVideoPages.IsEmpty)
+if not missingFeedPages.IsEmpty || not invalidVideoPages.IsEmpty then
+    printfn "  Missing feed pages: %s" (String.Join(", ", missingFeedPages |> List.truncate 10))
+    printfn "  Feed pages without the video contract: %s" (String.Join(", ", invalidVideoPages |> List.truncate 10))
+check "No feed route renders the homepage-only Explore sidebar" (pagesWithSidebar.IsEmpty)
+if not pagesWithSidebar.IsEmpty then
+    printfn "  Feed pages with duplicate sidebar: %s" (String.Join(", ", pagesWithSidebar |> List.truncate 10))
+check "Explore remains available in the shared site header" (
+    Regex.IsMatch(
         home,
-        "<a\\b[^>]*class=\"[^\"]*\\bprofile-masthead-credit\\b[^\"]*\"[^>]*>(?<text>.*?)</a>",
-        RegexOptions.IgnoreCase ||| RegexOptions.Singleline)
-check "Homepage displays image credit" (
-    mastheadCredit.Success
-    && mastheadCredit.Groups["text"].Value = "Photo by Joseph Corl on Unsplash"
-    && not (mastheadCredit.Value.Contains("microformat-hidden", StringComparison.Ordinal))
-    && mastheadCredit.Value.Contains(
-        "href=\"https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA\"",
-        StringComparison.Ordinal))
+        "<a\\b[^>]*href=\"/explore/\"[^>]*>\\s*Explore\\s*</a>",
+        RegexOptions.IgnoreCase ||| RegexOptions.Singleline))
 let assetManifestPath = publicPath "/assets/design/asset-manifest.json"
 check "PR 01 asset manifest is available" (File.Exists(assetManifestPath))
 if File.Exists(assetManifestPath) then
@@ -105,7 +190,7 @@ if File.Exists(assetManifestPath) then
                 "/assets/images/redesign/monument-valley-mobile-480.jpg")
     match fallback with
     | Some asset ->
-        check "Masthead provenance matches the visible credit" (
+        check "Original landscape provenance stays in the asset manifest" (
             asset.GetProperty("creator").GetString() = "Joseph Corl"
             && asset.GetProperty("source").GetString() =
                 "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA"
