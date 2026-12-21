@@ -167,6 +167,7 @@ jobs:
           python test-scripts/redesign/compare.py \
             --baseline ../live-main/_public \
             --candidate _public \
+            --exceptions test-scripts/redesign/parent-exceptions.json \
             --report "$REPORT_DIR/live-main-control.json"
           node test-scripts/redesign/browser-checks.mjs \
             --baseline "$RUNNER_TEMP/redesign-b0-one" \

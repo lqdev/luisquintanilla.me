@@ -1,0 +1,29 @@
+[
+  {
+    "path": "about/index.html",
+    "check": "references",
+    "before": "25f4d2f89209170812305ed1c5fa7477de54cc2d9b136bb7791da7b50d69c2dd",
+    "after": "6a430d73c9f6e7fe6711e2ecaefbea745ea3ac0eacd2b871ff406549dc40cfd5",
+    "reason": "The site owner approved the About profile's original avatar reference for PR #3074. This row is limited to this exact live-main hash pair from run 50890622810.",
+    "approved_by": "lqdev",
+    "ticket": "PR #3074"
+  },
+  {
+    "path": "index.html",
+    "check": "microformats",
+    "before": "c8a0c82551644078dc4789c9c262e597d94120ea75cfdbf52184cbdebd3a70de",
+    "after": "74db0e5347b80f3a1e66e4da202588f48fc1951ed76e32e0ed06a5c2a828ab15",
+    "reason": "The site owner approved the homepage h-card p-note intro change to the Chicago and interests copy for PR #3074. This row is limited to this exact live-main hash pair from run 50890622810.",
+    "approved_by": "lqdev",
+    "ticket": "PR #3074"
+  },
+  {
+    "path": "index.html",
+    "check": "visible-text",
+    "before": "45b1f2dfc2626fa667c2ef19d0dff995833131cbbf6ec47457d2828e69c53226",
+    "after": "e851ec6856466654d6d0a037e45051dbe4c7ceac89f38008c5bf20e8110096bf",
+    "reason": "The site owner approved the homepage's visible Unsplash credit and Chicago/interests copy for PR #3074. This row is limited to this exact live-main hash pair from run 50890622810.",
+    "approved_by": "lqdev",
+    "ticket": "PR #3074"
+  }
+]

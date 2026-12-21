@@ -13,7 +13,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from compare import (
     APPROVED_PROFILE_REFERENCES,
     PROFILE_BASELINE_REFERENCES,
+    canonical,
     compare,
+    digest as original_digest,
+    inspect_file,
     main,
 )
 
@@ -196,6 +199,91 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(self.run_compare([exception])["status"], "PASS")
         (self.candidate / "avatar.png").write_bytes(b"unexpected")
         self.assertEqual(self.run_compare([exception])["status"], "FAIL")
+
+    def test_parent_exception_ledger_is_exactly_scoped(self):
+        ledger_path = Path(__file__).resolve().parents[1] / "parent-exceptions.json"
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        keys = {
+            (item["path"], item["check"], item["before"], item["after"])
+            for item in ledger
+        }
+
+        self.assertEqual(
+            keys,
+            {
+                (
+                    "about/index.html",
+                    "references",
+                    "25f4d2f89209170812305ed1c5fa7477de54cc2d9b136bb7791da7b50d69c2dd",
+                    "6a430d73c9f6e7fe6711e2ecaefbea745ea3ac0eacd2b871ff406549dc40cfd5",
+                ),
+                (
+                    "index.html",
+                    "microformats",
+                    "c8a0c82551644078dc4789c9c262e597d94120ea75cfdbf52184cbdebd3a70de",
+                    "74db0e5347b80f3a1e66e4da202588f48fc1951ed76e32e0ed06a5c2a828ab15",
+                ),
+                (
+                    "index.html",
+                    "visible-text",
+                    "45b1f2dfc2626fa667c2ef19d0dff995833131cbbf6ec47457d2828e69c53226",
+                    "e851ec6856466654d6d0a037e45051dbe4c7ceac89f38008c5bf20e8110096bf",
+                ),
+            },
+        )
+        self.assertEqual(len(ledger), 3)
+        self.assertTrue(all(item["approved_by"] == "lqdev" for item in ledger))
+        self.assertTrue(all(item["ticket"] == "PR #3074" for item in ledger))
+        self.assertTrue(all(item["reason"].strip() for item in ledger))
+
+    def test_parent_exception_ledger_accepts_only_listed_deltas(self):
+        ledger_path = Path(__file__).resolve().parents[1] / "parent-exceptions.json"
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        for root in (self.base, self.candidate):
+            about = root / "about" / "index.html"
+            about.parent.mkdir(parents=True)
+            about.write_text(HTML)
+        (self.candidate / "about" / "index.html").write_text(
+            HTML.replace("</body>", '<img src="/avatar.png" alt=""></body>')
+        )
+        self.edit(
+            "</a></div>\n<article",
+            '</a><p class="p-note">Creator based in Chicago</p></div>\n<article',
+        )
+
+        hash_overrides = {}
+        for item in ledger:
+            baseline_value = inspect_file(
+                self.base / item["path"], item["path"]
+            )[item["check"]]
+            candidate_value = inspect_file(
+                self.candidate / item["path"], item["path"]
+            )[item["check"]]
+            hash_overrides[canonical(baseline_value)] = item["before"]
+            hash_overrides[canonical(candidate_value)] = item["after"]
+
+        def digest_with_parent_hashes(value):
+            return hash_overrides.get(canonical(value), original_digest(value))
+
+        with patch("compare.digest", side_effect=digest_with_parent_hashes):
+            report = compare(self.base, self.candidate, ledger)
+            self.assertEqual(report["status"], "PASS")
+            self.assertEqual(len(report["approved_differences"]), 3)
+
+            about = self.candidate / "about" / "index.html"
+            about.write_text(
+                about.read_text().replace(
+                    "</body>",
+                    '<a href="/unexpected">Unexpected link</a></body>',
+                )
+            )
+            report = compare(self.base, self.candidate, ledger)
+
+        self.assertEqual(report["status"], "FAIL")
+        self.assertIn(
+            ("about/index.html", "references"),
+            [(item["path"], item["check"]) for item in report["failures"]],
+        )
 
     def test_new_path_reported(self):
         (self.candidate / "design.html").write_text(HTML)
