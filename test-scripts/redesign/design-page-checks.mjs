@@ -231,7 +231,9 @@ async function main() {
             ({ lightingValue, presentationValue }) => {
               document.documentElement.dataset.lighting = lightingValue;
               document.documentElement.dataset.presentation = presentationValue;
-              document.documentElement.dataset.theme = lightingValue === "night" ? "dark" : "light";
+              document.documentElement.dataset.mode = presentationValue;
+              document.documentElement.dataset.theme = lightingValue;
+              document.body.dataset.theme = lightingValue === "night" ? "dark" : "light";
             },
             { lightingValue: lighting, presentationValue: presentation },
           );
@@ -252,8 +254,19 @@ async function main() {
             await contrastRegion.evaluate((node) => node.matches(":focus-visible")),
             "Contrast matrix has no keyboard-visible focus state",
           );
+          const focusIndicator = await contrastRegion.evaluate((node) => {
+            const style = getComputedStyle(node);
+            return {
+              color: style.outlineColor,
+              style: style.outlineStyle,
+              width: style.outlineWidth,
+            };
+          });
           assert(
-            await contrastRegion.evaluate((node) => getComputedStyle(node).outlineStyle !== "none"),
+            focusIndicator.style !== "none"
+              && focusIndicator.width !== "0px"
+              && focusIndicator.color !== "transparent"
+              && focusIndicator.color !== "rgba(0, 0, 0, 0)",
             "Contrast matrix has no visible keyboard focus indicator",
           );
           const swatches = await page.locator(".design-swatch").evaluateAll((nodes) =>

@@ -373,7 +373,7 @@ details.avatar-flip .avatar-flip-image:hover {
 .filter-btn:hover {
   background: var(--hover-color);
   border-color: var(--hover-color);
-  color: white;
+  color: var(--button-text);
   transform: translateY(-1px);
 }
 
@@ -538,6 +538,7 @@ details.avatar-flip .avatar-flip-image:hover {
 
 .content-type-badge[data-type="posts"] {
   background: var(--accent-color);
+  color: var(--button-text);
 }
 
 .content-type-badge[data-type="notes"] {
@@ -708,7 +709,8 @@ details.avatar-flip .avatar-flip-image:hover {
 
 .response-target a {
   color: var(--accent-color);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 
 .response-target a:hover {
@@ -1273,11 +1275,7 @@ body[data-theme="light"] .card-content blockquote {
 /* Pinned Posts Styles */
 .pinned-post {
   border-left: 4px solid var(--accent-color);
-  background-color: var(--card-bg-pinned, rgba(139, 69, 19, 0.05));
-}
-
-[data-theme="dark"] .pinned-post {
-  background-color: rgba(139, 69, 19, 0.1);
+  background-color: color-mix(in srgb, var(--accent-color) 8%, var(--card-background));
 }
 
 .pin-indicator {
@@ -1286,13 +1284,10 @@ body[data-theme="light"] .card-content blockquote {
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
   background-color: var(--accent-color);
+  color: var(--button-text);
   border-radius: 4px;
   margin-bottom: 1rem;
   font-size: 0.875rem;
-}
-
-[data-theme="dark"] .pin-indicator {
-  background-color: rgba(139, 69, 19, 0.3);
 }
 
 .pin-icon {
@@ -1304,9 +1299,5 @@ body[data-theme="light"] .card-content blockquote {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: var(--on-accent);
-}
-
-[data-theme="dark"] .pin-label {
-  color: var(--accent-color);
+  color: inherit;
 }

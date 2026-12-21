@@ -26,15 +26,18 @@
   --background-color: var(--background);
   --text-color: var(--text);
   --accent-color: var(--accent);
-  --hover-color: var(--cactus-flower);
+  --hover-color: var(--accent);
   --link-color: var(--accent);
+  --text-muted: var(--muted);
+  --border-color: var(--border);
+  --background-subtle: var(--surface);
   
   /* Component Colors */
   --card-background: var(--surface);
   --card-border: var(--border);
   --button-background: var(--accent);
   --button-text: var(--on-accent);
-  --button-hover: var(--cactus-flower);
+  --button-hover: var(--accent);
   
   /* Sidebar Colors */
   --sidebar-background: var(--surface);
@@ -87,7 +90,7 @@ body[data-theme="dark"] {
   --background-color: var(--background);
   --text-color: var(--text);
   --accent-color: var(--accent);
-  --hover-color: var(--cactus-green);
+  --hover-color: var(--accent);
   --link-color: var(--accent);
   
   /* AI Memex - Desert Twilight (Dark Mode) */
@@ -100,7 +103,7 @@ body[data-theme="dark"] {
   --card-border: var(--border);
   --button-background: var(--accent);
   --button-text: var(--on-accent);
-  --button-hover: var(--cactus-green);
+  --button-hover: var(--accent);
   
 
   
@@ -116,13 +119,13 @@ body[data-theme="dark"] {
     --background-color: var(--background, #111720);
     --text-color: var(--text, #E6E2D8);
     --accent-color: var(--accent, #D9A458);
-    --hover-color: var(--cactus-green, #4B6F44);
+    --hover-color: var(--accent, #D9A458);
     --link-color: var(--desert-moonlight, #BDC3C7);
     --card-background: var(--surface, #1A232E);
     --card-border: var(--border, #35404A);
     --button-background: var(--accent, #D9A458);
     --button-text: var(--on-accent, #111720);
-    --button-hover: var(--cactus-green, #4B6F44);
+    --button-hover: var(--accent, #D9A458);
     --sidebar-background: var(--surface, #1A232E);
     --sidebar-text: var(--text, #E6E2D8);
   }

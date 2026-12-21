@@ -83,10 +83,12 @@
 }
 
 .design-page p a,
+.design-page li a,
+.design-page dd a,
 .design-page figcaption a {
   color: var(--text-color);
   text-decoration: underline;
-  text-underline-offset: 0.12em;
+  text-underline-offset: 0.16em;
 }
 
 .design-section-heading {
@@ -271,8 +273,8 @@
 }
 
 .design-table-scroll:focus-visible {
-  outline: 3px solid var(--focus-color, var(--accent-color));
-  outline-offset: 0.2rem;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .design-contrast-table {
