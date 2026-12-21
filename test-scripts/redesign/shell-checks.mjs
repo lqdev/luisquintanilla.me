@@ -427,6 +427,181 @@ async function main() {
           await context.close();
         });
 
+        await record(engine, "travel-button-contrast across four palettes", async () => {
+          const travelContext = await contextFor(browser, server.origin, {
+            colorScheme: "light",
+            reducedMotion: "reduce",
+          });
+          const travelPage = await travelContext.newPage();
+          await travelPage.goto(`${server.origin}${fixtures.routes["travel-guide"]}`, { waitUntil: "load" });
+          await travelPage.locator(".appearance-summary").click();
+
+          const links = travelPage.locator(".travel-place-card .coordinate-links a.btn:visible");
+          assert(await links.count() >= 2, "Travel coordinate links are missing");
+          await travelPage.locator(".travel-place-card").first().evaluate((card) => {
+            const button = document.createElement("button");
+            button.className = "btn btn-primary";
+            button.textContent = "Disabled contrast probe";
+            button.disabled = true;
+            button.dataset.disabledContrastProbe = "true";
+            button.dataset.clickCount = "0";
+            button.addEventListener("click", () => {
+              button.dataset.clickCount = String(Number(button.dataset.clickCount) + 1);
+            });
+            card.append(button);
+          });
+
+          const verifyPalette = async (expectedTheme, expectedMode, label) => {
+            await travelPage.mouse.move(1, 1);
+            await travelPage.waitForTimeout(50);
+            const normal = await travelPage.evaluate(() => {
+              const root = document.documentElement;
+              const links = [...document.querySelectorAll(".travel-place-card .coordinate-links a.btn")]
+                .filter((link) => link.getClientRects().length > 0);
+              const card = links[0]?.closest(".travel-place-card");
+              return {
+                theme: root.getAttribute("data-theme"),
+                mode: root.getAttribute("data-mode"),
+                cardBackground: card ? getComputedStyle(card).backgroundColor : "",
+                links: links.map((link) => {
+                  const style = getComputedStyle(link);
+                  return { color: style.color, border: style.borderTopColor };
+                }),
+              };
+            });
+            assert(normal.theme === expectedTheme, `${label}: expected ${expectedTheme}, got ${normal.theme}`);
+            assert(normal.mode === expectedMode, `${label}: expected ${expectedMode} mode, got ${normal.mode}`);
+            assert(normal.links.length >= 2, `${label}: travel coordinate links are not visible`);
+            for (const link of normal.links) {
+              assert(
+                contrastRatio(link.color, normal.cardBackground) >= 4.5,
+                `${label}: coordinate-link text contrast is below 4.5:1 (${link.color} on ${normal.cardBackground})`,
+              );
+              assert(
+                contrastRatio(link.border, normal.cardBackground) >= 3,
+                `${label}: coordinate-link border contrast is below 3:1 (${link.border} on ${normal.cardBackground})`,
+              );
+            }
+
+            await links.first().hover();
+            await travelPage.waitForTimeout(50);
+            const hovered = await links.first().evaluate((link) => {
+              const style = getComputedStyle(link);
+              return {
+                color: style.color,
+                background: style.backgroundColor,
+                border: style.borderTopColor,
+                buttonText: style.getPropertyValue("--button-text").trim(),
+                buttonBackground: style.getPropertyValue("--button-background").trim(),
+                cardBackground: getComputedStyle(link.closest(".travel-place-card")).backgroundColor,
+              };
+            });
+            assert(
+              sameColor(hovered.color, hovered.buttonText),
+              `${label}: hover text does not use --button-text (${hovered.color} vs ${hovered.buttonText})`,
+            );
+            assert(
+              sameColor(hovered.background, hovered.buttonBackground)
+                && sameColor(hovered.border, hovered.buttonBackground),
+              `${label}: hover background and border do not use --button-background`,
+            );
+            assert(
+              contrastRatio(hovered.color, hovered.background) >= 4.5,
+              `${label}: hovered coordinate-link text contrast is below 4.5:1`,
+            );
+            assert(
+              contrastRatio(hovered.border, hovered.cardBackground) >= 3,
+              `${label}: hovered coordinate-link border contrast is below 3:1`,
+            );
+
+            await travelPage.mouse.move(1, 1);
+            await travelPage.keyboard.press("Tab");
+            await links.first().focus();
+            await travelPage.waitForTimeout(25);
+            const focused = await travelPage.evaluate(() => {
+              const link = document.querySelector(".travel-place-card .coordinate-links a.btn:focus-visible");
+              if (!link) {
+                const active = document.activeElement;
+                return {
+                  focusVisible: false,
+                  activeTag: active?.tagName ?? "",
+                  activeClass: active?.className ?? "",
+                };
+              }
+              const style = getComputedStyle(link);
+              return {
+                focusVisible: true,
+                color: style.color,
+                background: style.backgroundColor,
+                border: style.borderTopColor,
+                outline: style.outlineColor,
+                outlineStyle: style.outlineStyle,
+                buttonText: style.getPropertyValue("--button-text").trim(),
+                buttonBackground: style.getPropertyValue("--button-background").trim(),
+                cardBackground: getComputedStyle(link.closest(".travel-place-card")).backgroundColor,
+              };
+            });
+            assert(
+              focused.focusVisible,
+              `${label}: keyboard focus is not visibly styled (active ${focused.activeTag}.${focused.activeClass})`,
+            );
+            assert(
+              sameColor(focused.color, focused.buttonText),
+              `${label}: focus text does not use --button-text (${focused.color} vs ${focused.buttonText})`,
+            );
+            assert(
+              sameColor(focused.background, focused.buttonBackground)
+                && sameColor(focused.border, focused.buttonBackground),
+              `${label}: focus background and border do not use --button-background`,
+            );
+            assert(
+              contrastRatio(focused.color, focused.background) >= 4.5,
+              `${label}: focused coordinate-link text contrast is below 4.5:1`,
+            );
+            assert(
+              focused.outlineStyle === "solid"
+                && contrastRatio(focused.outline, focused.cardBackground) >= 3,
+              `${label}: keyboard focus indicator contrast is below 3:1 (${focused.outline} on ${focused.cardBackground}, ${focused.outlineStyle})`,
+            );
+
+            const disabled = await travelPage.locator("[data-disabled-contrast-probe]").evaluate((button) => {
+              button.click();
+              const style = getComputedStyle(button);
+              return {
+                disabled: button.disabled,
+                color: style.color,
+                background: style.backgroundColor,
+                opacity: style.opacity,
+                cursor: style.cursor,
+                clicks: button.dataset.clickCount,
+              };
+            });
+            assert(disabled.disabled, `${label}: disabled contrast probe is not natively disabled`);
+            assert(disabled.opacity === "1", `${label}: disabled button text is faded (${disabled.opacity})`);
+            assert(
+              contrastRatio(disabled.color, disabled.background) >= 4.5,
+              `${label}: disabled button label contrast is below 4.5:1`,
+            );
+            assert(disabled.cursor.includes("not-allowed"), `${label}: disabled cursor fallback is missing`);
+            assert(disabled.clicks === "0", `${label}: disabled button was activated`);
+          };
+
+          await travelPage.locator('[data-appearance-lighting="day"]').click();
+          await travelPage.locator('[data-appearance-presentation="standard"]').click();
+          await travelPage.waitForTimeout(50);
+          await verifyPalette("day", "standard", "day");
+          await travelPage.locator('[data-appearance-lighting="night"]').click();
+          await travelPage.waitForTimeout(50);
+          await verifyPalette("night", "standard", "night");
+          await travelPage.locator('[data-appearance-presentation="field"]').click();
+          await travelPage.waitForTimeout(50);
+          await verifyPalette("night", "field", "night field");
+          await travelPage.locator('[data-appearance-lighting="day"]').click();
+          await travelPage.waitForTimeout(50);
+          await verifyPalette("day", "field", "day field");
+          await travelContext.close();
+        });
+
         await record(engine, "denied storage and Field mode", async () => {
           const context = await contextFor(browser, server.origin, {
             colorScheme: "dark",
