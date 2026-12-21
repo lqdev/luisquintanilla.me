@@ -8,6 +8,7 @@ open System.Buffers.Binary
 open System.IO
 open System.Security.Cryptography
 open System.Text
+open System.Text.RegularExpressions
 open System.Text.Json
 open System.Xml.Linq
 
@@ -234,6 +235,14 @@ check "token CSS covers all four approved appearances"
      && tokenCss.Contains("[data-theme=\"night\"][data-mode=\"field\"]")
      && tokenCss.Contains("[data-theme=\"day\"][data-mode=\"field\"]"))
 
+let onAccentValues =
+    Regex.Matches(tokenCss, @"--on-accent:\s*(#[0-9A-Fa-f]{6});")
+    |> Seq.cast<Match>
+    |> Seq.map (fun declaration -> declaration.Groups[1].Value)
+    |> Seq.toList
+check "token CSS exports on-accent for all four appearances and light default"
+    (onAccentValues = [ "#111720"; "#FFFFFF"; "#101010"; "#FFFFFF"; "#FFFFFF" ])
+
 let color (value: string) =
     let text = value.TrimStart('#')
     [| 0; 2; 4 |]
@@ -256,6 +265,11 @@ let tokens = parseJsonPath "_public/assets/design/tokens.json"
 let palettes = tokens.RootElement.GetProperty("palettes")
 let themes = [ "night"; "day"; "night-field"; "day-field" ]
 let normalRoles = [ "text"; "muted"; "accent"; "type"; "tag" ]
+let reportedOnAccentValues =
+    [ "night", "#111720", 8.05
+      "day", "#FFFFFF", 5.88
+      "night-field", "#101010", 14.69
+      "day-field", "#FFFFFF", 17.93 ]
 
 for theme in themes do
     let palette = palettes.GetProperty(theme)
@@ -272,6 +286,18 @@ for theme in themes do
                 (palette.GetProperty("focus").GetString())
                 (palette.GetProperty(background).GetString())
         check $"{theme} focus on {background} meets the 3:1 UI threshold" (ratio >= 3.0)
+
+for theme, expectedColor, expectedRatio in reportedOnAccentValues do
+    let palette = palettes.GetProperty(theme)
+    let onAccent = palette.GetProperty("on-accent").GetString()
+    let ratio =
+        contrastRatio
+            onAccent
+            (palette.GetProperty("accent").GetString())
+    check $"{theme} on-accent token remains {expectedColor}"
+        (onAccent = expectedColor)
+    check $"{theme} on-accent retains {expectedRatio:F2}:1 contrast"
+        (Math.Round(ratio, 2) = expectedRatio)
 
 check "original avatar remains byte-identical"
     (sha256 "_src/avatar.png" = sha256 "_public/avatar.png"
