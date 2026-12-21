@@ -319,6 +319,18 @@ async function main() {
               document.querySelector('[data-contrast-probe="outline"]').focus({ preventScroll: true }),
             );
             await page.mouse.move(1, 1);
+            await page.waitForFunction(() => {
+              const button = document.querySelector('[data-contrast-probe="outline"]');
+              if (!button) return false;
+              const style = getComputedStyle(button);
+              const focus = getComputedStyle(document.documentElement).getPropertyValue("--focus").trim();
+              const probe = document.createElement("span");
+              probe.style.color = focus;
+              document.body.append(probe);
+              const expected = getComputedStyle(probe).color;
+              probe.remove();
+              return style.outlineStyle === "solid" && style.outlineColor === expected;
+            });
             const styles = await page.evaluate(() => {
               const root = document.documentElement;
               const primary = document.querySelector('[data-contrast-probe="primary"]');
@@ -517,7 +529,26 @@ async function main() {
             await travelPage.mouse.move(1, 1);
             await travelPage.keyboard.press("Tab");
             await links.first().focus();
-            await travelPage.waitForTimeout(25);
+            await travelPage.waitForFunction(() => {
+              const link = document.querySelector(".travel-place-card .coordinate-links a.btn:focus-visible");
+              if (!link) return false;
+              const style = getComputedStyle(link);
+              const probe = document.createElement("span");
+              probe.style.color = style.getPropertyValue("--button-text").trim();
+              probe.style.backgroundColor = style.getPropertyValue("--button-background").trim();
+              probe.style.borderTopColor = style.getPropertyValue("--button-background").trim();
+              probe.style.outlineColor = getComputedStyle(document.documentElement)
+                .getPropertyValue("--focus")
+                .trim();
+              document.body.append(probe);
+              const expected = getComputedStyle(probe);
+              const settled = style.color === expected.color
+                && style.backgroundColor === expected.backgroundColor
+                && style.borderTopColor === expected.borderTopColor
+                && style.outlineColor === expected.outlineColor;
+              probe.remove();
+              return settled;
+            });
             const focused = await travelPage.evaluate(() => {
               const link = document.querySelector(".travel-place-card .coordinate-links a.btn:focus-visible");
               if (!link) {
