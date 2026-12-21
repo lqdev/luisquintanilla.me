@@ -247,6 +247,8 @@ async function assertBrowseCardLayout(
 }
 
 async function assertSharedFeedColumn(page, route, width) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
   const geometry = await page.evaluate(() => {
     const box = (selector) => {
       const element = document.querySelector(selector);
@@ -533,9 +535,10 @@ async function main() {
                 (value) => document.querySelector(".unified-timeline")?.dataset.filter === value,
                 filter,
               );
-              await page.locator(
-                `#timelineItems .browse-card[data-filter-key="${filter === "all" ? "posts" : filter}"]`,
-              ).first().waitFor();
+              const cardSelector = filter === "all"
+                ? "#timelineItems .browse-card"
+                : `#timelineItems .browse-card[data-filter-key="${filter}"]`;
+              await page.locator(cardSelector).first().waitFor();
               await assertSharedFeedColumn(page, `/dynamic/${filter}/`, 390);
             }
             if (page.url() !== homeUrl) {
@@ -636,7 +639,7 @@ async function main() {
             reducedMotion: "no-preference",
           });
           const page = await context.newPage();
-          const route = `${server.origin}/notes/im-begging-you-to-not-use-this-prompt-2026-12-16/`;
+          const route = `${server.origin}${fixtures.routes.note}`;
           try {
             await page.goto(route, { waitUntil: "load" });
             const standard = await page.evaluate(() => ({
@@ -683,7 +686,7 @@ async function main() {
         });
 
         await record(engine, "full-post tags render as links, not pills", async () => {
-          const route = `${server.origin}/posts/creating-music-videos-gpt-astra-63-2026-12-15/`;
+          const route = `${server.origin}${fixtures.routes.article}`;
           for (const lighting of ["day", "night"]) {
             const context = await contextFor(browser, server.origin, {
               colorScheme: lighting === "night" ? "dark" : "light",

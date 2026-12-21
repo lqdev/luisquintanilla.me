@@ -835,9 +835,8 @@ async function assertTimelineTextWidths(page, desktop, context) {
     };
   }, desktop);
 
-  const isFullPost = page.url().includes("/posts/creating-music-videos-gpt-astra-63-2026-12-15/");
   assert(
-    result.samples.length > 0 || (isFullPost && result.postParagraphs.length > 0),
+    result.samples.length > 0 || result.postParagraphs.length > 0,
     `No text blocks to measure at ${context}`,
   );
   const textBlocks = [...result.samples, ...result.postParagraphs];
@@ -868,7 +867,7 @@ async function assertTimelineTextWidths(page, desktop, context) {
   return result;
 }
 
-async function timelinePaginationLayoutChecks(browser, server, candidateRoot, out, engineName) {
+async function timelinePaginationLayoutChecks(browser, server, candidateRoot, out, engineName, articleRoute) {
   await fs.mkdir(out, { recursive: true });
   const manifest = JSON.parse(
     await fs.readFile(path.join(candidateRoot, "timeline", "manifest.json"), "utf8"),
@@ -1044,8 +1043,7 @@ async function timelinePaginationLayoutChecks(browser, server, candidateRoot, ou
       );
 
       stage = "measure full-post text";
-      const fullPost = "/posts/creating-music-videos-gpt-astra-63-2026-12-15/";
-      await page.goto(`${server.origin}${fullPost}`, { waitUntil: "load" });
+      await page.goto(`${server.origin}${articleRoute}`, { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
       await assertTimelineTextWidths(page, desktop, `${contextName} full post`);
 
@@ -1999,6 +1997,7 @@ async function main() {
               path.resolve(args.candidate),
               path.join(out, `timeline-pagination-${engineName}`),
               engineName,
+              config.routes.article,
             );
             addResult({
               site: "candidate",

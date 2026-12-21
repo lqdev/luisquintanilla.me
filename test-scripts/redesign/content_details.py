@@ -96,9 +96,8 @@ def validate_action_toolbar(detail, name, route):
     permalink = toolbars[0].select(".permalink-section > a.permalink-link")
     if len(permalink) != 1 or permalink[0].get("href") != route_path:
         fail(f"{name}: visible permalink must use {route_path}")
-    view_actions = toolbars[0].select("a.continue-action-btn.permalink-link")
-    if len(view_actions) != 1 or view_actions[0].get("href") != route_path:
-        fail(f"{name}: View action must use {route_path}")
+    if toolbars[0].select(".continue-action-btn"):
+        fail(f"{name}: action toolbar must not duplicate the visible permalink as a View action")
 
     canonical_url = CANONICAL_ORIGIN + route_path
     for selector in (".copy-permalink-btn", ".web-share-btn"):

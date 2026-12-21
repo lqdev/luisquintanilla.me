@@ -35,9 +35,6 @@ def action_detail(route):
       <div class="content-actions-toolbar">
         <div class="permalink-section">
           <a class="permalink-link" href="{route}">Permalink</a>
-          <div class="post-actions-toolbar">
-            <a class="continue-action-btn permalink-link" href="{route}">View</a>
-          </div>
         </div>
         <button class="copy-permalink-btn" data-url="{route}"
           data-canonical-url="{canonical}"></button>
@@ -134,6 +131,22 @@ class DetailActionRouteTests(unittest.TestCase):
         detail = action_detail("/posts/example/")
         detail.select_one(".permalink-section > a.permalink-link")["href"] = "/responses/example/"
         with self.assertRaisesRegex(AssertionError, "visible permalink must use"):
+            validate_action_toolbar(detail, "article", "/posts/example/")
+
+    def test_toolbar_does_not_duplicate_the_permalink_as_a_view_action(self):
+        detail = action_detail("/posts/example/")
+        permalink_section = detail.select_one(".permalink-section")
+        view_action = BeautifulSoup(
+            '<a class="continue-action-btn permalink-link" href="/posts/example/">View</a>',
+            "html.parser",
+        ).select_one("a")
+        post_actions = BeautifulSoup(
+            '<div class="post-actions-toolbar"></div>',
+            "html.parser",
+        ).select_one("div")
+        post_actions.append(view_action)
+        permalink_section.append(post_actions)
+        with self.assertRaisesRegex(AssertionError, "must not duplicate"):
             validate_action_toolbar(detail, "article", "/posts/example/")
 
     def test_toolbar_copy_and_share_must_target_the_detail_route(self):
