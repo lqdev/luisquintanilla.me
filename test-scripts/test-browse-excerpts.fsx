@@ -150,7 +150,7 @@ check "full source retained exactly" (
     && projected.Excerpt = "The original Markdown remains byte-for-byte.")
 
 let quotedResponseSource =
-    File.ReadAllText("_src/responses/ryan-barrett-vive-les-quotes-2026-12-09.md")
+    "> A thoughtful quote begins here.\n\n> Another observation follows.\n\n> A final note closes the thought.\n\nMy response adds context after the quote."
 let quotedResponse =
     BrowseProjection.project
         { originalItem with
@@ -164,11 +164,10 @@ let quotedResponse =
 let quotedResponseHtml = BrowseViews.renderCardHtml quotedResponse
 check "response excerpt retains blockquotes and the author's context in order" (
     let passages =
-        [ "I post a lot of quotes"
-          "In a sense, these quotes are effectively reposts."
-          "The IndieWeb is particularly suited to these kinds of reposts."
-          "An overwhelming majority of posts on my site are quotes pulled"
-          "get notifications when I link to them." ]
+        [ "A thoughtful quote begins here."
+          "Another observation follows."
+          "A final note closes the thought."
+          "My response adds context after the quote." ]
     let mutable previous = -1
     let passagesAppearInOrder =
         passages
