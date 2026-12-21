@@ -219,15 +219,17 @@ stack settles. Evidence is stored outside the repository.
 | Shell and appearance | PASS | 21 PASS, 0 FAIL, 0 `NOT RUN`. |
 | Design page | PASS | 29 PASS, 0 FAIL, 0 `NOT RUN`. |
 | Accessibility automation | PASS | 174 PASS, 0 FAIL, 0 `NOT RUN`. |
-| Performance measurement | PASS | 9 PASS, 0 FAIL, 0 `NOT RUN`. Owner-approved thresholds remain `NOT RUN`. |
+| Performance measurement | PASS | 9 PASS, 0 FAIL, 0 `NOT RUN`. No threshold was supplied; the gate records measurements without making a threshold claim. |
 | Offline site regressions | PASS | 19 F# scripts and the 2 follow Node scripts pass. |
 | Python redesign tests | PASS | 59 tests pass. |
 | Browser reporter tests | PASS | 5 tests pass. |
 | API | PASS | 5 tests pass and `npm audit` reports 0 vulnerabilities. |
+| Offline protocol coverage | PASS | ActivityPub: 1,819 parsed activities, 37 outbox pages, 1,819 unique outbox items, 5 featured items, and 0 followers. AT Protocol: 96 documents, 15 posts, 1 media record, 9 bookmarks, 1 quote, and 26 reshares. AT Protocol unit fixtures pass 123 checks, social discovery and follow contracts pass, and no live write ran. |
 | Static Web Apps file limit | PASS | 14,887 tracked candidate files, below 15,000. The separately preserved 16-path staged content overlay was previously verified at 14,982 files and is not part of this branch. |
-| Immediate-parent exception ledger | NOT RUN | Blocking finalization. Recompute against the settled PR #3117 head. |
-| Cumulative B0 exception ledger | NOT RUN | Blocking finalization. Recompute exact rows and fingerprints after the parent stack settles. |
+| Immediate-parent comparison | FAIL | CI removed 81 generated library files from the `67480920` base. Evidence shows 71 byte-identical relocations and 10 unreferenced removals, with 0 candidate references to a removed path. `compare.py` forbids `missing` exception rows, so no ledger was altered. Owner decision is required: approve a narrow comparator rule for this proven class, or restore the files and revise the file-cap fix. |
+| Cumulative B0 comparison | FAIL | CI removed 79 generated library files from pinned B0. Evidence shows 69 byte-identical relocations and 10 unreferenced removals, with 0 candidate references to a removed path. The same `compare.py` missing-file policy blocks release; no ledger was altered. |
 | Manual screen reader | NOT RUN | No manual assistive-technology session or hardware was available. |
 | Physical QR scan | NOT RUN | Automated decoding passes; physical camera scans were not performed. |
-| Production hosting | NOT RUN | Real Azure response, redirect, CORS, content negotiation, and deployed MIME behavior were not tested. |
-| Production protocols | NOT RUN | No live ActivityPub, AT Protocol, or Webmention write ran. |
+
+Hosting response, redirect, CORS, content negotiation, and deployed MIME checks are post-merge
+verification. They are not a pre-merge release-validation row and were not triggered locally.
