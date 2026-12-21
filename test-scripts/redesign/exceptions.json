@@ -118,5 +118,34 @@
     "reason": "PR 08 restyles the Memex index and adds actual search and type filters; authored entries and provenance remain unchanged. Final owner exception review remains pending.",
     "approved_by": "Implementation scope only; owner review pending",
     "ticket": "PR 08 AI Memex presentation"
+  },
+  {
+    "path": "assets/css/custom/ai-memex.css",
+    "check": "bytes",
+    "before": "34d8db5ce245d1dfd537cc829e1d9df44af827888b3049f9505738f92f127aed",
+    "after": "6fc12b212e8c47f2a2fde58db05e6a21feec5e2cc46072d088fa9e1adadae452",
+    "reason": "PR 12a increases the AI Memex type-label foreground contrast by using the semantic text token; Memex content and route contracts remain unchanged.",
+    "approved_by": "Implementation scope only; owner review pending",
+    "ticket": "PR 12a accessibility and contrast",
+    "supersedes": "fe2c28c26049c05ab74572ff027d30789abe7f78adff2fa5a5f586068e27f402"
+  },
+  {
+    "path": "assets/css/search.css",
+    "check": "bytes",
+    "before": "aa4c3ee6ae023f8a6f56a83e1ec2ba801bfee80153d2d22c4f485c6fb20baf46",
+    "after": "824be5a6df076a3f68ad4f7dafd8bebce1daad666959828d3e5728ebe8aef356",
+    "reason": "PR 12a aligns search metadata, placeholders, and badge colors with the semantic muted and background tokens for the active palette.",
+    "approved_by": "Implementation scope only; owner review pending",
+    "ticket": "PR 12a accessibility and contrast"
+  },
+  {
+    "path": "assets/js/memex-graph.js",
+    "check": "bytes",
+    "before": "a6971bf04d8d86bc7dedbfb8717e03eb073ae5ff3c53cc7d9c1c46b2eadbc1dd",
+    "after": "76740956206808cbd55734ac334446f3c1a7d5aeb44edd3462593a033753978c",
+    "reason": "PR 12a exposes the interactive graph SVG as a named group; the Memex and browser checks cover its data, routes, and keyboard interaction.",
+    "approved_by": "Implementation scope only; owner review pending",
+    "ticket": "PR 12a accessibility and contrast",
+    "supersedes": "4f0a0c626c9611af06c3fcf7260739769ea6cf8580d0a40cff52bfd958e15800"
   }
 ]
