@@ -258,6 +258,12 @@ details.avatar-flip .avatar-flip-image:hover {
   text-underline-offset: 0.15em;
 }
 
+.profile-masthead-credit:hover,
+.profile-masthead-credit:focus {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
 .profile-masthead-credit:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
