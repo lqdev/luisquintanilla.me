@@ -153,8 +153,7 @@
       .attr('width', width)
       .attr('height', height)
       .attr('viewBox', [0, 0, width, height])
-      .attr('role', 'group')
-      .attr('aria-label', 'Interactive graph nodes');
+      .attr('aria-hidden', 'true');
 
     var graphLayer = svg.append('g');
     var zoom = d3.zoom()

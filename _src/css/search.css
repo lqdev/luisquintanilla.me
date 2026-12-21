@@ -35,7 +35,7 @@
 }
 
 #search-input::placeholder {
-    color: var(--muted);
+    color: var(--color-text-muted, #8b7355);
     opacity: 1;
 }
 
@@ -47,7 +47,7 @@
     background: none;
     border: none;
     font-size: 1.5rem;
-    color: var(--muted);
+    color: var(--color-text-muted, #8b7355);
     cursor: pointer;
     padding: 0.25rem;
     line-height: 1;
@@ -72,7 +72,7 @@
 .search-help {
     margin-bottom: 1rem;
     font-size: 0.9rem;
-    color: var(--muted);
+    color: var(--color-text-muted, #8b7355);
 }
 
 /* Search Filters */
@@ -125,7 +125,7 @@
 .search-stats {
     margin-bottom: 1rem;
     font-size: 0.9rem;
-    color: var(--muted);
+    color: var(--color-text-muted, #8b7355);
     padding: 0.5rem 0;
     border-bottom: 1px solid var(--color-border-light, #e8e0d0);
 }
@@ -140,7 +140,7 @@
 .search-no-results {
     text-align: center;
     padding: 2rem;
-    color: var(--muted);
+    color: var(--color-text-muted, #8b7355);
 }
 
 .search-error {
@@ -232,7 +232,7 @@
     gap: 1rem;
     flex-wrap: wrap;
     font-size: 0.85rem;
-    color: var(--muted);
+    color: var(--color-text-muted, #8b7355);
 }
 
 /* Content Type Badges */
@@ -244,8 +244,8 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
     border-radius: 4px;
-    background: var(--muted);
-    color: var(--background);
+    background: var(--color-text-muted, #8b7355);
+    color: var(--color-background, #faf8f3);
 }
 
 .badge-post { background: #2ecc71; }
