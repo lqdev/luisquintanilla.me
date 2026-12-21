@@ -226,9 +226,21 @@ class CompareTests(unittest.TestCase):
                     "45b1f2dfc2626fa667c2ef19d0dff995833131cbbf6ec47457d2828e69c53226",
                     "e851ec6856466654d6d0a037e45051dbe4c7ceac89f38008c5bf20e8110096bf",
                 ),
+                (
+                    "assets/css/custom/components.css",
+                    "bytes",
+                    "ea8f295a30dfb105ba2894a571476dc4af1dc244f4beeb53ba9b96ad802870d3",
+                    "c245d6f4c234184c2d707a8abb59fdd532afd50aee6daa7d6635254e2b48655e",
+                ),
+                (
+                    "index.html",
+                    "references",
+                    "0005163a3cabf6056356904b9ff0fcb96b47956edf3e74cd4f7366d07d3d2179",
+                    "d6f5dff1cb4eaebd87792fbab11cf2a711726d4388e7350824f6b4f299dc7efe",
+                ),
             },
         )
-        self.assertEqual(len(ledger), 3)
+        self.assertEqual(len(ledger), 5)
         self.assertTrue(all(item["approved_by"] == "lqdev" for item in ledger))
         self.assertTrue(all(item["ticket"] == "PR #3074" for item in ledger))
         self.assertTrue(all(item["reason"].strip() for item in ledger))
@@ -239,13 +251,34 @@ class CompareTests(unittest.TestCase):
         for root in (self.base, self.candidate):
             about = root / "about" / "index.html"
             about.parent.mkdir(parents=True)
-            about.write_text(HTML)
+            about.write_text(
+                HTML.replace("</body>", '<a href="/about">About</a></body>')
+            )
         (self.candidate / "about" / "index.html").write_text(
-            HTML.replace("</body>", '<img src="/avatar.png" alt=""></body>')
+            HTML.replace(
+                "</body>",
+                '<a href="/about">About</a><img src="/avatar.png" alt=""></body>',
+            )
         )
         self.edit(
             "</a></div>\n<article",
             '</a><p class="p-note">Creator based in Chicago</p></div>\n<article',
+        )
+        index = self.candidate / "index.html"
+        index.write_text(
+            index.read_text().replace(
+                "</body>",
+                '<picture><source srcset="/assets/images/redesign/masthead.avif">'
+                '<img src="/assets/images/redesign/masthead.jpg" alt=""></picture>'
+                '<a href="https://unsplash.com/photos/example">Photo credit</a></body>',
+            )
+        )
+        for root in (self.base, self.candidate):
+            css = root / "assets" / "css" / "custom" / "components.css"
+            css.parent.mkdir(parents=True)
+            css.write_text(".profile-masthead { width: 100%; }\n")
+        (self.candidate / "assets" / "css" / "custom" / "components.css").write_text(
+            ".profile-masthead { width: min(100%, 80rem); }\n"
         )
 
         hash_overrides = {}
@@ -265,7 +298,7 @@ class CompareTests(unittest.TestCase):
         with patch("compare.digest", side_effect=digest_with_parent_hashes):
             report = compare(self.base, self.candidate, ledger)
             self.assertEqual(report["status"], "PASS")
-            self.assertEqual(len(report["approved_differences"]), 3)
+            self.assertEqual(len(report["approved_differences"]), 5)
 
             about = self.candidate / "about" / "index.html"
             about.write_text(

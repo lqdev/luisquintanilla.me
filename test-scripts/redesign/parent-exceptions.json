@@ -25,5 +25,23 @@
     "reason": "The site owner approved the homepage's visible Unsplash credit and Chicago/interests copy for PR #3074. This row is limited to this exact live-main hash pair from run 50890622810.",
     "approved_by": "lqdev",
     "ticket": "PR #3074"
+  },
+  {
+    "path": "assets/css/custom/components.css",
+    "check": "bytes",
+    "before": "ea8f295a30dfb105ba2894a571476dc4af1dc244f4beeb53ba9b96ad802870d3",
+    "after": "c245d6f4c234184c2d707a8abb59fdd532afd50aee6daa7d6635254e2b48655e",
+    "reason": "The site owner approved the profile-page width and avatar layout changes for PR #3074. This row is limited to this exact live-main hash pair from run 50899060088.",
+    "approved_by": "lqdev",
+    "ticket": "PR #3074"
+  },
+  {
+    "path": "index.html",
+    "check": "references",
+    "before": "0005163a3cabf6056356904b9ff0fcb96b47956edf3e74cd4f7366d07d3d2179",
+    "after": "d6f5dff1cb4eaebd87792fbab11cf2a711726d4388e7350824f6b4f299dc7efe",
+    "reason": "The site owner approved the responsive Monument Valley masthead sources and visible photo credit for PR #3074. This row is limited to this exact live-main hash pair from run 50899060088.",
+    "approved_by": "lqdev",
+    "ticket": "PR #3074"
   }
 ]
