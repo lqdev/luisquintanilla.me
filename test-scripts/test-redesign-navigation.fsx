@@ -9,6 +9,7 @@ open System
 open System.IO
 open System.Text.Json
 open System.Text.RegularExpressions
+open Giraffe.ViewEngine
 open Navigation
 
 let mutable failures = 0
@@ -51,6 +52,17 @@ let routeFile (href: string) =
         Path.Join(direct, "index.html")
     else
         direct
+
+let renderedHeader =
+    siteHeader
+    |> List.map RenderView.AsString.xmlNode
+    |> String.concat ""
+
+check
+    "shared brand provides a CSS-mask mark and image fallback"
+    (renderedHeader.Contains("site-brand-mark")
+     && renderedHeader.Contains("lq9a-rounded.svg")
+     && renderedHeader.Contains("site-brand-wordmark"))
 
 printfn "=== PR 02 navigation and route guard ==="
 

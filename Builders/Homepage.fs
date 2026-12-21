@@ -164,12 +164,18 @@ module HomepageBuilder
         let featuredProjected =
             featuredItems
             |> TimelineViews.renderTimelineItems pinnedUrls true
+        let featuredTotalItems = featuredProjected.Length
+        let featuredTotalPages = if featuredTotalItems = 0 then 0 else 1
         writeTimelineHtml
             "featured/index.html"
             "/featured/"
             "Featured - Luis Quintanilla"
             "A curated set of featured writing and updates."
-            (TimelineViews.featuredTimelineView filters featuredProjected)
+            (TimelineViews.featuredTimelineView
+                filters
+                featuredTotalPages
+                featuredTotalItems
+                featuredProjected)
 
         let filterManifests =
             filters
