@@ -8,6 +8,7 @@
 open System
 open System.IO
 open System.Text.Json
+open System.Text.RegularExpressions
 open Navigation
 
 let mutable failures = 0
@@ -91,6 +92,20 @@ check
 check
     "generated Explore page exists"
     (File.Exists(Path.Join("_public", "explore", "index.html")))
+
+let homepage = File.ReadAllText(Path.Join("_public", "index.html"))
+let hasNamedFooterLink href label =
+    let pattern =
+        $"<a\\b(?=[^>]*\\brel=\"me\")(?=[^>]*\\bhref=\"{Regex.Escape(href)}\")(?=[^>]*\\baria-label=\"{Regex.Escape(label)}\")[^>]*>"
+    Regex.IsMatch(homepage, pattern, RegexOptions.IgnoreCase)
+
+for href, label in
+    [ "https://toot.lqdev.tech/@lqdev", "Mastodon"
+      "https://github.com/lqdev", "GitHub"
+      "https://twitter.com/ljquintanilla", "Twitter"
+      "https://www.linkedin.com/in/lquintanilla01/", "LinkedIn"
+      "mailto:lqdev@outlook.com", "Email" ] do
+    check $"footer {label} link has an accessible name" (hasNamedFooterLink href label)
 
 printfn ""
 if failures = 0 then

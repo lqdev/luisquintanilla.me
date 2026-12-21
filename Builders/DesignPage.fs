@@ -503,7 +503,12 @@ let private renderContrast palettes =
             h2 [_id "contrast-title"] [Text "Computed contrast matrix"]
             p [] [Text "These values are recomputed from the served token colors during page generation. Normal text uses 4.5:1. Focus and UI use 3:1."]
         ]
-        div [_class "design-table-scroll"] [
+        div [
+            _class "design-table-scroll"
+            attr "role" "region"
+            attr "aria-label" "Design contrast matrix"
+            attr "tabindex" "0"
+        ] [
             table [_class "design-contrast-table"] [
                 caption [] [Text "WCAG contrast ratios for every foreground role on background and surface colors"]
                 thead [] [

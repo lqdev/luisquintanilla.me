@@ -231,9 +231,43 @@ async function main() {
             ({ lightingValue, presentationValue }) => {
               document.documentElement.dataset.lighting = lightingValue;
               document.documentElement.dataset.presentation = presentationValue;
-              document.documentElement.dataset.theme = lightingValue === "night" ? "dark" : "light";
+              document.documentElement.dataset.mode = presentationValue;
+              document.documentElement.dataset.theme = lightingValue;
+              document.body.dataset.theme = lightingValue === "night" ? "dark" : "light";
             },
             { lightingValue: lighting, presentationValue: presentation },
+          );
+          const contrastRegion = page.getByRole("region", { name: "Design contrast matrix" });
+          assert(await contrastRegion.count() === 1, "Contrast matrix is not exposed as a named region");
+          assert(
+            await contrastRegion.getAttribute("tabindex") === "0",
+            "Contrast matrix is not keyboard focusable",
+          );
+          await contrastRegion.focus();
+          await page.keyboard.press("Tab");
+          await page.keyboard.press("Shift+Tab");
+          assert(
+            await contrastRegion.evaluate((node) => node === document.activeElement),
+            "Keyboard focus cannot return to the contrast matrix",
+          );
+          assert(
+            await contrastRegion.evaluate((node) => node.matches(":focus-visible")),
+            "Contrast matrix has no keyboard-visible focus state",
+          );
+          const focusIndicator = await contrastRegion.evaluate((node) => {
+            const style = getComputedStyle(node);
+            return {
+              color: style.outlineColor,
+              style: style.outlineStyle,
+              width: style.outlineWidth,
+            };
+          });
+          assert(
+            focusIndicator.style !== "none"
+              && focusIndicator.width !== "0px"
+              && focusIndicator.color !== "transparent"
+              && focusIndicator.color !== "rgba(0, 0, 0, 0)",
+            "Contrast matrix has no visible keyboard focus indicator",
           );
           const swatches = await page.locator(".design-swatch").evaluateAll((nodes) =>
             nodes.map((node) => ({
