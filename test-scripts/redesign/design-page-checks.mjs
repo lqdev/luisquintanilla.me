@@ -269,6 +269,43 @@ async function main() {
               && focusIndicator.color !== "rgba(0, 0, 0, 0)",
             "Contrast matrix has no visible keyboard focus indicator",
           );
+          const codeExample = page.locator(".design-type-mono pre code.hljs");
+          assert(await codeExample.count() === 1, "Highlighted code example is missing");
+          assert(
+            await codeExample.getAttribute("tabindex") === "0",
+            "Scrollable highlighted code is not keyboard focusable",
+          );
+          const codeOverflow = await codeExample.evaluate((node) => getComputedStyle(node).overflowX);
+          assert(
+            codeOverflow === "auto" || codeOverflow === "scroll",
+            `Highlighted code is not the horizontal scroll region (${codeOverflow})`,
+          );
+          await codeExample.focus();
+          await page.keyboard.press("Tab");
+          await page.keyboard.press("Shift+Tab");
+          assert(
+            await codeExample.evaluate((node) => node === document.activeElement),
+            "Keyboard focus cannot return to highlighted code",
+          );
+          assert(
+            await codeExample.evaluate((node) => node.matches(":focus-visible")),
+            "Highlighted code has no keyboard-visible focus state",
+          );
+          const codeFocusIndicator = await codeExample.evaluate((node) => {
+            const style = getComputedStyle(node);
+            return {
+              color: style.outlineColor,
+              style: style.outlineStyle,
+              width: style.outlineWidth,
+            };
+          });
+          assert(
+            codeFocusIndicator.style !== "none"
+              && codeFocusIndicator.width !== "0px"
+              && codeFocusIndicator.color !== "transparent"
+              && codeFocusIndicator.color !== "rgba(0, 0, 0, 0)",
+            "Highlighted code has no visible keyboard focus indicator",
+          );
           const swatches = await page.locator(".design-swatch").evaluateAll((nodes) =>
             nodes.map((node) => ({
               palette: node.closest("[data-palette]")?.getAttribute("data-palette"),
