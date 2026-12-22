@@ -1,0 +1,38 @@
+[
+  {
+    "path": "index.html",
+    "check": "authored-body",
+    "before": "237df52524c88f7971625487072179cc0acf5eceb62565583451ae3a292044bd",
+    "after": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "reason": "PR #3076 replaces homepage timeline full e-content bodies with deterministic p-summary excerpts; detail pages and feeds remain unchanged. This exact immediate-base pair was measured for the browse-preview change.",
+    "approved_by": "lqdev",
+    "ticket": "PR #3076"
+  },
+  {
+    "path": "index.html",
+    "check": "microformats",
+    "before": "56a9395241cce2969f2520372ab053a7afecff2375f74b2ebec474c8723b3e96",
+    "after": "5dc25458e4f6c1852a069c92711e015c2fb7e4dfa53f7772bf31043bdc0ceec8",
+    "reason": "PR #3076 changes homepage h-entry browse cards from full e-content to p-summary excerpts while retaining full e-content on detail pages. This exact immediate-base pair was measured for the browse-preview change.",
+    "approved_by": "lqdev",
+    "ticket": "PR #3076"
+  },
+  {
+    "path": "index.html",
+    "check": "references",
+    "before": "f244e0ccb52745621033a660f04692f058c734206f26822a8e6d0744092e19a5",
+    "after": "5a5b8a12a54d3de81f6b07566a6d510e5c94514f1fcd34d1df9f588f2419d192",
+    "reason": "PR #3076 adds browse-card links for homepage timeline items and their authored media. This exact immediate-base pair was measured for the browse-preview change.",
+    "approved_by": "lqdev",
+    "ticket": "PR #3076"
+  },
+  {
+    "path": "index.html",
+    "check": "visible-text",
+    "before": "e851ec6856466654d6d0a037e45051dbe4c7ceac89f38008c5bf20e8110096bf",
+    "after": "0a67eac98769997ac488a8ca3974d551809f50cee1a1d4b76d0a353e7e181a83",
+    "reason": "PR #3076 replaces full homepage timeline bodies with concise excerpts, browse labels, and item metadata. This exact immediate-base pair was measured for the browse-preview change.",
+    "approved_by": "lqdev",
+    "ticket": "PR #3076"
+  }
+]

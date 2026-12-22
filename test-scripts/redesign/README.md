@@ -28,11 +28,11 @@ the B0-to-candidate comparison as a report of drift. That report preserves failu
 but does not decide whether the candidate regressed. The gate for regressions compares the live PR
 base and candidate generated from the same content snapshot.
 
-The B0 report uses `exceptions.json`. The strict live-main control uses the separate
-`parent-exceptions.json` ledger only for PR #3074, where those approvals apply. Higher stack layers
-compare against their live PR base without reusing the parent ledger. Each entry applies to one
-exact path, check, and before/after hash pair. Unused entries and differences outside those pairs
-fail the comparison.
+The B0 report uses `exceptions.json`. In `validate-site-upgrade.yml`, the strict live-main control
+uses `parent-exceptions.json` only for PR #3074 and `pr05-parent-exceptions.json` only for PR #3076.
+Other pull requests compare against their live base without either ledger. Each entry applies to
+one exact path, check, and before/after hash pair. Unused entries and differences outside those
+pairs fail the comparison.
 
 `browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
 reports Chromium, Firefox, and WebKit independently. It checks the shared toolbar on each content

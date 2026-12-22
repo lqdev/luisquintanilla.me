@@ -386,6 +386,50 @@ class CompareTests(unittest.TestCase):
             [(item["path"], item["check"]) for item in report["failures"]],
         )
 
+    def test_pr05_parent_exception_ledger_is_exactly_scoped(self):
+        ledger_path = (
+            Path(__file__).resolve().parents[1] / "pr05-parent-exceptions.json"
+        )
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        keys = {
+            (item["path"], item["check"], item["before"], item["after"])
+            for item in ledger
+        }
+
+        self.assertEqual(
+            keys,
+            {
+                (
+                    "index.html",
+                    "authored-body",
+                    "237df52524c88f7971625487072179cc0acf5eceb62565583451ae3a292044bd",
+                    "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                ),
+                (
+                    "index.html",
+                    "microformats",
+                    "56a9395241cce2969f2520372ab053a7afecff2375f74b2ebec474c8723b3e96",
+                    "5dc25458e4f6c1852a069c92711e015c2fb7e4dfa53f7772bf31043bdc0ceec8",
+                ),
+                (
+                    "index.html",
+                    "references",
+                    "f244e0ccb52745621033a660f04692f058c734206f26822a8e6d0744092e19a5",
+                    "5a5b8a12a54d3de81f6b07566a6d510e5c94514f1fcd34d1df9f588f2419d192",
+                ),
+                (
+                    "index.html",
+                    "visible-text",
+                    "e851ec6856466654d6d0a037e45051dbe4c7ceac89f38008c5bf20e8110096bf",
+                    "0a67eac98769997ac488a8ca3974d551809f50cee1a1d4b76d0a353e7e181a83",
+                ),
+            },
+        )
+        self.assertEqual(len(ledger), 4)
+        self.assertTrue(all(item["approved_by"] == "lqdev" for item in ledger))
+        self.assertTrue(all(item["ticket"] == "PR #3076" for item in ledger))
+        self.assertTrue(all("browse-preview" in item["reason"] for item in ledger))
+
     def test_new_path_reported(self):
         (self.candidate / "design.html").write_text(HTML)
         self.assertEqual(self.run_compare()["new_paths"], ["design.html"])
