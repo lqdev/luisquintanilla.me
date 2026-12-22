@@ -692,6 +692,7 @@ let notePostView (title:string) (content:string) (date:string) (fileName:string)
 
 let responsePostView (contentType: string) (title:string) (content:string) (date:string) (fileName:string) (targetUrl:string) (tags: string array) (readingTimeMinutes: int option) (responseType: string) (rsvpStatus: string option) =
     let publishDate = DateTimeOffset.Parse(date)
+    let responseUrl = $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
     
     // Phase 6A: Choose appropriate icon and microformat class based on response type
     let (iconClass, iconColor, targetClass) =
@@ -759,7 +760,7 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
                 let permalink = $"/{contentType}/{Path.GetFileNameWithoutExtension(fileName)}/"
                 let microformatUrl =
                     if responseType = "bookmark" then
-                        $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
+                        responseUrl
                     else
                         permalink
                 contentActionsToolbar permalink microformatUrl
@@ -767,9 +768,8 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
                 webmentionForm
             ]
 
-            let respUrl = $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
             script [ _type "application/ld+json" ] [
-                rawText (StructuredData.responsePageJson "Responses" "/responses/" respUrl title (publishDate.ToString("yyyy-MM-dd")) tags responseType targetUrl)
+                rawText (StructuredData.responsePageJson "Responses" "/responses/" responseUrl title (publishDate.ToString("yyyy-MM-dd")) tags responseType targetUrl)
             ]
         ]
     ]

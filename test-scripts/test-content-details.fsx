@@ -2,6 +2,8 @@
 #r "../bin/Debug/net11.0/Giraffe.ViewEngine.dll"
 
 open System
+open System.Text.Json
+open System.Text.RegularExpressions
 open Domain
 open Giraffe.ViewEngine
 
@@ -39,6 +41,13 @@ let review cover fileName = {
 
 let render node =
     RenderView.AsString.xmlNode node
+
+let responseJsonLd (html: string) =
+    let matchResult =
+        Regex.Match(html, "<script type=\"application/ld\\+json\">(.*?)</script>", RegexOptions.Singleline)
+    if not matchResult.Success then
+        fail "expected response detail JSON-LD"
+    JsonDocument.Parse(matchResult.Groups[1].Value)
 
 let reviewWithCover =
     ContentViews.reviewPostView (review "https://cdn.example.test/cover.jpg" "review-with-cover")
@@ -97,7 +106,29 @@ assertContains "data-url=\"/bookmarks/bookmark-fixture/\"" bookmarkDetail
 assertContains "assets/images/qr/bookmarks/bookmark-fixture.svg" bookmarkDetail
 assertContains "class=\"u-url microformat-hidden\"" bookmarkDetail
 assertContains "href=\"/responses/bookmark-fixture/\"" bookmarkDetail
-assertContains "https://lqdev.me/responses/bookmark-fixture/" bookmarkDetail
+
+let assertBookmarkSchemaContract (html: string) =
+    use bookmarkSchema = responseJsonLd html
+    let bookmarkGraph = bookmarkSchema.RootElement.GetProperty("@graph").EnumerateArray() |> Seq.toArray
+    let bookmarkPosting =
+        bookmarkGraph
+        |> Array.find (fun node -> node.GetProperty("@type").GetString() = "SocialMediaPosting")
+    let bookmarkBreadcrumbs =
+        bookmarkGraph
+        |> Array.find (fun node -> node.GetProperty("@type").GetString() = "BreadcrumbList")
+        |> fun node -> node.GetProperty("itemListElement").EnumerateArray() |> Seq.toArray
+
+    if bookmarkPosting.GetProperty("@id").GetString() <> "https://lqdev.me/responses/bookmark-fixture/#socialmediaposting"
+       || bookmarkPosting.GetProperty("url").GetString() <> "https://lqdev.me/responses/bookmark-fixture/" then
+        fail "bookmark JSON-LD did not preserve the /responses/ schema identity"
+    if bookmarkBreadcrumbs.Length <> 3 then
+        fail "expected bookmark breadcrumb to contain Home, Responses, and the item"
+    if bookmarkBreadcrumbs[1].GetProperty("name").GetString() <> "Responses"
+       || bookmarkBreadcrumbs[1].GetProperty("item").GetString() <> "https://lqdev.me/responses/"
+       || bookmarkBreadcrumbs[2].GetProperty("item").GetString() <> "https://lqdev.me/responses/bookmark-fixture/" then
+        fail "bookmark JSON-LD breadcrumb did not preserve the /responses/ contract"
+
+assertBookmarkSchemaContract bookmarkDetail
 
 let selfOriginResponse =
     LayoutViews.responsePostView
