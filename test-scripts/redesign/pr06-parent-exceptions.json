@@ -1,0 +1,29 @@
+[
+  {
+    "path": "index.html",
+    "check": "microformats",
+    "before": "836db8a1c7b1a8bd374318ab6af07be6bc242721080eaae3728dcb3c49f10b55",
+    "after": "6c5ae519178b0bf8b2c7f736dde5fc91018bb8e0d967006387614d0e06405db1",
+    "reason": "PR #3077's intended homepage replaces the parent's 55-card feed with 20 chronological h-entry cards. This exact after-hash was present in the pre-fix PR06 output; the 20/100 change preserves the first-page IDs and h-feed.",
+    "approved_by": "Desert Observatory PR06 stack coordinator",
+    "ticket": "PR #3077 homepage chronology"
+  },
+  {
+    "path": "index.html",
+    "check": "references",
+    "before": "792a01928a8e8f8d39ba6e03ba0fdf2cc08da902c8d5c77b1f58770e1c023048",
+    "after": "97c72b5197425a4222ccabb7a0181c859d7f0c4b98377afdd396738ded3ffae9",
+    "reason": "PR #3077 adds Featured and static timeline paging references. The first-page Load older link remains /timeline/all/page/2/; this exact after-hash was present in the pre-fix PR06 output.",
+    "approved_by": "Desert Observatory PR06 stack coordinator",
+    "ticket": "PR #3077 homepage chronology"
+  },
+  {
+    "path": "index.html",
+    "check": "visible-text",
+    "before": "2b8d648b09962a4d5f9a68727ba03e90a0526c0a3bf5c356e1ebdc8be9b71629",
+    "after": "a8351815ede68757df7a56041e84e576a0d836ccb2d4bdd5254bc07b9acca059",
+    "reason": "PR #3077's intended homepage changes from the parent's 55 cards to 20 chronological cards with date headings and Featured. This exact after-hash was present in the pre-fix PR06 output.",
+    "approved_by": "Desert Observatory PR06 stack coordinator",
+    "ticket": "PR #3077 homepage chronology"
+  }
+]

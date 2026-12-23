@@ -30,10 +30,10 @@ but does not decide whether the candidate regressed. The gate for regressions co
 base and candidate generated from the same content snapshot.
 
 The B0 report uses `exceptions.json`. In `validate-site-upgrade.yml`, the strict live-main control
-uses `parent-exceptions.json` only for PR #3074 and `pr05-parent-exceptions.json` only for PR #3076.
-Other pull requests compare against their live base without either ledger. Each entry applies to
-one exact path, check, and before/after hash pair. Unused entries and differences outside those
-pairs fail the comparison.
+uses `parent-exceptions.json` only for PR #3074, `pr05-parent-exceptions.json` only for PR #3076,
+and `pr06-parent-exceptions.json` only for PR #3077. Other pull requests compare against their
+live base without a parent ledger. Each entry applies to one exact path, check, and before/after
+hash pair. Unused entries and differences outside those pairs fail the comparison.
 
 `browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
 reports Chromium, Firefox, and WebKit independently. It checks the shared toolbar on each content
