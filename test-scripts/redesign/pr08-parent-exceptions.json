@@ -2,8 +2,8 @@
   {
     "path": "assets/css/custom/ai-memex.css",
     "check": "bytes",
-    "before": "34d8db5ce245d1dfd537cc829e1d9df44af827888b3049f9505738f92f127aed",
-    "after": "fe2c28c26049c05ab74572ff027d30789abe7f78adff2fa5a5f586068e27f402",
+    "before": "e9e8adeb37a25db429190b1f249e1a7e09c9508d9268128d22c9c6a24044e01e",
+    "after": "4318491954e8a59c0537f1904c872060b524fe5da649c6ff701300348b81f8aa",
     "reason": "PR 08 restyles the AI Memex index, detail pages, and graph while retaining the existing data contract. Final owner exception review remains pending.",
     "approved_by": "Implementation scope only; owner review pending",
     "ticket": "PR 08 AI Memex presentation"
@@ -11,8 +11,8 @@
   {
     "path": "assets/js/memex-graph.js",
     "check": "bytes",
-    "before": "a6971bf04d8d86bc7dedbfb8717e03eb073ae5ff3c53cc7d9c1c46b2eadbc1dd",
-    "after": "4f0a0c626c9611af06c3fcf7260739769ea6cf8580d0a40cff52bfd958e15800",
+    "before": "937c321fe250fc846696d3181247df7efb7abc67ad8bd300619e97cfbf999e08",
+    "after": "2a55d0aeb194a727749262066a28e5e8389b68f8ccf264a23f2d60777cb1e3a6",
     "reason": "PR 08 adds graph selection and entry navigation; the Memex contract and browser gate cover data, routes, and interactions. Final owner exception review remains pending.",
     "approved_by": "Implementation scope only; owner review pending",
     "ticket": "PR 08 AI Memex presentation"
