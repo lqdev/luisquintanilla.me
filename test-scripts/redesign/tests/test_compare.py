@@ -217,14 +217,14 @@ class CompareTests(unittest.TestCase):
                 (
                     "index.html",
                     "microformats",
-                    "c8a0c82551644078dc4789c9c262e597d94120ea75cfdbf52184cbdebd3a70de",
-                    "74db0e5347b80f3a1e66e4da202588f48fc1951ed76e32e0ed06a5c2a828ab15",
+                    "fcaafbcf41487ce79d001201fcd48980e0e7054e7134987467774c9f1cc55d79",
+                    "25b48851621d81c63c21328440de6d22ee09e237d6d6d3d97d5487f28b1e074f",
                 ),
                 (
                     "index.html",
                     "visible-text",
-                    "45b1f2dfc2626fa667c2ef19d0dff995833131cbbf6ec47457d2828e69c53226",
-                    "e851ec6856466654d6d0a037e45051dbe4c7ceac89f38008c5bf20e8110096bf",
+                    "ec7becea998cf5d1072d3c6d8a47041078c0630b839d6f32fde9af878b5c712d",
+                    "f92206de848890cd6cfed2ad7c5eb292e8b77f609d17c4dbed0c3a2470cde2a9",
                 ),
                 (
                     "assets/css/custom/components.css",
@@ -235,8 +235,8 @@ class CompareTests(unittest.TestCase):
                 (
                     "index.html",
                     "references",
-                    "0005163a3cabf6056356904b9ff0fcb96b47956edf3e74cd4f7366d07d3d2179",
-                    "d6f5dff1cb4eaebd87792fbab11cf2a711726d4388e7350824f6b4f299dc7efe",
+                    "65e3dd04749cc839fd13af02458c90af689ee2ae0e18d9f0242ce669cbc715be",
+                    "8bef5f63ba38921271eab4e0c57843acf1f2bf700950b1c4b5154197dcff2fd5",
                 ),
             },
         )

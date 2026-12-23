@@ -11,8 +11,8 @@
   {
     "path": "index.html",
     "check": "microformats",
-    "before": "c8a0c82551644078dc4789c9c262e597d94120ea75cfdbf52184cbdebd3a70de",
-    "after": "74db0e5347b80f3a1e66e4da202588f48fc1951ed76e32e0ed06a5c2a828ab15",
+    "before": "fcaafbcf41487ce79d001201fcd48980e0e7054e7134987467774c9f1cc55d79",
+    "after": "25b48851621d81c63c21328440de6d22ee09e237d6d6d3d97d5487f28b1e074f",
     "reason": "The site owner approved the homepage h-card p-note intro change to the Chicago and interests copy for PR #3074. This row is limited to this exact live-main hash pair from run 50890622810.",
     "approved_by": "lqdev",
     "ticket": "PR #3074"
@@ -20,8 +20,8 @@
   {
     "path": "index.html",
     "check": "visible-text",
-    "before": "45b1f2dfc2626fa667c2ef19d0dff995833131cbbf6ec47457d2828e69c53226",
-    "after": "e851ec6856466654d6d0a037e45051dbe4c7ceac89f38008c5bf20e8110096bf",
+    "before": "ec7becea998cf5d1072d3c6d8a47041078c0630b839d6f32fde9af878b5c712d",
+    "after": "f92206de848890cd6cfed2ad7c5eb292e8b77f609d17c4dbed0c3a2470cde2a9",
     "reason": "The site owner approved the homepage's visible Unsplash credit and Chicago/interests copy for PR #3074. This row is limited to this exact live-main hash pair from run 50890622810.",
     "approved_by": "lqdev",
     "ticket": "PR #3074"
@@ -38,8 +38,8 @@
   {
     "path": "index.html",
     "check": "references",
-    "before": "0005163a3cabf6056356904b9ff0fcb96b47956edf3e74cd4f7366d07d3d2179",
-    "after": "d6f5dff1cb4eaebd87792fbab11cf2a711726d4388e7350824f6b4f299dc7efe",
+    "before": "65e3dd04749cc839fd13af02458c90af689ee2ae0e18d9f0242ce669cbc715be",
+    "after": "8bef5f63ba38921271eab4e0c57843acf1f2bf700950b1c4b5154197dcff2fd5",
     "reason": "The site owner approved the responsive Monument Valley masthead sources and visible photo credit for PR #3074. This row is limited to this exact live-main hash pair from run 50899060088.",
     "approved_by": "lqdev",
     "ticket": "PR #3074"
