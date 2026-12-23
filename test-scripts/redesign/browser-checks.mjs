@@ -5,6 +5,7 @@ import http from "node:http";
 import path from "node:path";
 import { chromium, firefox, webkit } from "playwright";
 import { summarizeBrowserResults } from "./browser-report.mjs";
+import { runPostActionChecks } from "./post-actions-checks.mjs";
 
 const engines = { chromium, firefox, webkit };
 const viewports = [
@@ -542,6 +543,27 @@ async function main() {
           }
           await noJsContext.close();
         }
+
+        try {
+          await runPostActionChecks({
+            browser,
+            engine: engineName,
+            serverOrigin: candidateServer.origin,
+            candidateRoot: path.resolve(args.candidate),
+            homeRoute: config.routes.home,
+            out: path.join(out, `post-actions-${engineName}`),
+            addResult,
+          });
+        } catch (error) {
+          addResult({
+            site: "candidate",
+            engine: engineName,
+            viewport: "interaction",
+            check: "post-action-suite",
+            status: "FAIL",
+            error: String(error),
+          });
+        }
       } finally {
         await browser.close();
       }
@@ -562,7 +584,7 @@ async function main() {
     baseline_sha: config.baseline_sha,
     results,
     scope:
-      "Static B0 smoke plus candidate profile presentation: routes, viewports, engines, no-JS, themes, and keyboard. Hosting, accessibility, performance, QR decoding, PWA, and interaction depth require later gates.",
+      "Static B0 smoke plus candidate profile presentation, shared post-action interactions, and offline QR decoding. Hosting, accessibility, performance, physical QR scans, and PWA behavior require later gates.",
   };
   await fs.writeFile(
     path.join(out, "report.json"),

@@ -28,11 +28,16 @@ the B0-to-candidate comparison as a report of drift. That report preserves failu
 but does not decide whether the candidate regressed. The gate for regressions compares the live PR
 base and candidate generated from the same content snapshot.
 
-The B0 report uses `exceptions.json`; the strict live-main control uses the separate
-`parent-exceptions.json` ledger. Each entry applies to one exact path, check, and before/after hash
-pair. Unused entries and differences outside those pairs fail the comparison.
+The B0 report uses `exceptions.json`. The strict live-main control uses the separate
+`parent-exceptions.json` ledger only for PR #3074, where those approvals apply. Higher stack layers
+compare against their live PR base without reusing the parent ledger. Each entry applies to one
+exact path, check, and before/after hash pair. Unused entries and differences outside those pairs
+fail the comparison.
 
 `browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
-reports Chromium, Firefox, and WebKit independently. A missing browser is `NOT RUN`, never a pass.
-Azure route headers/content negotiation, physical QR scans, screen-reader behavior, performance,
-and offline PWA behavior remain separate staged release gates.
+reports Chromium, Firefox, and WebKit independently. It checks the shared toolbar on each content
+type, delegated Copy and Share behavior, exact mocked Webmention requests, dynamic timeline cards,
+native no-JavaScript QR disclosure and download, and offline QR decoding at 160, 240, 320, and 740
+pixels. Chromium also decodes every generated per-page QR. A missing browser is `NOT RUN`, never a
+pass. Azure route headers/content negotiation, physical QR scans, screen-reader behavior,
+performance, and offline PWA behavior remain separate staged release gates.
