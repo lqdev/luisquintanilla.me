@@ -392,7 +392,7 @@ jobs:
           elif [[ "$PULL_REQUEST_NUMBER" == "3076" ]]; then
             parent_exception_args=(--exceptions test-scripts/redesign/pr05-parent-exceptions.json)
           elif [[ "$PULL_REQUEST_NUMBER" == "3079" ]]; then
-            parent_exception_args=(--exceptions test-scripts/redesign/parent-exceptions.json)
+            parent_exception_args=(--exceptions test-scripts/redesign/pr08-parent-exceptions.json)
           fi
           python test-scripts/redesign/compare.py \
             --baseline ../parent/_public \

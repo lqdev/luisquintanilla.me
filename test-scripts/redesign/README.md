@@ -36,11 +36,12 @@ the B0-to-candidate comparison as a report of drift. That report preserves failu
 but does not decide whether the candidate regressed. The gate for regressions compares the live PR
 base and candidate generated from the same content snapshot.
 
-The B0 report uses `exceptions.json`. In `validate-site-upgrade.yml`, the strict live-main control
-uses `parent-exceptions.json` only for PR #3074, `pr05-parent-exceptions.json` only for PR #3076,
-and `pr06-parent-exceptions.json` only for PR #3077. Other pull requests compare against their
-live base without a parent ledger. Each entry applies to one exact path, check, and before/after
-hash pair. Unused entries and differences outside those pairs fail the comparison.
+The B0 report uses `exceptions.json`. In `validate-site-upgrade.yml`, the strict live-parent
+comparison selects a dedicated ledger only for PR #3074 (`parent-exceptions.json`), PR #3076
+(`pr05-parent-exceptions.json`), PR #3077 (`pr06-parent-exceptions.json`), and PR #3079
+(`pr08-parent-exceptions.json`). Other pull requests compare against their live base without a
+parent ledger. Each entry applies to one exact path, check, and before/after hash pair. Unused
+entries and differences outside those pairs fail the comparison.
 
 `test-content-details.fsx` covers renderer edge cases that the real site does not currently
 contain, including reviews with and without covers, self-origin response targets, and separate
@@ -52,10 +53,10 @@ one Respond action/target and one Webmention form on album and playlist details,
 grids, multi-asset media galleries, authored code, tables, and custom media blocks.
 
 The workflow builds the exact PR parent once and compares it with the candidate separately from
-the exception-free B0 self-check and the cumulative B0 comparison. The parent comparison uses
-`parent-exceptions.json`; the cumulative B0 comparison uses `exceptions.json`. Keep these ledgers
-separate because their fingerprints come from different baselines, and include only exact,
-reviewed changes from the current PR in the parent ledger. CI allowances document implementation
+the exception-free B0 self-check and the cumulative B0 comparison. The parent comparison uses only
+the ledger selected for that PR; the cumulative B0 comparison uses `exceptions.json`. Keep these
+ledgers separate because their fingerprints come from different baselines, and include only exact,
+reviewed changes from the current PR in its parent ledger. CI allowances document implementation
 scope; they do not replace Luis's final exception review. The workflow records the baseline, parent,
 candidate checkout and source-tree hashes, generated-output hashes, and tool versions in the
 redesign evidence artifact.

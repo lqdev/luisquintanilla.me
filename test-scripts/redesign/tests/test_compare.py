@@ -443,6 +443,38 @@ class CompareTests(unittest.TestCase):
         self.assertTrue(all(item["ticket"] == "PR #3074" for item in ledger))
         self.assertTrue(all(item["reason"].strip() for item in ledger))
 
+    def test_pr08_parent_exception_ledger_is_exactly_scoped(self):
+        ledger_path = Path(__file__).resolve().parents[1] / "pr08-parent-exceptions.json"
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(
+            {(item["path"], item["check"]) for item in ledger},
+            {
+                ("assets/css/custom/ai-memex.css", "bytes"),
+                ("assets/js/memex-graph.js", "bytes"),
+                ("resources/ai-memex/graph/index.html", "references"),
+                ("resources/ai-memex/graph/index.html", "visible-text"),
+                ("resources/ai-memex/index.html", "visible-text"),
+            },
+        )
+        self.assertEqual(len(ledger), 5)
+        self.assertTrue(
+            all(
+                item["approved_by"] == "Implementation scope only; owner review pending"
+                for item in ledger
+            )
+        )
+        self.assertTrue(
+            all(item["ticket"] == "PR 08 AI Memex presentation" for item in ledger)
+        )
+        self.assertTrue(
+            all(
+                len(item["before"]) == len(item["after"]) == 64
+                and item["before"] != item["after"]
+                for item in ledger
+            )
+        )
+
     def test_parent_exception_ledger_accepts_only_listed_deltas(self):
         ledger_path = Path(__file__).resolve().parents[1] / "parent-exceptions.json"
         ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
