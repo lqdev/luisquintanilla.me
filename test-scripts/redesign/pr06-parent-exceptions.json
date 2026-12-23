@@ -11,9 +11,9 @@
   {
     "path": "index.html",
     "check": "references",
-    "before": "792a01928a8e8f8d39ba6e03ba0fdf2cc08da902c8d5c77b1f58770e1c023048",
-    "after": "97c72b5197425a4222ccabb7a0181c859d7f0c4b98377afdd396738ded3ffae9",
-    "reason": "PR #3077 adds Featured and static timeline paging references. The first-page Load older link remains /timeline/all/page/2/; this exact after-hash was present in the pre-fix PR06 output.",
+    "before": "7ba87a0e7eafeb2eed32cc4f7c704da573a5feb697e2a358a24ea94038f9c764",
+    "after": "37a55931ff4c6e6b33aa2243f591073df7a372aefee706c08b96f04724c39ec1",
+    "reason": "These exact parent and candidate hashes were measured in PR #3077 CI run 51453979228. The candidate sample reflects the intended 20-item chronological homepage, Featured link, and static pager references; timeline checks enforce full item and route coverage.",
     "approved_by": "Desert Observatory PR06 stack coordinator",
     "ticket": "PR #3077 homepage chronology"
   },

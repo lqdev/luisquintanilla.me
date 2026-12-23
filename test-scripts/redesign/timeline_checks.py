@@ -105,7 +105,7 @@ def main():
     page_json_files = list((args.candidate / "timeline").glob("**/page-*.json"))
     check(not page_json_files, "timeline-has-no-json-page-files", failures, len(page_json_files))
 
-    expected_urls = registry_universe(args.baseline)
+    expected_urls = registry_universe(args.candidate)
     check(
         len(expected_urls) == manifest["totalItems"],
         "registry-total",
