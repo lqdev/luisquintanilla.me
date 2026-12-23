@@ -14,7 +14,10 @@ let AllFilter = "all"
 let FeaturedFilter = "featured"
 
 [<Literal>]
-let PageSize = 20
+let InitialPageSize = 20
+
+[<Literal>]
+let PageSize = 100
 
 type TimelineFilterDefinition =
     { Key: string
@@ -43,6 +46,7 @@ type TimelineManifestFilter =
 
 type TimelineManifest =
     { version: int
+      initialPageSize: int
       pageSize: int
       totalItems: int
       filters: TimelineManifestFilter array }
@@ -238,14 +242,20 @@ let itemsForFilter (filter: string) (items: UnifiedFeedItem list) : UnifiedFeedI
     | _ -> items |> List.filter (fun item -> filterKey item.ContentType = filter)
 
 let pagesForFilter (filter: string) (items: UnifiedFeedItem list) : TimelinePage list =
-    itemsForFilter filter items
-    |> List.chunkBySize PageSize
+    let filteredItems = itemsForFilter filter items
+    let totalItems = filteredItems.Length
+    let firstPageItems, olderItems =
+        filteredItems
+        |> List.splitAt (min InitialPageSize totalItems)
+
+    firstPageItems :: (olderItems |> List.chunkBySize PageSize)
     |> List.mapi (fun index pageItems ->
-        let totalItems = List.length (itemsForFilter filter items)
         { Filter = filter
           Page = index + 1
           TotalItems = totalItems
-          TotalPages = (totalItems + PageSize - 1) / PageSize
+          TotalPages =
+            1
+            + ((max 0 (totalItems - InitialPageSize) + PageSize - 1) / PageSize)
           Items = pageItems })
 
 let timelineItemId (canonical: string) =

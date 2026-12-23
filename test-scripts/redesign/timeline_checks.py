@@ -90,10 +90,13 @@ def main():
     filters = {item["key"]: item for item in manifest["filters"]}
 
     check(
-        manifest["pageSize"] == 20,
-        "first-page-size",
+        manifest.get("initialPageSize") == 20 and manifest["pageSize"] == 100,
+        "initial-and-older-page-sizes",
         failures,
-        manifest["pageSize"],
+        {
+            "initialPageSize": manifest.get("initialPageSize"),
+            "pageSize": manifest["pageSize"],
+        },
     )
     check("all" in filters and "featured" in filters, "required-filters", failures)
 
@@ -134,6 +137,15 @@ def main():
 
         entries = []
         previous_last_date = None
+        expected_total_pages = 1 + (
+            max(0, filter_manifest["totalItems"] - 20) + 99
+        ) // 100
+        check(
+            filter_manifest["totalPages"] == expected_total_pages,
+            f"{filter_key}-total-pages",
+            failures,
+            {"actual": filter_manifest["totalPages"], "expected": expected_total_pages},
+        )
         for index in range(1, filter_manifest["totalPages"] + 1):
             html_path = static_page(
                 args.candidate,
@@ -171,7 +183,7 @@ def main():
                 failures,
             )
             check(
-                page["pageSize"] == 20,
+                page["pageSize"] == (20 if index == 1 else 100),
                 f"{filter_key}-{index}-size-contract",
                 failures,
             )
@@ -181,9 +193,10 @@ def main():
                 f"{filter_key}-{index}-totals",
                 failures,
             )
+            items_before_page = 0 if index == 1 else 20 + ((index - 2) * 100)
             expected_length = min(
-                20,
-                max(0, page["totalItems"] - ((index - 1) * 20)),
+                20 if index == 1 else 100,
+                max(0, page["totalItems"] - items_before_page),
             )
             check(
                 len(cards) == expected_length,

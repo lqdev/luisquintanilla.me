@@ -292,7 +292,9 @@ let timelinePageView
         attr "data-timeline-mode" "paged"
         attr "data-filter" activeFilter
         attr "data-page" (string page)
-        attr "data-page-size" (string TimelineData.PageSize)
+        attr
+            "data-page-size"
+            (string (if page = 1 then TimelineData.InitialPageSize else TimelineData.PageSize))
         attr "data-total-pages" (string totalPages)
         attr "data-total-items" (string totalItems)
     ] [

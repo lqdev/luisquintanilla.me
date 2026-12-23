@@ -3,6 +3,8 @@
 
     const FILTER_PARAMETER = "filter";
     const EMPTY_STATE = "No entries found.";
+    const INITIAL_PAGE_SIZE = 20;
+    const OLDER_PAGE_SIZE = 100;
 
     function escapeHtml(value) {
         return String(value)
@@ -337,9 +339,17 @@
                         };
                     }),
             };
+            const itemsBeforePage = page === 1
+                ? 0
+                : INITIAL_PAGE_SIZE + ((page - 2) * OLDER_PAGE_SIZE);
+            const expectedPageSize = page === 1
+                ? INITIAL_PAGE_SIZE
+                : OLDER_PAGE_SIZE;
+            const expectedTotalPages =
+                1 + Math.ceil(Math.max(0, data.totalItems - INITIAL_PAGE_SIZE) / OLDER_PAGE_SIZE);
             const expectedItems = Math.min(
-                data.pageSize,
-                Math.max(0, data.totalItems - ((page - 1) * data.pageSize)),
+                expectedPageSize,
+                Math.max(0, data.totalItems - itemsBeforePage),
             );
             if (
                 data.filter !== filter
@@ -350,7 +360,8 @@
                 || data.totalItems < 0
                 || !Number.isInteger(data.totalPages)
                 || data.totalPages < 1
-                || data.totalPages !== Math.ceil(data.totalItems / data.pageSize)
+                || data.pageSize !== expectedPageSize
+                || data.totalPages !== expectedTotalPages
                 || data.page > data.totalPages
                 || data.items.length !== expectedItems
             ) {

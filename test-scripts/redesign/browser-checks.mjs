@@ -279,13 +279,19 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
         ),
     );
 
+    await page.locator('.filter-btn[data-filter="all"]').click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-timeline-mode="paged"]')?.dataset.filter === "all" &&
+        document.querySelectorAll("#initialContent .content-card").length === 20,
+    );
     await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 40);
+    await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 120);
     await page.waitForTimeout(500);
     await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     assert(
-      (await page.locator(".content-card").count()) === 40,
+      (await page.locator(".content-card").count()) === 120,
       "Intersection loading appended more than one automatic batch",
     );
 
@@ -305,7 +311,7 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
     await page.locator("#loadMoreBtn").click();
     await page.waitForFunction(
       (count) => document.querySelectorAll(".content-card").length === count,
-      40 + expectedPageIds.length,
+      120 + expectedPageIds.length,
     );
     const progressiveAfter = await page
       .locator("#progressiveContent .content-card")
@@ -338,7 +344,7 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
       document.querySelector(".content-card")?.dataset.filterKey === "notes",
     );
     await page.goBack();
-    await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 60);
+    await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 220);
     await page.waitForTimeout(700);
     assert(
       await page.evaluate((saved) => {
@@ -355,9 +361,22 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
       document.querySelector(".content-card")?.dataset.filterKey === "notes",
     );
     for (let attempt = 0; attempt < 3; attempt += 1) {
+      const previousCount = await page.locator(".content-card").count();
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await page.waitForTimeout(250);
+      try {
+        await page.waitForFunction(
+          (count) => document.querySelectorAll(".content-card").length > count,
+          previousCount,
+          { timeout: 2000 },
+        );
+      } catch (error) {
+        if (error.name !== "TimeoutError") throw error;
+        const loadError = await page.locator("#timelineLoadStatus").textContent();
+        assert(!loadError.trim(), `Automatic timeline loading failed: ${loadError}`);
+        break;
+      }
     }
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     assert(
       await page.evaluate(
         () =>
@@ -412,7 +431,7 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
       window.location.pathname === "/timeline/all/page/3/",
     staticPageFirstId);
     await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 40);
+    await page.waitForFunction(() => document.querySelectorAll(".content-card").length === 200);
     assert(
       (await page.locator(
         `.timeline-date-group[data-date-key="${boundaryDate}"]`,
@@ -834,8 +853,8 @@ async function main() {
               }
               await loadOlder.click();
               await noJsPage.waitForLoadState("load");
-              if ((await noJsPage.locator(".content-card").count()) !== 20) {
-                throw new Error("No-JS older page did not render 20 items");
+              if ((await noJsPage.locator(".content-card").count()) !== 100) {
+                throw new Error("No-JS older page did not render 100 items");
               }
               await noJsPage.locator('.filter-btn[data-filter="featured"]').click();
               await noJsPage.waitForLoadState("load");

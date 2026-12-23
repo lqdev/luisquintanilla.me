@@ -83,18 +83,19 @@ check
     (TimelineData.filterKey ContentTypes.Bookmark = ContentTypes.Bookmarks)
 
 let universe =
-    [ 0 .. 44 ]
+    [ 0 .. 224 ]
     |> List.map (fun index ->
         item
             $"Item {index:D2}"
             $"https://lqdev.me/notes/item-{index:D2}/"
-            $"2026-01-{45 - index:D2} 12:00 -05:00"
+            "2026-01-02 12:00 -05:00"
             ContentTypes.Notes)
 
 let pages = TimelineData.pagesForFilter ContentTypes.Notes universe
 
-check "first two pages contain exactly 20 entries" (pages.[0].Items.Length = 20 && pages.[1].Items.Length = 20)
-check "last page contains the remainder" (pages.[2].Items.Length = 5)
+check
+    "initial page stays at 20 while older pages contain up to 100 entries"
+    (pages |> List.map (fun page -> page.Items.Length) = [ 20; 100; 100; 5 ])
 check
     "page union contains every canonical URL exactly once"
     (pages

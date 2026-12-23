@@ -127,8 +127,8 @@ Problems: bold-label bullets, an unbacked claim ("without performance issues"), 
 Rewritten:
 
 ```text
-The home page shows 20 entries. Older entries come from paginated HTML pages, so the browser does
-not need a separate JSON copy of every page.
+The home page shows 20 entries. Older entries come from paginated HTML pages of up to 100 entries,
+so the browser does not need a separate JSON copy of every page.
 ```
 
 ## Review steps for any page you write or edit

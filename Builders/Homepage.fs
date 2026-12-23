@@ -184,7 +184,8 @@ module HomepageBuilder
                     if filter.Key = TimelineData.FeaturedFilter then
                         if totalItems = 0 then 0 else 1
                     else
-                        (totalItems + TimelineData.PageSize - 1) / TimelineData.PageSize
+                        TimelineData.pagesForFilter filter.Key chronologicalItems
+                        |> List.length
 
                 let manifestFilter: TimelineData.TimelineManifestFilter =
                     { key = filter.Key
@@ -201,6 +202,7 @@ module HomepageBuilder
 
         let manifest: TimelineData.TimelineManifest =
             { version = 1
+              initialPageSize = TimelineData.InitialPageSize
               pageSize = TimelineData.PageSize
               totalItems = chronologicalItems.Length
               filters = filterManifests }
