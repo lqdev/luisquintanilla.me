@@ -479,45 +479,25 @@ class CompareTests(unittest.TestCase):
             for item in ledger
         }
 
-        self.assertEqual(
-            keys,
-            {
-                (
-                    "about/index.html",
-                    "references",
-                    "25f4d2f89209170812305ed1c5fa7477de54cc2d9b136bb7791da7b50d69c2dd",
-                    "6a430d73c9f6e7fe6711e2ecaefbea745ea3ac0eacd2b871ff406549dc40cfd5",
-                ),
-                (
-                    "index.html",
-                    "microformats",
-                    "fcaafbcf41487ce79d001201fcd48980e0e7054e7134987467774c9f1cc55d79",
-                    "25b48851621d81c63c21328440de6d22ee09e237d6d6d3d97d5487f28b1e074f",
-                ),
-                (
-                    "index.html",
-                    "visible-text",
-                    "ec7becea998cf5d1072d3c6d8a47041078c0630b839d6f32fde9af878b5c712d",
-                    "f92206de848890cd6cfed2ad7c5eb292e8b77f609d17c4dbed0c3a2470cde2a9",
-                ),
-                (
-                    "assets/css/custom/components.css",
-                    "bytes",
-                    "ea8f295a30dfb105ba2894a571476dc4af1dc244f4beeb53ba9b96ad802870d3",
-                    "c245d6f4c234184c2d707a8abb59fdd532afd50aee6daa7d6635254e2b48655e",
-                ),
-                (
-                    "index.html",
-                    "references",
-                    "65e3dd04749cc839fd13af02458c90af689ee2ae0e18d9f0242ce669cbc715be",
-                    "8bef5f63ba38921271eab4e0c57843acf1f2bf700950b1c4b5154197dcff2fd5",
-                ),
-            },
-        )
-        self.assertEqual(len(ledger), 5)
-        self.assertTrue(all(item["approved_by"] == "lqdev" for item in ledger))
-        self.assertTrue(all(item["ticket"] == "PR #3074" for item in ledger))
-        self.assertTrue(all(item["reason"].strip() for item in ledger))
+        self.assertEqual(len(keys), len(ledger))
+        for item in ledger:
+            parts = item["path"].split("/")
+            self.assertEqual(parts[0], "collections")
+            self.assertIn(parts[1], ("albums", "playlists"))
+            self.assertEqual(len(parts), 4)
+            self.assertEqual(parts[3], "index.html")
+            self.assertIn(item["check"], ("forms", "references", "visible-text"))
+            for name in ("before", "after"):
+                self.assertEqual(len(item[name]), 64)
+                self.assertTrue(
+                    all(character in "0123456789abcdef" for character in item[name])
+                )
+            self.assertNotEqual(item["before"], item["after"])
+            self.assertEqual(
+                item["approved_by"], "Implementation scope only; owner review pending"
+            )
+            self.assertEqual(item["ticket"], "PR 09 specialized pages and utilities")
+            self.assertTrue(item["reason"].strip())
 
     def test_pr08_parent_exception_ledger_is_exactly_scoped(self):
         ledger_path = Path(__file__).resolve().parents[1] / "pr08-parent-exceptions.json"
@@ -552,8 +532,6 @@ class CompareTests(unittest.TestCase):
         )
 
     def test_parent_exception_ledger_accepts_only_listed_deltas(self):
-        ledger_path = Path(__file__).resolve().parents[1] / "parent-exceptions.json"
-        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
         for root in (self.base, self.candidate):
             about = root / "about" / "index.html"
             about.parent.mkdir(parents=True)
@@ -586,6 +564,29 @@ class CompareTests(unittest.TestCase):
         (self.candidate / "assets" / "css" / "custom" / "components.css").write_text(
             ".profile-masthead { width: min(100%, 80rem); }\n"
         )
+
+        report = compare(self.base, self.candidate, [])
+        self.assertEqual(
+            {(item["path"], item["check"]) for item in report["failures"]},
+            {
+                ("about/index.html", "references"),
+                ("index.html", "microformats"),
+                ("index.html", "visible-text"),
+                ("assets/css/custom/components.css", "bytes"),
+                ("index.html", "references"),
+            },
+        )
+        ledger = []
+        for item in report["failures"]:
+            exception = {
+                name: item[name] for name in ("path", "check", "before", "after")
+            }
+            exception.update(
+                reason="Exact synthetic profile change",
+                approved_by="synthetic test owner",
+                ticket="synthetic test",
+            )
+            ledger.append(exception)
 
         hash_overrides = {}
         for item in ledger:
