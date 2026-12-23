@@ -97,7 +97,8 @@ let private extractReviewItemType (content: string) =
 //     (selectors prefixed with `details.avatar-flip`).
 //   - The card visually morphs from circle (front, avatar) to rounded-square
 //     (back, QR) during the flip, which gives the QR its natural square real
-//     estate and avoids clipping the corner finder patterns.
+//     estate and avoids clipping the corner finder patterns. The visible front
+//     face uses the original /avatar.png image in a compact, fixed-size box.
 //
 // Accessibility:
 //   - Native `<details>`/`<summary>` provides `aria-expanded` automatically,
@@ -133,11 +134,11 @@ let avatarFlipCard (altText: string) (flipUrl: string) (ariaLabel: string) (dest
             div [ _class "avatar-flip-inner" ] [
                 // Front face: the avatar image
                 div [ _class "avatar-flip-front" ] [
-                    img [ _src Constants.Avatar.displayPath
+                    img [ _src ("/" + Constants.Avatar.sourceFileName)
                           _alt altText
                           _class "rounded-circle avatar-flip-image u-photo"
-                          _height "150"
-                          _width "150" ]
+                          _height "96"
+                          _width "96" ]
                 ]
                 // Back face: pre-rendered QR code. Decorative `aria-hidden`
                 // because the QR is described by the summary's aria-label and
@@ -168,10 +169,58 @@ let timelineHomeViewStratified (initialItems: UnifiedFeeds.UnifiedFeedItem array
     
     div [ _class "h-feed unified-timeline" ] [
         // Header with personal intro and content filters
-        header [ _class "timeline-header text-center p-4 h-card" ] [
-            div [ _class "avatar-section mb-3" ] [
+        header [ _class "timeline-header profile-masthead text-center h-card" ] [
+            figure [ _class "profile-masthead-banner" ] [
+                tag "picture" [] [
+                    tag "source" [
+                        _type "image/avif"
+                        attr "media" "(min-width: 768px)"
+                        attr "srcset" "/assets/images/redesign/monument-valley-desktop-480.avif 480w, /assets/images/redesign/monument-valley-desktop-960.avif 960w, /assets/images/redesign/monument-valley-desktop-1440.avif 1440w, /assets/images/redesign/monument-valley-desktop-1920.avif 1920w"
+                        attr "sizes" "(min-width: 1200px) 800px, (min-width: 768px) 720px, 100vw"
+                    ] []
+                    tag "source" [
+                        _type "image/webp"
+                        attr "media" "(min-width: 768px)"
+                        attr "srcset" "/assets/images/redesign/monument-valley-desktop-480.webp 480w, /assets/images/redesign/monument-valley-desktop-960.webp 960w, /assets/images/redesign/monument-valley-desktop-1440.webp 1440w, /assets/images/redesign/monument-valley-desktop-1920.webp 1920w"
+                        attr "sizes" "(min-width: 1200px) 800px, (min-width: 768px) 720px, 100vw"
+                    ] []
+                    tag "source" [
+                        _type "image/jpeg"
+                        attr "media" "(min-width: 768px)"
+                        attr "srcset" "/assets/images/redesign/monument-valley-desktop-480.jpg 480w, /assets/images/redesign/monument-valley-desktop-960.jpg 960w, /assets/images/redesign/monument-valley-desktop-1440.jpg 1440w, /assets/images/redesign/monument-valley-desktop-1920.jpg 1920w"
+                        attr "sizes" "(min-width: 1200px) 800px, (min-width: 768px) 720px, 100vw"
+                    ] []
+                    tag "source" [
+                        _type "image/avif"
+                        attr "srcset" "/assets/images/redesign/monument-valley-mobile-480.avif 480w, /assets/images/redesign/monument-valley-mobile-960.avif 960w, /assets/images/redesign/monument-valley-mobile-1440.avif 1440w"
+                        attr "sizes" "100vw"
+                    ] []
+                    tag "source" [
+                        _type "image/webp"
+                        attr "srcset" "/assets/images/redesign/monument-valley-mobile-480.webp 480w, /assets/images/redesign/monument-valley-mobile-960.webp 960w, /assets/images/redesign/monument-valley-mobile-1440.webp 1440w"
+                        attr "sizes" "100vw"
+                    ] []
+                    img [
+                        _src "/assets/images/redesign/monument-valley-mobile-480.jpg"
+                        attr "srcset" "/assets/images/redesign/monument-valley-mobile-480.jpg 480w, /assets/images/redesign/monument-valley-mobile-960.jpg 960w, /assets/images/redesign/monument-valley-mobile-1440.jpg 1440w"
+                        attr "sizes" "100vw"
+                        _alt "Starry night sky over the buttes in Monument Valley"
+                        _class "profile-masthead-image"
+                        _width "480"
+                        _height "180"
+                        attr "loading" "eager"
+                    ]
+                ]
+                figcaption [ _class "profile-masthead-caption" ] [
+                    a [
+                        _class "profile-masthead-credit"
+                        _href "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA"
+                    ] [ Text "Photo by Joseph Corl on Unsplash" ]
+                ]
+            ]
+            div [ _class "avatar-section profile-masthead-identity" ] [
                 avatarFlipCard "Luis Quintanilla Avatar Image" "/" "Show QR code for homepage" "Luis Quintanilla's homepage"
-                div [ _class "mt-2" ] [
+                div [ _class "profile-masthead-copy" ] [
                     h1 [] [
                         str "Hi, I'm "
                         a [ _href "/about"; _class "author-link" ] [ Text "Luis" ]
@@ -181,7 +230,10 @@ let timelineHomeViewStratified (initialItems: UnifiedFeeds.UnifiedFeedItem array
                     a [ _class "u-url u-uid microformat-hidden"; _href (Constants.Urls.canonical + "/") ] []
                     a [ _class "u-email microformat-hidden"; _href Constants.Author.email ] []
                     span [ _class "p-job-title microformat-hidden" ] [ Text Constants.Author.jobTitle ]
-                    p [ _class "tagline p-note" ] [ Text "Latest updates from across the site" ]
+                    p [ _class "tagline profile-location" ] [ Text "Creator based in Chicago." ]
+                    p [ _class "tagline profile-interests p-note" ] [
+                        Text "Interested in AI, open source, the open web, nature and the relationship between humanity and technology."
+                    ]
                 ]
             ]
             
