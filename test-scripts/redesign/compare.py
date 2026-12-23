@@ -284,6 +284,11 @@ def remove_action_chrome(soup):
         ".content-actions-toolbar--passive",
         ".content-actions-toolbar",
         ".permalink-section",
+    ):
+        for node in soup.select(selector):
+            if not node.select_one("form"):
+                node.decompose()
+    for selector in (
         ".copy-permalink-btn, .web-share-btn, .qr-code-disclosure",
         ".permalink-section > a.u-url, .permalink-info > a.u-url, "
         "a.u-url.text-decoration-none",
