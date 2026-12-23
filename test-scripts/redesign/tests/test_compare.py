@@ -402,20 +402,20 @@ class CompareTests(unittest.TestCase):
                 (
                     "index.html",
                     "authored-body",
-                    "237df52524c88f7971625487072179cc0acf5eceb62565583451ae3a292044bd",
+                    "2d21bb3e1d1cc4417b88f50ad1ff33d6f49b39be63b19b68b78730d06e434893",
                     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
                 ),
                 (
                     "index.html",
                     "microformats",
-                    "56a9395241cce2969f2520372ab053a7afecff2375f74b2ebec474c8723b3e96",
+                    "74db0e5347b80f3a1e66e4da202588f48fc1951ed76e32e0ed06a5c2a828ab15",
                     "5dc25458e4f6c1852a069c92711e015c2fb7e4dfa53f7772bf31043bdc0ceec8",
                 ),
                 (
                     "index.html",
                     "references",
-                    "f244e0ccb52745621033a660f04692f058c734206f26822a8e6d0744092e19a5",
-                    "5a5b8a12a54d3de81f6b07566a6d510e5c94514f1fcd34d1df9f588f2419d192",
+                    "d6f5dff1cb4eaebd87792fbab11cf2a711726d4388e7350824f6b4f299dc7efe",
+                    "3e8f2924bb04220acb6281ab4446cca25c1ba5dd480f0f50105ee7008373e45e",
                 ),
                 (
                     "index.html",
