@@ -59,6 +59,117 @@ SHARED_SHELL_ASSETS = {
     "assets/js/link-preview.js",
 }
 
+PROFILE_PRESENTATION_ASSETS = {
+    "assets/css/custom/components.css",
+}
+
+PROFILE_CREDIT_URL = (
+    "https://unsplash.com/photos/"
+    "milky-way-over-monument-valley-buttes-BMhglVdk3lA"
+)
+APPROVED_PROFILE_REFERENCES = {
+    (
+        "a",
+        json.dumps(
+            {"href": PROFILE_CREDIT_URL},
+            sort_keys=True,
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ),
+    ),
+    ("img", json.dumps(
+        {"src": "/avatar.png"},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+    ("source", json.dumps(
+        {"srcset": (
+            "/assets/images/redesign/monument-valley-desktop-480.avif 480w, "
+            "/assets/images/redesign/monument-valley-desktop-960.avif 960w, "
+            "/assets/images/redesign/monument-valley-desktop-1440.avif 1440w, "
+            "/assets/images/redesign/monument-valley-desktop-1920.avif 1920w"
+        )},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+    ("source", json.dumps(
+        {"srcset": (
+            "/assets/images/redesign/monument-valley-desktop-480.webp 480w, "
+            "/assets/images/redesign/monument-valley-desktop-960.webp 960w, "
+            "/assets/images/redesign/monument-valley-desktop-1440.webp 1440w, "
+            "/assets/images/redesign/monument-valley-desktop-1920.webp 1920w"
+        )},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+    ("source", json.dumps(
+        {"srcset": (
+            "/assets/images/redesign/monument-valley-desktop-480.jpg 480w, "
+            "/assets/images/redesign/monument-valley-desktop-960.jpg 960w, "
+            "/assets/images/redesign/monument-valley-desktop-1440.jpg 1440w, "
+            "/assets/images/redesign/monument-valley-desktop-1920.jpg 1920w"
+        )},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+    ("source", json.dumps(
+        {"srcset": (
+            "/assets/images/redesign/monument-valley-mobile-480.avif 480w, "
+            "/assets/images/redesign/monument-valley-mobile-960.avif 960w, "
+            "/assets/images/redesign/monument-valley-mobile-1440.avif 1440w"
+        )},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+    ("source", json.dumps(
+        {"srcset": (
+            "/assets/images/redesign/monument-valley-mobile-480.webp 480w, "
+            "/assets/images/redesign/monument-valley-mobile-960.webp 960w, "
+            "/assets/images/redesign/monument-valley-mobile-1440.webp 1440w"
+        )},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+    ("img", json.dumps(
+        {
+            "src": "/assets/images/redesign/monument-valley-mobile-480.jpg",
+            "srcset": (
+                "/assets/images/redesign/monument-valley-mobile-480.jpg 480w, "
+                "/assets/images/redesign/monument-valley-mobile-960.jpg 960w, "
+                "/assets/images/redesign/monument-valley-mobile-1440.jpg 1440w"
+            ),
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+}
+PROFILE_BASELINE_REFERENCES = {
+    ("img", json.dumps(
+        {"src": "/avatar-doom.png"},
+        sort_keys=True,
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )),
+}
+PROFILE_REFERENCE_ALLOWLIST = (
+    APPROVED_PROFILE_REFERENCES | PROFILE_BASELINE_REFERENCES
+)
+
+ACTION_CHROME_ASSETS = {
+    "assets/css/custom/permalink-buttons.css",
+    "assets/css/custom/qrcode.css",
+    "assets/js/main.js",
+    "assets/js/share.js",
+    "assets/js/timeline.js",
+}
+
 def canonical(value):
     return json.dumps(
         value, sort_keys=True, ensure_ascii=False, separators=(",", ":")
@@ -302,13 +413,7 @@ def inspect_file(path, relative_path):
     suffix = path.suffix.lower()
     if suffix in (".html", ".htm"):
         return inspect_html(raw, relative_path)
-    if relative_path in (
-        "assets/css/custom/permalink-buttons.css",
-        "assets/css/custom/qrcode.css",
-        "assets/js/main.js",
-        "assets/js/share.js",
-        "assets/js/timeline.js",
-    ):
+    if relative_path in ACTION_CHROME_ASSETS:
         return {"action-chrome-asset": True}
     if suffix == ".svg" and relative_path.startswith("assets/images/qr/"):
         root = ElementTree.fromstring(raw)
@@ -372,6 +477,7 @@ def compare(base, candidate, exceptions):
         raise ValueError("Empty baseline or candidate; generate both sites")
 
     accepted = {}
+    exception_supersedes = {}
     required = ("path", "check", "before", "after")
     for exception in exceptions:
         if not all(
@@ -389,6 +495,24 @@ def compare(base, candidate, exceptions):
         if key in accepted:
             raise ValueError("Duplicate exception")
         accepted[key] = exception
+        supersedes = exception.get("supersedes")
+        if supersedes is not None:
+            if (
+                not isinstance(supersedes, str)
+                or len(supersedes) != 64
+                or any(character not in "0123456789abcdef" for character in supersedes)
+            ):
+                raise ValueError("Invalid supersedes hash: " + repr(exception))
+            matches = [
+                parent
+                for parent in accepted
+                if parent[0] == exception["path"]
+                and parent[1] == exception["check"]
+                and parent[3] == supersedes
+            ]
+            if len(matches) != 1:
+                raise ValueError("Missing superseded exception: " + repr(exception))
+            exception_supersedes[key] = matches[0]
 
     failures = []
     allowed = []
@@ -428,6 +552,15 @@ def compare(base, candidate, exceptions):
             coverage["approved-shared-shell-change"] += 1
             return
         if path in SHARED_SHELL_ASSETS and check == "bytes" and old_hash != new_hash:
+            key = (path, check, old_hash, new_hash)
+            if key in accepted:
+                difference["approval"] = accepted[key]
+                allowed.append(difference)
+                used.add(key)
+                parent_key = exception_supersedes.get(key)
+                if parent_key is not None:
+                    used.add(parent_key)
+                return
             approved_shell_assets.append(
                 {
                     "path": path,
@@ -443,6 +576,9 @@ def compare(base, candidate, exceptions):
             difference["approval"] = accepted[key]
             allowed.append(difference)
             used.add(key)
+            parent_key = exception_supersedes.get(key)
+            if parent_key is not None:
+                used.add(parent_key)
         else:
             failures.append(difference)
 
