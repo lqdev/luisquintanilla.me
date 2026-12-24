@@ -1,5 +1,6 @@
 import contextlib
 import io
+import hashlib
 import json
 import sys
 import tempfile
@@ -12,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from compare import (
     canonical,
     compare,
+    digest,
     digest as original_digest,
     first_difference,
     inspect_file,
@@ -97,6 +99,13 @@ class CompareTests(unittest.TestCase):
             "protected-rel-loss",
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
+
+    def test_rel_me_accessible_name_does_not_change_relation_identity(self):
+        self.edit(
+            '<a rel="me" href="https://example.test/profile">Profile</a>',
+            '<a rel="me" href="https://example.test/profile" aria-label="Profile">Profile</a>',
+        )
+        self.assertEqual(self.run_compare()["status"], "PASS")
 
     def test_webmention(self):
         self.edit('rel="webmention"', 'rel="ignored"')
@@ -265,6 +274,60 @@ class CompareTests(unittest.TestCase):
         )
         self.assertIn(
             "references",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
+    def test_design_discovery_link_and_copy_are_allowed(self):
+        copy = (
+            "Design The public design page shows the approved identity files, "
+            "typography, color palettes,\ncontrast ratios, photo provenance, and "
+            "downloadable QR proofs. It links to the exact generated files\nand the "
+            "shared public asset manifest."
+        )
+        linked_copy = copy.replace(
+            "design page",
+            '<a href="/design/">design page</a>',
+            1,
+        )
+        pages = {
+            "colophon/index.html": (
+                '<a href="/colophon/">Colophon</a>',
+                '<a href="/colophon/">Colophon</a><p>' + linked_copy + "</p>",
+            ),
+            "text/colophon/index.html": (
+                '<p>Colophon</p><a href="/colophon/">Full</a>',
+                "<p>Colophon " + linked_copy + ' </p><a href="/colophon/">Full</a>',
+            ),
+            "explore/index.html": (
+                '<a href="/colophon/">Colophon</a><a href="/events/">Events</a>',
+                '<a href="/colophon/">Colophon</a><a href="/design/">Design</a>'
+                '<a href="/events/">Events</a>',
+            ),
+        }
+        for relative, (old, new) in pages.items():
+            old_path = self.base / relative
+            new_path = self.candidate / relative
+            for path in (old_path, new_path):
+                path.parent.mkdir(parents=True, exist_ok=True)
+            old_html = "<html><body>" + old + "</body></html>"
+            old_path.write_text(old_html)
+            new_path.write_text("<html><body>" + new + "</body></html>")
+        report = self.run_compare()
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["approved_design_link_change_count"], 6)
+
+    def test_unexpected_colophon_copy_is_not_approved_as_design_link(self):
+        relative = Path("colophon/index.html")
+        for root in (self.base, self.candidate):
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("<html><body><p>Colophon</p></body></html>")
+        (self.candidate / relative).write_text(
+            '<html><body><p>Colophon</p><p>Unexpected copy</p>'
+            '<a href="/design/">Design</a></body></html>'
+        )
+        self.assertIn(
+            "visible-text",
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
@@ -503,6 +566,61 @@ class CompareTests(unittest.TestCase):
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37"><path d="M4 4h1v1H4z"/></svg>'
         )
         self.assertEqual(self.run_compare()["status"], "PASS")
+
+    def test_unused_shared_asset_exception_is_rejected(self):
+        fingerprints = {
+            "before": digest(hashlib.sha256(b"old").hexdigest()),
+            "after": digest(hashlib.sha256(b"new").hexdigest()),
+        }
+        for relative in (
+            Path("assets/css/custom/main.css"),
+            Path("assets/js/share.js"),
+        ):
+            with self.subTest(path=relative):
+                for root in (self.base, self.candidate):
+                    asset = root / relative
+                    asset.parent.mkdir(parents=True, exist_ok=True)
+                    asset.write_bytes(b"same")
+                exception = {
+                    "path": relative.as_posix(),
+                    "check": "bytes",
+                    **fingerprints,
+                    "reason": "An unused legacy hash must remain visible.",
+                    "approved_by": "test owner",
+                    "ticket": "test",
+                }
+                report = self.run_compare([exception])
+                self.assertIn(
+                    ("unused-exception", relative.as_posix()),
+                    [
+                        (failure["check"], failure["path"])
+                        for failure in report["failures"]
+                    ],
+                )
+
+    def test_exact_shared_asset_exception_is_consumed(self):
+        relative = Path("assets/css/custom/main.css")
+        before = b"before"
+        after = b"after"
+        for root in (self.base, self.candidate):
+            (root / relative).parent.mkdir(parents=True, exist_ok=True)
+        (self.base / relative).write_bytes(before)
+        (self.candidate / relative).write_bytes(after)
+        exception = {
+            "path": relative.as_posix(),
+            "check": "bytes",
+            "before": digest(hashlib.sha256(before).hexdigest()),
+            "after": digest(hashlib.sha256(after).hexdigest()),
+            "reason": "The exact shared-shell asset delta is approved.",
+            "approved_by": "test owner",
+            "ticket": "test",
+        }
+        report = self.run_compare([exception])
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(
+            [(difference["path"], difference["check"]) for difference in report["approved_differences"]],
+            [(relative.as_posix(), "bytes")],
+        )
 
     def test_authored_body_preserves_preformatted_content(self):
         self.edit("Full authored article", "Short")
