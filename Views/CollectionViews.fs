@@ -483,10 +483,10 @@ let presentationsView (presentations: Presentation array) =
     ]
 
 let readLaterView (links: ReadLaterLink array) = 
-    div [ _class "d-grid gap-3 content-index content-index--read-later" ] [
+    div [ _class "d-grid gap-3 content-index content-index--read-later collection-index-page read-later-page" ] [
         h2[] [Text "Read Later"]
         p [] [Text "Links saved for later reading, displayed chronologically"]
-        ul [ _class "content-index__list" ] [
+        ul [ _class "content-index__list specialized-list" ] [
             // Display in chronological order (oldest first)
             for link in links do
                 li [] [
@@ -510,10 +510,10 @@ let liveStreamsView (livestreams: Livestream array) =
     ]
 
 let albumsPageView (albums:Album array) = 
-    div [ _class "d-grid gap-3 content-index content-index--media" ] [
+    div [ _class "d-grid gap-3 content-index content-index--media collection-index-page media-index-page" ] [
         h2[] [Text "Media"]
         p [] [Text "Photo albums and media collections"]
-        ul [ _class "content-index__list" ] [
+        ul [ _class "content-index__list specialized-list" ] [
             for album in albums do
                 li [] [
                     a [ _href $"/media/{album.FileName}"] [ Text album.Metadata.Title ]
@@ -571,28 +571,22 @@ let marketplaceIndexView (listings: MarketplaceListing array) =
     ]
 
 let albumPageView (images:AlbumImage array) = 
-    let imgGroups = images |> Array.chunkBySize 3
-    div [_class "mr-auto"] [
-        for group in imgGroups do
-            div [_class "row"; _style "margin-bottom:5px;"] [
-                for image in group do
-                    div [_class "col-md-4"] [
-                        div [_class "img-thumbnail"; _style "object-fit:cover;height:100%;" ] [
-                            a [_href image.ImagePath; _target "blank"] [    
-                                img [_src $"{image.ImagePath}"; _alt $"{image.AltText}"; _style "object-fit:cover;object-position:50% 50%;"; attr "loading" "lazy"]
-                                p [] [Text image.Description]
-                            ]                                
-                        ]
-                    ]
+    div [_class "mr-auto album-gallery"] [
+        for image in images do
+            figure [_class "album-tile"] [
+                a [_href image.ImagePath; _target "blank"] [
+                    img [_src $"{image.ImagePath}"; _alt $"{image.AltText}"; attr "loading" "lazy"]
+                ]
+                figcaption [] [Text image.Description]
             ]
     ]
 
 // Album Collections listing page
 let albumCollectionsPageView (albumCollections: AlbumCollection array) = 
-    div [ _class "d-grid gap-3 content-index content-index--albums" ] [
+    div [ _class "d-grid gap-3 content-index content-index--albums collection-index-page album-collections-page" ] [
         h2[] [Text "Albums"]
         p [] [Text "Curated photo and media collections from events, trips, and themes"]
-        ul [ _class "content-index__list" ] [
+        ul [ _class "content-index__list specialized-list" ] [
             for album in albumCollections do
                 li [] [
                     a [ _href $"/collections/albums/{album.FileName}"] [ Text album.Metadata.Title ]
@@ -608,10 +602,10 @@ let albumCollectionsPageView (albumCollections: AlbumCollection array) =
 
 // Playlist Collections page (collection index)
 let playlistCollectionsPageView (playlistCollections: PlaylistCollection array) = 
-    div [ _class "d-grid gap-3 content-index content-index--playlists" ] [
+    div [ _class "d-grid gap-3 content-index content-index--playlists collection-index-page playlist-collections-page" ] [
         h2[] [Text "Playlists"]
         p [] [Text "Monthly music discoveries and favorites. Crate Finds features music I've discovered for the first time or listened to consistently throughout the month - like digging through records at your local record store. Each playlist includes YouTube and Spotify links for maximum accessibility."]
-        ul [ _class "content-index__list" ] [
+        ul [ _class "content-index__list specialized-list" ] [
             for playlist in playlistCollections do
                 li [] [
                     a [ _href $"/collections/playlists/{playlist.FileName}"] [ Text playlist.Metadata.Title ]
@@ -629,7 +623,7 @@ let playlistCollectionsPageView (playlistCollections: PlaylistCollection array) 
 
 // Individual album collection detail page (with processed media content)
 let albumCollectionDetailView (albumCollection: AlbumCollection) (processedContent: string) =
-    div [ _class "album-collection-detail content-detail content-detail--album content-detail-shell" ] [
+    div [ _class "album-collection-detail content-detail content-detail--album content-detail-shell collection-detail" ] [
         h1 [] [ Text albumCollection.Metadata.Title ]
         if not (String.IsNullOrEmpty(albumCollection.Metadata.Description)) then
             p [ _class "lead" ] [ Text albumCollection.Metadata.Description ]
@@ -649,17 +643,15 @@ let albumCollectionDetailView (albumCollection: AlbumCollection) (processedConte
             rawText processedContent
         ]
         footer [ _class "post-footer content-detail__footer" ] [
-            div [ _class "post-actions-added" ] [
-                let permalink = $"/collections/albums/{albumCollection.FileName}/"
-                contentActionsToolbar permalink permalink
-                webmentionForm
-            ]
+            let permalink = $"/collections/albums/{albumCollection.FileName}/"
+            contentActionsToolbar permalink permalink
+            webmentionForm
         ]
     ]
 
 // Individual playlist collection detail page (with processed content)
 let playlistCollectionDetailView (playlistCollection: PlaylistCollection) (processedContent: string) =
-    div [ _class "playlist-collection-detail content-detail content-detail--playlist content-detail-shell" ] [
+    div [ _class "playlist-collection-detail content-detail content-detail--playlist content-detail-shell collection-detail" ] [
         h1 [] [ Text playlistCollection.Metadata.Title ]
         match playlistCollection.Metadata.Description with
         | Some desc when not (String.IsNullOrEmpty(desc)) ->
@@ -676,11 +668,9 @@ let playlistCollectionDetailView (playlistCollection: PlaylistCollection) (proce
             rawText processedContent
         ]
         footer [ _class "post-footer content-detail__footer" ] [
-            div [ _class "post-actions-added" ] [
-                let permalink = $"/collections/playlists/{playlistCollection.FileName}/"
-                contentActionsToolbar permalink permalink
-                webmentionForm
-            ]
+            let permalink = $"/collections/playlists/{playlistCollection.FileName}/"
+            contentActionsToolbar permalink permalink
+            webmentionForm
         ]
     ]
 
@@ -702,7 +692,7 @@ let enhancedSubscriptionHubView (items: UnifiedFeeds.UnifiedFeedItem array) =
         | "media" -> $"/media/{fileName}/"
         | _ -> $"/{contentType}/{fileName}/"
     
-    div [ _class "content-wrapper" ] [
+    div [ _class "content-wrapper subscription-hub" ] [
         div [ _class "mr-auto" ] [
             // Header & Introduction
             h2 [] [ Text "Feeds & Content Discovery" ]
@@ -711,7 +701,7 @@ let enhancedSubscriptionHubView (items: UnifiedFeeds.UnifiedFeedItem array) =
                 a [ _href "/posts/rediscovering-rss-user-freedom" ] [ Text "Rediscovering the RSS Protocol" ]
                 Text ". Therefore, I've made it easy to subscribe to content on this site through various RSS feeds. You can also browse recent content below to get a sense of what I publish."
             ]
-            p [] [
+            p [ _class "subscription-primary-actions" ] [
                 a [ _href "/feed/index.opml"; _class "btn btn-primary me-3" ] [ Text "📄 Download All Feeds (OPML)" ]
                 a [ _href "#recent-content"; _class "btn btn-outline-secondary" ] [ Text "📖 Browse Recent Posts ↓" ]
             ]
@@ -757,7 +747,7 @@ let enhancedSubscriptionHubView (items: UnifiedFeeds.UnifiedFeedItem array) =
             p [] [ Text "Get a taste of what you'll receive by subscribing:" ]
             
             // Simple list like other landing pages
-            ul [] [
+            ul [ _class "subscription-recent-list" ] [
                 for item in recentItems do
                     let fileName = System.IO.Path.GetFileNameWithoutExtension(item.Url)
                     let properPermalink = getProperPermalink item.ContentType fileName

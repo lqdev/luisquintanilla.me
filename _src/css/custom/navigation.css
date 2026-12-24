@@ -28,6 +28,7 @@
 
 .site-header-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   width: min(100% - 2rem, 72rem);
