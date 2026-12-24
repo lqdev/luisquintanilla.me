@@ -272,9 +272,23 @@ def json_ld(soup):
 
 
 def remove_action_chrome(soup):
+    for info in soup.select(".permalink-info"):
+        if (
+            info.select_one("a.u-url, a.permalink-link")
+            and not info.select_one("form")
+        ):
+            info.decompose()
     for selector in (
         ".post-actions-added",
         ".post-actions-toolbar",
+        ".content-actions-toolbar--passive",
+        ".content-actions-toolbar",
+        ".permalink-section",
+    ):
+        for node in soup.select(selector):
+            if not node.select_one("form"):
+                node.decompose()
+    for selector in (
         ".copy-permalink-btn, .web-share-btn, .qr-code-disclosure",
         ".permalink-section > a.u-url, .permalink-info > a.u-url, "
         "a.u-url.text-decoration-none",
@@ -494,7 +508,6 @@ def compare(base, candidate, exceptions):
         key = tuple(exception[name] for name in required)
         if key in accepted:
             raise ValueError("Duplicate exception")
-        accepted[key] = exception
         supersedes = exception.get("supersedes")
         if supersedes is not None:
             if (
@@ -503,6 +516,8 @@ def compare(base, candidate, exceptions):
                 or any(character not in "0123456789abcdef" for character in supersedes)
             ):
                 raise ValueError("Invalid supersedes hash: " + repr(exception))
+            if supersedes == exception["after"]:
+                raise ValueError("Exception cannot supersede itself")
             matches = [
                 parent
                 for parent in accepted
@@ -513,6 +528,7 @@ def compare(base, candidate, exceptions):
             if len(matches) != 1:
                 raise ValueError("Missing superseded exception: " + repr(exception))
             exception_supersedes[key] = matches[0]
+        accepted[key] = exception
 
     failures = []
     allowed = []
@@ -522,6 +538,13 @@ def compare(base, candidate, exceptions):
     parse_limitations = []
     approved_shell_changes = []
     approved_shell_assets = []
+
+    def mark_exception_used(key):
+        visited = set()
+        while key is not None and key not in visited:
+            visited.add(key)
+            used.add(key)
+            key = exception_supersedes.get(key)
 
     def record(path, check, old, new, force=False):
         coverage[check] += 1
@@ -540,15 +563,14 @@ def compare(base, candidate, exceptions):
         if path == "index.html" and check == "authored-body":
             difference["first_difference"] = first_difference(old, new)
         if check == "shared-shell" and old_hash != new_hash:
-            if len(approved_shell_changes) < 10:
-                approved_shell_changes.append(
-                    {
-                        "path": path,
-                        "before": old_hash,
-                        "after": new_hash,
-                        "approval": "PR 02 shared shell and homepage Explore sidebar",
-                    }
-                )
+            approved_shell_changes.append(
+                {
+                    "path": path,
+                    "before": old_hash,
+                    "after": new_hash,
+                    "approval": "PR 02 shared shell and homepage Explore sidebar",
+                }
+            )
             coverage["approved-shared-shell-change"] += 1
             return
         if path in SHARED_SHELL_ASSETS and check == "bytes" and old_hash != new_hash:
@@ -556,10 +578,7 @@ def compare(base, candidate, exceptions):
             if key in accepted:
                 difference["approval"] = accepted[key]
                 allowed.append(difference)
-                used.add(key)
-                parent_key = exception_supersedes.get(key)
-                if parent_key is not None:
-                    used.add(parent_key)
+                mark_exception_used(key)
                 return
             approved_shell_assets.append(
                 {
@@ -575,10 +594,7 @@ def compare(base, candidate, exceptions):
         if not force and key in accepted:
             difference["approval"] = accepted[key]
             allowed.append(difference)
-            used.add(key)
-            parent_key = exception_supersedes.get(key)
-            if parent_key is not None:
-                used.add(parent_key)
+            mark_exception_used(key)
         else:
             failures.append(difference)
 

@@ -3,6 +3,15 @@ name: Validate site and API
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      parent_sha:
+        description: Exact parent commit SHA to build and compare
+        required: true
+        type: string
+      head_sha:
+        description: Exact candidate commit SHA to build and compare
+        required: true
+        type: string
 permissions:
   contents: read
 
@@ -76,14 +85,15 @@ jobs:
           ref: 8f3b310e8f861fe9e8d33b09521c1baa603d9499
       - uses: actions/checkout@v7
         with:
-          path: live-main
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: parent
+          ref: ${{ github.event.pull_request.base.sha || inputs.parent_sha }}
       - uses: actions/checkout@v7
         with:
           path: candidate
+          ref: ${{ github.event_name == 'pull_request' && github.sha || inputs.head_sha }}
       - uses: actions/setup-dotnet@v6
         with:
-          global-json-file: live-main/global.json
+          global-json-file: parent/global.json
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: candidate/global.json
@@ -97,6 +107,110 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: candidate/package-lock.json
+      - name: Record checkout and toolchain provenance
+        working-directory: candidate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF_NAME: ${{ github.event.pull_request.base.ref }}
+          EXPECTED_BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.parent_sha }}
+          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head_sha }}
+          EXPECTED_CANDIDATE_SHA: ${{ github.event_name == 'pull_request' && github.sha || inputs.head_sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$REPORT_DIR"
+          baseline_sha=$(git -C ../baseline rev-parse HEAD)
+          parent_sha=$(git -C ../parent rev-parse HEAD)
+          candidate_sha=$(git rev-parse HEAD)
+          baseline_tree=$(git -C ../baseline rev-parse 'HEAD^{tree}')
+          parent_tree=$(git -C ../parent rev-parse 'HEAD^{tree}')
+          candidate_tree=$(git rev-parse 'HEAD^{tree}')
+          if [[ "$baseline_sha" != 8f3b310e8f861fe9e8d33b09521c1baa603d9499 ]]; then
+            echo "::error::B0 checkout does not match the pinned SHA"
+            exit 1
+          fi
+          if [[ ! "$EXPECTED_BASE_SHA" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; then
+            echo "::error::Parent SHA must be a full 40- or 64-character hexadecimal SHA"
+            exit 1
+          fi
+          if [[ "$parent_sha" != "$EXPECTED_BASE_SHA" ]]; then
+            echo "::error::Parent checkout does not match the event/input SHA"
+            exit 1
+          fi
+          if [[ "$candidate_sha" != "$EXPECTED_CANDIDATE_SHA" ]]; then
+            echo "::error::Candidate checkout does not match the event/input SHA"
+            exit 1
+          fi
+          if [[ ! "$EXPECTED_HEAD_SHA" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; then
+            echo "::error::Candidate head SHA must be a full 40- or 64-character hexadecimal SHA"
+            exit 1
+          fi
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            live_base=$(git ls-remote origin "refs/heads/${BASE_REF_NAME}" | awk '{print $1}')
+            if [[ "$live_base" != "$EXPECTED_BASE_SHA" ]]; then
+              echo "::error::PR event base SHA differs from the current target branch head"
+              exit 1
+            fi
+            git fetch --no-tags --depth=1 origin \
+              "refs/pull/${PR_NUMBER}/head:refs/remotes/pull/${PR_NUMBER}/head"
+            fetched_head=$(git rev-parse "refs/remotes/pull/${PR_NUMBER}/head")
+            if [[ "$fetched_head" != "$EXPECTED_HEAD_SHA" ]]; then
+              echo "::error::PR head changed after the event snapshot"
+              exit 1
+            fi
+            head_tree=$(git rev-parse "refs/remotes/pull/${PR_NUMBER}/head^{tree}")
+            if [[ "$candidate_tree" != "$head_tree" ]]; then
+              echo "::error::PR merge tree differs from the exact head tree"
+              exit 1
+            fi
+          else
+            if [[ "$candidate_sha" != "$EXPECTED_HEAD_SHA" ]]; then
+              echo "::error::Manual candidate checkout does not match head_sha"
+              exit 1
+            fi
+            head_tree=$candidate_tree
+          fi
+          export BASELINE_SHA="$baseline_sha" BASELINE_TREE="$baseline_tree"
+          export PARENT_SHA="$parent_sha" PARENT_TREE="$parent_tree"
+          export CANDIDATE_SHA="$candidate_sha" CANDIDATE_TREE="$candidate_tree"
+          export EXPECTED_HEAD_SHA HEAD_TREE="$head_tree"
+          export DOTNET_VERSION="$(dotnet --version)"
+          export PYTHON_VERSION="$(python --version 2>&1)"
+          export NODE_VERSION="$(node --version)"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          value = {
+              "baseline": {
+                  "commit": os.environ["BASELINE_SHA"],
+                  "input_tree_sha": os.environ["BASELINE_TREE"],
+              },
+              "parent": {
+                  "expected_commit": os.environ["EXPECTED_BASE_SHA"],
+                  "commit": os.environ["PARENT_SHA"],
+                  "input_tree_sha": os.environ["PARENT_TREE"],
+              },
+              "candidate": {
+                  "expected_head_commit": os.environ["EXPECTED_HEAD_SHA"],
+                  "head_tree_sha": os.environ["HEAD_TREE"],
+                  "checkout_commit": os.environ["CANDIDATE_SHA"],
+                  "checkout_tree_sha": os.environ["CANDIDATE_TREE"],
+                  "checkout_kind": "pull-request-merge" if os.environ["EVENT_NAME"] == "pull_request" else "manual-head",
+              },
+              "toolchain": {
+                  "dotnet": os.environ["DOTNET_VERSION"],
+                  "python": os.environ["PYTHON_VERSION"],
+                  "node": os.environ["NODE_VERSION"],
+              },
+          }
+          path = Path(os.environ["REPORT_DIR"]) / "run-metadata.json"
+          path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+          print(path.read_text(encoding="utf-8"))
+          PY
       - name: Install validation tools
         working-directory: candidate
         run: |
@@ -109,6 +223,7 @@ jobs:
           python -m unittest discover -s test-scripts/redesign/tests -v
           node --test test-scripts/redesign/tests/test_browser_report.mjs
       - name: Build pinned baseline twice
+        if: always()
         working-directory: baseline
         env:
           GITHUB_TOKEN: ''
@@ -122,6 +237,7 @@ jobs:
           dotnet run --no-build -- --strict
           cp -a _public "$RUNNER_TEMP/redesign-b0-two"
       - name: Build candidate
+        if: always()
         working-directory: candidate
         env:
           GITHUB_TOKEN: ''
@@ -131,8 +247,9 @@ jobs:
           dotnet restore --locked-mode
           dotnet build --no-restore
           dotnet run --no-build -- --strict
-      - name: Build live-main control
-        working-directory: live-main
+      - name: Build immediate parent
+        if: always()
+        working-directory: parent
         env:
           GITHUB_TOKEN: ''
           ACTIVITYPUB_STORAGE_CONNECTION: ''
@@ -142,6 +259,7 @@ jobs:
           dotnet build --no-restore
           dotnet run --no-build -- --strict
       - name: Enforce Static Web Apps file limit
+        if: always()
         working-directory: candidate
         shell: bash
         run: |
@@ -152,55 +270,174 @@ jobs:
             echo "::error::_public contains $file_count files; the Static Web Apps limit is 15,000."
             exit 1
           fi
-      - name: Compare pinned baseline and same-input outputs
+      - name: Record generated output hashes
+        if: always()
         working-directory: candidate
         env:
           REPORT_DIR: ${{ runner.temp }}/redesign-reports
           PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number || 0 }}
         run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          roots = {
+              "b0_one": Path(os.environ["RUNNER_TEMP"]) / "redesign-b0-one",
+              "b0_two": Path(os.environ["RUNNER_TEMP"]) / "redesign-b0-two",
+              "parent": Path("../parent/_public"),
+              "candidate": Path("_public"),
+          }
+          outputs = {}
+          for name, root in roots.items():
+              if not root.is_dir():
+                  outputs[name] = {"available": False}
+                  continue
+              digest = hashlib.sha256()
+              files = sorted(path for path in root.rglob("*") if path.is_file())
+              total_bytes = 0
+              for path in files:
+                  relative = path.relative_to(root).as_posix()
+                  raw = path.read_bytes()
+                  digest.update(relative.encode("utf-8"))
+                  digest.update(b"\0")
+                  digest.update(raw)
+                  total_bytes += len(raw)
+              outputs[name] = {
+                  "available": True,
+                  "file_count": len(files),
+                  "total_bytes": total_bytes,
+                  "tree_sha256": digest.hexdigest(),
+              }
+          report = Path(os.environ["REPORT_DIR"]) / "generated-output-hashes.json"
+          report.parent.mkdir(parents=True, exist_ok=True)
+          report.write_text(json.dumps(outputs, indent=2) + "\n", encoding="utf-8")
+          print(report.read_text(encoding="utf-8"))
+          PY
+      - name: Generate baseline detail fixtures
+        if: always()
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        run: |
           set -euo pipefail
           mkdir -p "$REPORT_DIR"
-          parent_exception_args=()
-          if [[ "$PULL_REQUEST_NUMBER" == "3074" ]]; then
-            parent_exception_args=(--exceptions test-scripts/redesign/parent-exceptions.json)
-          elif [[ "$PULL_REQUEST_NUMBER" == "3076" ]]; then
-            parent_exception_args=(--exceptions test-scripts/redesign/pr05-parent-exceptions.json)
-          elif [[ "$PULL_REQUEST_NUMBER" == "3077" ]]; then
-            parent_exception_args=(--exceptions test-scripts/redesign/pr06-parent-exceptions.json)
-          fi
           python test-scripts/redesign/inventory.py \
             --public "$RUNNER_TEMP/redesign-b0-one" \
             --baseline-sha 8f3b310e8f861fe9e8d33b09521c1baa603d9499 \
             --input-snapshot-sha 70099290e2f6e46da067b8cfd1ccb1cede724792c3f930bca944232a4c0ed125 \
             --out test-scripts/redesign/fixtures.generated.json
+      - name: Run renderer detail regressions
+        if: always()
+        working-directory: candidate
+        run: dotnet fsi test-scripts/test-content-details.fsx
+      - name: Compare pinned B0 builds
+        if: always()
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        run: |
+          set -euo pipefail
           python test-scripts/redesign/compare.py \
             --baseline "$RUNNER_TEMP/redesign-b0-one" \
             --candidate "$RUNNER_TEMP/redesign-b0-two" \
             --report "$REPORT_DIR/b0-self.json"
+      - name: Check pinned B0 routes
+        if: always()
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        run: |
+          set -euo pipefail
           python test-scripts/redesign/routing.py \
             --public "$RUNNER_TEMP/redesign-b0-one" \
             --config staticwebapp.config.json \
-            --report "$REPORT_DIR/routing.json"
+            --report "$REPORT_DIR/b0-routing.json"
+      - name: Check candidate routes
+        if: always()
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        run: |
+          set -euo pipefail
+          python test-scripts/redesign/routing.py \
+            --public _public \
+            --config staticwebapp.config.json \
+            --report "$REPORT_DIR/candidate-routing.json"
+      - name: Compare cumulative B0 to candidate
+        if: always()
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        run: |
+          set -euo pipefail
           python test-scripts/redesign/compare.py \
             --baseline "$RUNNER_TEMP/redesign-b0-one" \
             --candidate _public \
             --exceptions test-scripts/redesign/exceptions.json \
             --report "$REPORT_DIR/cumulative.json" \
             --report-only
+      - name: Compare immediate parent to candidate
+        if: always()
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number || 0 }}
+        run: |
+          set -euo pipefail
+          parent_exception_args=()
+          if [[ "$PULL_REQUEST_NUMBER" == "3074" ]]; then
+            parent_exception_args=(--exceptions test-scripts/redesign/parent-exceptions.json)
+          elif [[ "$PULL_REQUEST_NUMBER" == "3076" ]]; then
+            parent_exception_args=(--exceptions test-scripts/redesign/pr05-parent-exceptions.json)
+          fi
           python test-scripts/redesign/compare.py \
-            --baseline ../live-main/_public \
+            --baseline ../parent/_public \
             --candidate _public \
             "${parent_exception_args[@]}" \
-            --report "$REPORT_DIR/live-main-control.json"
+            --report "$REPORT_DIR/immediate-parent.json"
+      - name: Check timeline invariants
+        if: always()
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        run: |
+          set -euo pipefail
           python test-scripts/redesign/timeline_checks.py \
             --baseline "$RUNNER_TEMP/redesign-b0-one" \
             --candidate _public \
             --report "$REPORT_DIR/timeline.json"
+      - name: Check content details
+        if: always()
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        run: |
+          set -euo pipefail
+          python test-scripts/redesign/content_details.py \
+            --public _public \
+            --fixtures test-scripts/redesign/fixtures.generated.json \
+            --report "$REPORT_DIR/content-details.json"
+      - name: Check browser behavior
+        if: always()
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        run: |
+          set -euo pipefail
           node test-scripts/redesign/browser-checks.mjs \
             --baseline "$RUNNER_TEMP/redesign-b0-one" \
             --candidate _public \
             --fixtures test-scripts/redesign/fixtures.generated.json \
             --out "$REPORT_DIR/browser"
+      - name: Check generated shell
+        if: always()
+        working-directory: candidate
+        env:
+          REPORT_DIR: ${{ runner.temp }}/redesign-reports
+        run: |
+          set -euo pipefail
           node test-scripts/redesign/shell-checks.mjs \
             --public _public \
             --fixtures test-scripts/redesign/fixtures.generated.json \
