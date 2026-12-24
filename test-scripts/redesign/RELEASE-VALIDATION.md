@@ -197,7 +197,7 @@ The final PR checklist reports:
 
 ## PR 12 replay validation
 
-Parent snapshot: `5db5dd16824c2cdea2e4b2a4abc5bd1131443774` from PR #3117
+Parent snapshot: `bff21b0cede05b29ad8cbafb898091dcfcdc617b` from PR #3082
 
 Pinned B0: `8f3b310e8f861fe9e8d33b09521c1baa603d9499`
 
@@ -207,9 +207,9 @@ stack settles. Evidence is stored outside the repository.
 
 | Gate | Status | Exact result |
 | --- | --- | --- |
-| Restore, build, strict generation | PASS | Private-lock restore and build completed with 0 errors and the expected FS1104 warning. Two strict generations produced 14,887 files. |
+| Restore, build, strict generation | PASS | Private-lock restore and build completed with 0 errors, one expected FS1104 warning, and one known YamlDotNet advisory. The clean rebased generation produced 14,968 files. |
 | B0 self-determinism | PASS | Two B0 generations each contain 14,710 files and match at normalized tree SHA-256 `503b898823dbca0ecda536f5c45f564f533a271a1725c55068e71d000ae3d7a4`. Only feed build timestamps and Memex `generatedAt` are normalized. |
-| Candidate self-determinism | PASS | Two candidate generations match at normalized tree SHA-256 `0b906962ef52114aff54117b3c7ad3f429cb303998a862f7b4d78c50aad519f1`. |
+| Candidate self-determinism | NOT RUN | The local-first handoff ran one clean strict generation and focused PR12 checks; the full two-generation comparison is deferred to the remote strict job. |
 | Routing | PASS | B0 and candidate each report 0 routing failures. |
 | Timeline and paging | PASS | 0 failures. |
 | AI Memex | PASS | 0 contract failures. |
@@ -225,9 +225,9 @@ stack settles. Evidence is stored outside the repository.
 | Browser reporter tests | PASS | 5 tests pass. |
 | API | PASS | 5 tests pass and `npm audit` reports 0 vulnerabilities. |
 | Offline protocol coverage | PASS | ActivityPub: 1,819 parsed activities, 37 outbox pages, 1,819 unique outbox items, 5 featured items, and 0 followers. AT Protocol: 96 documents, 15 posts, 1 media record, 9 bookmarks, 1 quote, and 26 reshares. AT Protocol unit fixtures pass 123 checks, social discovery and follow contracts pass, and no live write ran. |
-| Static Web Apps file limit | PASS | 14,887 tracked candidate files, below 15,000. The separately preserved 16-path staged content overlay was previously verified at 14,982 files and is not part of this branch. |
-| Immediate-parent comparison | FAIL | CI removed 81 generated library files from the `67480920` base. Evidence shows 71 byte-identical relocations and 10 unreferenced removals, with 0 candidate references to a removed path. `compare.py` forbids `missing` exception rows, so no ledger was altered. Owner decision is required: approve a narrow comparator rule for this proven class, or restore the files and revise the file-cap fix. |
-| Cumulative B0 comparison | FAIL | CI removed 79 generated library files from pinned B0. Evidence shows 69 byte-identical relocations and 10 unreferenced removals, with 0 candidate references to a removed path. The same `compare.py` missing-file policy blocks release; no ledger was altered. |
+| Static Web Apps file limit | PASS | 14,968 tracked candidate files, 32 below the 15,000-file limit. The 16-path staged content overlay remains uncommitted and is not part of this candidate. |
+| Immediate-parent comparison | NOT RUN | The 81 missing library paths are restored and the candidate is based directly on `bff21b0c`; the full-tree strict comparison is deferred to remote CI to avoid the local 30-minute scan. No comparator or ledger was changed. |
+| Cumulative B0 comparison | NOT RUN | The cumulative full-tree strict comparison remains a remote CI gate. Existing exception rows still require owner review and no ledger was altered. |
 | Manual screen reader | NOT RUN | No manual assistive-technology session or hardware was available. |
 | Physical QR scan | NOT RUN | Automated decoding passes; physical camera scans were not performed. |
 
