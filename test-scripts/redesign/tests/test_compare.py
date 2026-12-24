@@ -318,15 +318,32 @@ class CompareTests(unittest.TestCase):
             page = root / relative
             page.parent.mkdir(parents=True, exist_ok=True)
             page.write_text(HTML)
-        footer = (
+        parent_footer = (
+            '<footer class="content-detail__footer"><div class="post-actions-added">'
+            '<div class="content-actions-toolbar"><a href="/open/">Open</a></div>'
+            '<div class="response-form"><form '
+            'action="https://webmentions.lqdev.tech/api/inbox" method="POST" '
+            'enctype="application/x-www-form-urlencoded">'
+            '<input type="url" name="source" required>'
+            '<input type="hidden" name="target" id="webmention-target" readonly>'
+            '</form></div></div></footer>'
+        )
+        candidate_footer = (
             '<footer class="content-detail__footer">'
             '<div class="content-actions-toolbar"><a href="/open/">Open</a></div>'
             '<div class="response-form"><form '
-            'action="https://webmentions.lqdev.tech/api/inbox" method="POST">'
-            '<input name="source"></form></div></footer>'
+            'action="https://webmentions.lqdev.tech/api/inbox" method="POST" '
+            'enctype="application/x-www-form-urlencoded">'
+            '<input type="url" name="source" required>'
+            '<input type="hidden" name="target" id="webmention-target" readonly>'
+            '</form></div></footer>'
         )
-        page = self.candidate / relative
-        page.write_text(HTML.replace("</body>", footer + "</body>"))
+        (self.base / relative).write_text(
+            HTML.replace("</body>", parent_footer + "</body>")
+        )
+        (self.candidate / relative).write_text(
+            HTML.replace("</body>", candidate_footer + "</body>")
+        )
         self.assertEqual(self.run_compare()["status"], "PASS")
 
     def test_collection_detail_unexpected_footer_content_still_fails(self):
@@ -350,25 +367,111 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_collection_detail_wrapper_with_unexpected_content_is_not_normalized(self):
+        relative = Path("collections/albums/example/index.html")
+        for root in (self.base, self.candidate):
+            page = root / relative
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text(HTML)
+        parent_footer = (
+            '<footer class="content-detail__footer"><div class="post-actions-added">'
+            '<div class="content-actions-toolbar"><a href="/open/">Open</a></div>'
+            '<div class="response-form"><form '
+            'action="https://webmentions.lqdev.tech/api/inbox" method="POST">'
+            '<input name="source"></form></div>'
+            '<p>Unexpected collection note</p></div></footer>'
+        )
+        candidate_footer = (
+            '<footer class="content-detail__footer">'
+            '<div class="content-actions-toolbar"><a href="/open/">Open</a></div>'
+            '<div class="response-form"><form '
+            'action="https://webmentions.lqdev.tech/api/inbox" method="POST">'
+            '<input name="source"></form></div></footer>'
+        )
+        (self.base / relative).write_text(
+            HTML.replace("</body>", parent_footer + "</body>")
+        )
+        (self.candidate / relative).write_text(
+            HTML.replace("</body>", candidate_footer + "</body>")
+        )
+        self.assertIn(
+            "visible-text",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
     def test_collection_detail_wrong_webmention_endpoint_is_not_normalized(self):
         relative = Path("collections/albums/example/index.html")
         for root in (self.base, self.candidate):
             page = root / relative
             page.parent.mkdir(parents=True, exist_ok=True)
             page.write_text(HTML)
-        footer = (
+        parent_footer = (
+            '<footer class="content-detail__footer"><div class="post-actions-added">'
+            '<div class="content-actions-toolbar"><a href="/open/">Open</a></div>'
+            '<div class="response-form"><form '
+            'action="https://webmentions.lqdev.tech/api/other" method="POST" '
+            'enctype="application/x-www-form-urlencoded">'
+            '<input type="url" name="source" required>'
+            '<input type="hidden" name="target" id="webmention-target" readonly>'
+            '</form></div></div></footer>'
+        )
+        candidate_footer = (
             '<footer class="content-detail__footer">'
             '<div class="content-actions-toolbar"><a href="/open/">Open</a></div>'
             '<div class="response-form"><form '
-            'action="https://webmentions.lqdev.tech/api/other" method="POST">'
-            '<input name="source"></form></div></footer>'
+            'action="https://webmentions.lqdev.tech/api/inbox" method="POST" '
+            'enctype="application/x-www-form-urlencoded">'
+            '<input type="url" name="source" required>'
+            '<input type="hidden" name="target" id="webmention-target" readonly>'
+            '</form></div></footer>'
         )
-        page = self.candidate / relative
-        page.write_text(HTML.replace("</body>", footer + "</body>"))
+        (self.base / relative).write_text(
+            HTML.replace("</body>", parent_footer + "</body>")
+        )
+        (self.candidate / relative).write_text(
+            HTML.replace("</body>", candidate_footer + "</body>")
+        )
         self.assertIn(
             "forms",
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
+
+    def test_collection_detail_webmention_copy_and_links_remain_compared(self):
+        relative = Path("collections/albums/example/index.html")
+        for root in (self.base, self.candidate):
+            page = root / relative
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text(HTML)
+        parent_footer = (
+            '<footer class="content-detail__footer"><div class="post-actions-added">'
+            '<div class="content-actions-toolbar"><a href="#respond">Respond</a></div>'
+            '<div class="response-form"><form '
+            'action="https://webmentions.lqdev.tech/api/inbox" method="POST">'
+            '<h5>Send me a <a href="/contact">message</a> or '
+            '<a href="https://indieweb.org/webmentions">webmention</a></h5>'
+            '<input name="source"><input name="target"></form></div>'
+            '</div></footer>'
+        )
+        candidate_footer = (
+            '<footer class="content-detail__footer">'
+            '<div class="content-actions-toolbar"><a href="#respond">Respond</a></div>'
+            '<div class="response-form"><form '
+            'action="https://webmentions.lqdev.tech/api/inbox" method="POST">'
+            '<h5>Send a webmention</h5>'
+            '<input name="source"><input name="target"></form></div></footer>'
+        )
+        (self.base / relative).write_text(
+            HTML.replace("</body>", parent_footer + "</body>")
+        )
+        (self.candidate / relative).write_text(
+            HTML.replace("</body>", candidate_footer + "</body>")
+        )
+        checks = {
+            failure["check"] for failure in self.run_compare()["failures"]
+        }
+        self.assertNotIn("forms", checks)
+        self.assertIn("references", checks)
+        self.assertIn("visible-text", checks)
 
     def test_legacy_permalink_chrome_matches_redesigned_actions(self):
         baseline = (

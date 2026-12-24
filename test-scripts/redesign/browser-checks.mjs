@@ -263,7 +263,35 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
     page.setDefaultTimeout(60_000);
 
     await page.goto(`${server.origin}/?campaign=keep#timeline`, { waitUntil: "load" });
-    assert((await page.locator(".content-card").count()) === 20, "Expected 20 initial items");
+    const initialCardCount = await page.locator(".content-card").count();
+    assert(initialCardCount === 20, "Expected 20 initial items");
+    const firstOlderPage = await page.evaluate(async () => {
+      const path = document.querySelector("#loadMoreBtn")?.href;
+      if (!path) throw new Error("Missing static pagination link");
+      const response = await fetch(path, { headers: { Accept: "text/html" } });
+      if (!response.ok) throw new Error(`Static page request failed: ${response.status}`);
+      const pageDocument = new DOMParser().parseFromString(
+        await response.text(),
+        "text/html",
+      );
+      const root = pageDocument.querySelector('[data-timeline-mode="paged"]');
+      return {
+        page: Number.parseInt(root?.dataset.page || "", 10),
+        pageSize: Number.parseInt(root?.dataset.pageSize || "", 10),
+        cardCount: pageDocument.querySelectorAll("#timelineItems .content-card").length,
+      };
+    });
+    assert(
+      firstOlderPage.page === 2
+        && firstOlderPage.pageSize === 100
+        && firstOlderPage.cardCount === firstOlderPage.pageSize,
+      "Static timeline page 2 must contain one 100-card older batch",
+    );
+    const expectedOneBatchCount = initialCardCount + firstOlderPage.cardCount;
+    assert(
+      expectedOneBatchCount === 120,
+      "One automatic batch should leave 120 cards (20 initial plus one 100-card page)",
+    );
     assert(
       (await page.locator('script[type="application/json"]').count()) === 0,
       "Homepage embedded an all-content payload",
@@ -326,15 +354,15 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
     );
     await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
     await page.waitForFunction(
-      () => document.querySelectorAll(".content-card").length === 40,
-      undefined,
+      (count) => document.querySelectorAll(".content-card").length === count,
+      expectedOneBatchCount,
       { timeout: 10_000 },
     );
     await page.waitForTimeout(500);
     await page.locator("#loadMoreSection").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     assert(
-      (await page.locator(".content-card").count()) === 120,
+      (await page.locator(".content-card").count()) === expectedOneBatchCount,
       "Intersection loading appended more than one automatic batch",
     );
 
@@ -354,7 +382,7 @@ async function timelineInteractionChecks(browser, server, candidateRoot, out, en
     await page.locator("#loadMoreBtn").click();
     await page.waitForFunction(
       (count) => document.querySelectorAll(".content-card").length === count,
-      120 + expectedPageIds.length,
+      expectedOneBatchCount + expectedPageIds.length,
     );
     const progressiveAfter = await page
       .locator("#progressiveContent .content-card")
