@@ -312,23 +312,6 @@
   margin-top: var(--spacing-sm);
 }
 
-.travel-place-card .coordinate-links a.btn {
-  color: var(--text-color);
-  border-color: var(--accent-color);
-}
-
-.travel-place-card .coordinate-links a.btn:hover,
-.travel-place-card .coordinate-links a.btn:focus-visible {
-  color: var(--button-text);
-  background-color: var(--button-background);
-  border-color: var(--button-background);
-}
-
-.travel-place-card .coordinate-links a.btn:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
 .travel-place-card .personal-note {
   padding: var(--spacing-md);
   border-left: 0.25rem solid var(--accent-color);

@@ -22,12 +22,12 @@
 }
 
 .btn:focus {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
 
 .btn:disabled {
-  opacity: 1;
+  opacity: 0.6;
   transform: none;
 }
 
@@ -236,8 +236,8 @@
 }
 
 .form-control::placeholder {
-  color: var(--muted);
-  opacity: 1;
+  color: var(--text-color);
+  opacity: 0.6;
 }
 
 textarea.form-control {
@@ -371,7 +371,8 @@ textarea.form-control {
 .breadcrumb-item + .breadcrumb-item::before {
   content: "/";
   margin: 0 var(--spacing-sm);
-  color: var(--muted);
+  color: var(--text-color);
+  opacity: 0.6;
 }
 
 .breadcrumb-item a {
@@ -384,7 +385,8 @@ textarea.form-control {
 }
 
 .breadcrumb-item.active {
-  color: var(--muted);
+  color: var(--text-color);
+  opacity: 0.8;
 }
 
 /* Media components */
@@ -520,7 +522,7 @@ textarea.form-control {
   border-radius: var(--border-radius-sm);
   color: var(--text-color);
   transition: all var(--transition-fast);
-  opacity: 1;
+  opacity: 0.7;
   vertical-align: middle;
 }
 
@@ -865,7 +867,7 @@ textarea.form-control {
 .review-card-body { flex: 1 1 auto; min-width: 0; }
 .review-card-title-link { text-decoration: none; }
 .review-card-title { margin: 0 0 var(--spacing-xs) 0; font-size: 1.15rem; }
-.review-card-subtitle { margin: 0 0 var(--spacing-xs) 0; color: var(--muted); font-size: 0.9rem; }
+.review-card-subtitle { margin: 0 0 var(--spacing-xs) 0; color: var(--text-color); opacity: 0.8; font-size: 0.9rem; }
 .review-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-sm); }
 .review-card-meta .svg-star-rating { margin: 0; }
 
@@ -881,7 +883,7 @@ textarea.form-control {
 .review-hero-body { flex: 1 1 auto; min-width: 0; }
 .review-hero-rating { margin-bottom: var(--spacing-sm); }
 .review-meta-list { display: grid; grid-template-columns: auto 1fr; gap: var(--spacing-xs) var(--spacing-md); margin: var(--spacing-sm) 0; }
-.review-meta-list dt { font-weight: 600; color: var(--muted); }
+.review-meta-list dt { font-weight: 600; color: var(--text-color); opacity: 0.7; }
 .review-meta-list dd { margin: 0; color: var(--text-color); }
 .review-hero-description { margin: var(--spacing-sm) 0; line-height: 1.6; }
 .review-hero-actions { margin: var(--spacing-md) 0 0 0; }
