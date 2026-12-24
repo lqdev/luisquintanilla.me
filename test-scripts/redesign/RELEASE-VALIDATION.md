@@ -197,7 +197,7 @@ The final PR checklist reports:
 
 ## PR 12 replay validation
 
-Parent snapshot: `bff21b0cede05b29ad8cbafb898091dcfcdc617b` from PR #3082
+Parent snapshot: `d8108d081bd77c28ac2ac8aa576d1ce6f43c2be2` from PR #3082
 
 Pinned B0: `8f3b310e8f861fe9e8d33b09521c1baa603d9499`
 
@@ -207,7 +207,7 @@ stack settles. Evidence is stored outside the repository.
 
 | Gate | Status | Exact result |
 | --- | --- | --- |
-| Restore, build, strict generation | PASS | Private-lock restore and build completed with 0 errors, one expected FS1104 warning, and one known YamlDotNet advisory. The clean rebased generation produced 14,968 files. |
+| Restore, build, strict generation | PASS | Private-lock restore and build completed with 0 errors, one expected FS1104 warning, and one known YamlDotNet advisory. The clean rebased generation produced 14,981 files. |
 | B0 self-determinism | PASS | Two B0 generations each contain 14,710 files and match at normalized tree SHA-256 `503b898823dbca0ecda536f5c45f564f533a271a1725c55068e71d000ae3d7a4`. Only feed build timestamps and Memex `generatedAt` are normalized. |
 | Candidate self-determinism | NOT RUN | The local-first handoff ran one clean strict generation and focused PR12 checks; the full two-generation comparison is deferred to the remote strict job. |
 | Routing | PASS | B0 and candidate each report 0 routing failures. |
@@ -218,15 +218,15 @@ stack settles. Evidence is stored outside the repository.
 | Presentation behavior | PASS | 78 PASS, 0 FAIL, 0 `NOT RUN`. |
 | Shell and appearance | PASS | 21 PASS, 0 FAIL, 0 `NOT RUN`. |
 | Design page | PASS | 29 PASS, 0 FAIL, 0 `NOT RUN`. |
-| Accessibility automation | PASS | 174 PASS, 0 FAIL, 0 `NOT RUN`. |
+| Accessibility automation | PASS | Focused Chromium matrix: 58 PASS, 0 FAIL, 0 `NOT RUN`. The full three-engine matrix remains a remote strict gate. |
 | Performance measurement | PASS | 9 PASS, 0 FAIL, 0 `NOT RUN`. No threshold was supplied; the gate records measurements without making a threshold claim. |
 | Offline site regressions | PASS | 19 F# scripts and the 2 follow Node scripts pass. |
-| Python redesign tests | PASS | 59 tests pass. |
+| Python redesign tests | PASS | 66 tests pass. |
 | Browser reporter tests | PASS | 5 tests pass. |
 | API | PASS | 5 tests pass and `npm audit` reports 0 vulnerabilities. |
 | Offline protocol coverage | PASS | ActivityPub: 1,819 parsed activities, 37 outbox pages, 1,819 unique outbox items, 5 featured items, and 0 followers. AT Protocol: 96 documents, 15 posts, 1 media record, 9 bookmarks, 1 quote, and 26 reshares. AT Protocol unit fixtures pass 123 checks, social discovery and follow contracts pass, and no live write ran. |
-| Static Web Apps file limit | PASS | 14,968 tracked candidate files, 32 below the 15,000-file limit. The 16-path staged content overlay remains uncommitted and is not part of this candidate. |
-| Immediate-parent comparison | NOT RUN | The 81 missing library paths are restored and the candidate is based directly on `bff21b0c`; the full-tree strict comparison is deferred to remote CI to avoid the local 30-minute scan. No comparator or ledger was changed. |
+| Static Web Apps file limit | PASS | 14,981 tracked candidate files, 19 below the 15,000-file limit. Current-main content is inherited by the refreshed parent; no local-only content overlay is included. |
+| Immediate-parent comparison | NOT RUN | The 81 missing library paths are restored and the candidate is based directly on `d8108d08`; the full-tree strict comparison is deferred to remote CI to avoid the local 30-minute scan. No comparator or ledger was changed. |
 | Cumulative B0 comparison | NOT RUN | The cumulative full-tree strict comparison remains a remote CI gate. Existing exception rows still require owner review and no ledger was altered. |
 | Manual screen reader | NOT RUN | No manual assistive-technology session or hardware was available. |
 | Physical QR scan | NOT RUN | Automated decoding passes; physical camera scans were not performed. |
