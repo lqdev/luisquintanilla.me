@@ -169,7 +169,7 @@ for palette in tokens.EnumerateObject() do
              && html.Contains($"data-token=\"{color.Name}\"")
              && html.Contains($"data-value=\"{color.Value.GetString()}\""))
 check "page renders every computed contrast row"
-    (html.Split("<th scope=\"row\">", StringSplitOptions.None).Length - 1 = 64)
+    (html.Split("<th scope=\"row\">", StringSplitOptions.None).Length - 1 = 72)
 check "contrast matrix is a named, keyboard-focusable region"
     (Regex.IsMatch(
         html,
