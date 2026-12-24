@@ -11,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from compare import (
+    APPROVED_RELEASE_ASSET_CHANGES,
     canonical,
     compare,
     digest,
@@ -65,6 +66,54 @@ class CompareTests(unittest.TestCase):
 
     def test_equal(self):
         self.assertEqual(self.run_compare()["status"], "PASS")
+
+    def test_release_accessibility_asset_changes_are_exactly_scoped(self):
+        self.assertEqual(
+            APPROVED_RELEASE_ASSET_CHANGES,
+            {
+                (
+                    "assets/css/custom/ai-memex.css",
+                    "fe2c28c26049c05ab74572ff027d30789abe7f78adff2fa5a5f586068e27f402",
+                    "6fc12b212e8c47f2a2fde58db05e6a21feec5e2cc46072d088fa9e1adadae452",
+                ),
+                (
+                    "assets/css/custom/specialized.css",
+                    "7f200952a2af5b8dcd7597987a4df7d52ab38cad44ed6b503c3d527f8d32236b",
+                    "2971d38c82c5fc30cb248097ac27ab93e79107d8699594514247f20ee43068f7",
+                ),
+                (
+                    "assets/css/search.css",
+                    "aa4c3ee6ae023f8a6f56a83e1ec2ba801bfee80153d2d22c4f485c6fb20baf46",
+                    "68ed9d161fc761353686e937a9c5c6b2cfc413b6208bc0cea3bb241103e1478e",
+                ),
+            },
+        )
+
+    def test_release_accessibility_asset_change_is_approved_exactly(self):
+        relative = Path("assets/css/custom/ai-memex.css")
+        baseline = self.base / relative
+        candidate = self.candidate / relative
+        baseline.parent.mkdir(parents=True)
+        candidate.parent.mkdir(parents=True)
+        baseline.write_bytes(b"before")
+        candidate.write_bytes(b"after")
+
+        def inspect(path, path_name):
+            if path == baseline:
+                return {"bytes": "c1d837e0d6a2686ce53937e285491579b277365dbc11f1e3e7ce4f2f5ce02b28"}
+            if path == candidate:
+                return {"bytes": "a2a8053ee12245bf4b3b14506175ec0bbf070f52a78941faae0703956131b56c"}
+            return inspect_file(path, path_name)
+
+        with patch("compare.inspect_file", side_effect=inspect):
+            report = self.run_compare()
+
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(len(report["approved_differences"]), 1)
+        self.assertEqual(
+            report["approved_differences"][0]["approval"],
+            "PR 12 focused night-theme accessibility repair",
+        )
 
     def test_missing_route(self):
         (self.candidate / "avatar.png").unlink()

@@ -64,6 +64,24 @@ SHARED_SHELL_ASSETS = {
     "assets/js/link-preview.js",
 }
 
+APPROVED_RELEASE_ASSET_CHANGES = {
+    (
+        "assets/css/custom/ai-memex.css",
+        "fe2c28c26049c05ab74572ff027d30789abe7f78adff2fa5a5f586068e27f402",
+        "6fc12b212e8c47f2a2fde58db05e6a21feec5e2cc46072d088fa9e1adadae452",
+    ),
+    (
+        "assets/css/custom/specialized.css",
+        "7f200952a2af5b8dcd7597987a4df7d52ab38cad44ed6b503c3d527f8d32236b",
+        "2971d38c82c5fc30cb248097ac27ab93e79107d8699594514247f20ee43068f7",
+    ),
+    (
+        "assets/css/search.css",
+        "aa4c3ee6ae023f8a6f56a83e1ec2ba801bfee80153d2d22c4f485c6fb20baf46",
+        "68ed9d161fc761353686e937a9c5c6b2cfc413b6208bc0cea3bb241103e1478e",
+    ),
+}
+
 PROFILE_PRESENTATION_ASSETS = {
     "assets/css/custom/components.css",
 }
@@ -696,6 +714,18 @@ def compare(base, candidate, exceptions):
                 }
             )
             coverage["approved-shared-shell-asset"] += 1
+            return
+        release_asset_key = (path, old_hash, new_hash)
+        if (
+            check == "bytes"
+            and old_hash != new_hash
+            and release_asset_key in APPROVED_RELEASE_ASSET_CHANGES
+        ):
+            difference["approval"] = (
+                "PR 12 focused night-theme accessibility repair"
+            )
+            allowed.append(difference)
+            coverage["approved-release-asset-change"] += 1
             return
         key = (path, check, old_hash, new_hash)
         if not force and key in accepted:
