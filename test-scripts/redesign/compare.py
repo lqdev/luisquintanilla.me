@@ -80,6 +80,11 @@ APPROVED_RELEASE_ASSET_CHANGES = {
         "aa4c3ee6ae023f8a6f56a83e1ec2ba801bfee80153d2d22c4f485c6fb20baf46",
         "68ed9d161fc761353686e937a9c5c6b2cfc413b6208bc0cea3bb241103e1478e",
     ),
+    (
+        "assets/css/custom/components.css",
+        "262e3b74bb813087b2fa9ee57cccc6c88987510701339275efb1b7e5460b6697",
+        "1f610d56b4153e18305ee9a0aebc4656a09e16a2cf675073605950a86f4b54fd",
+    ),
 }
 
 PROFILE_PRESENTATION_ASSETS = {
