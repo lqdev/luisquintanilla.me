@@ -59,7 +59,12 @@ let private joinPath (segments: string list) =
 /// Build all individual pages (+ the index, if configured) for one content type.
 /// Returns the FeedData for downstream feed/RSS aggregation (same contract as the
 /// old buildX functions).
-let buildContentTypeWithHead<'T> (extraHeadOf: 'T -> XmlNode list) (srcDir: string) (outputDir: string) (cfg: ContentTypeBuild<'T>)
+let private buildContentTypeWithHeadAndIndexLayout<'T>
+    (indexLayout: string option)
+    (extraHeadOf: 'T -> XmlNode list)
+    (srcDir: string)
+    (outputDir: string)
+    (cfg: ContentTypeBuild<'T>)
     : GenericBuilder.FeedData<'T> list =
 
     let files =
@@ -121,7 +126,12 @@ let buildContentTypeWithHead<'T> (extraHeadOf: 'T -> XmlNode list) (srcDir: stri
                 indexUrl
                 (index.Title + " - " + Constants.Author.name)
                 "website"
-        let indexHtml = ViewGenerator.generatePage indexMetadata indexContent cfg.Layout index.Title
+        let indexHtml =
+            ViewGenerator.generatePage
+                indexMetadata
+                indexContent
+                (indexLayout |> Option.defaultValue cfg.Layout)
+                index.Title
         let indexSaveDir = joinPath (outputDir :: cfg.OutputDir)
         Directory.CreateDirectory(indexSaveDir) |> ignore
         File.WriteAllText(Path.Join(indexSaveDir, "index.html"), indexHtml)
@@ -129,8 +139,25 @@ let buildContentTypeWithHead<'T> (extraHeadOf: 'T -> XmlNode list) (srcDir: stri
 
     feedData
 
+let buildContentTypeWithHead<'T>
+    (extraHeadOf: 'T -> XmlNode list)
+    (srcDir: string)
+    (outputDir: string)
+    (cfg: ContentTypeBuild<'T>)
+    : GenericBuilder.FeedData<'T> list =
+    buildContentTypeWithHeadAndIndexLayout None extraHeadOf srcDir outputDir cfg
+
 /// buildContentTypeWithHead with no per-item <head> injection — the default for every content
 /// type except those that opt in (e.g. posts' AT Protocol site.standard.document verification link).
 let buildContentType<'T> (srcDir: string) (outputDir: string) (cfg: ContentTypeBuild<'T>)
     : GenericBuilder.FeedData<'T> list =
     buildContentTypeWithHead (fun _ -> []) srcDir outputDir cfg
+
+/// Build a type whose list page needs different page assets from its item pages.
+let buildContentTypeWithIndexLayout<'T>
+    (indexLayout: string)
+    (srcDir: string)
+    (outputDir: string)
+    (cfg: ContentTypeBuild<'T>)
+    : GenericBuilder.FeedData<'T> list =
+    buildContentTypeWithHeadAndIndexLayout (Some indexLayout) (fun _ -> []) srcDir outputDir cfg
