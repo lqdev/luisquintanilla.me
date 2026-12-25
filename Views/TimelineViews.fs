@@ -2,78 +2,11 @@ module TimelineViews
 
 open Giraffe.ViewEngine
 open System
-open System.IO
 open System.Text.Json
 open Domain
 open ComponentViews
 open CollectionViews
-open MarkdownService
-open Markdig
-open Markdig.Syntax
-open CustomBlocks
-open HtmlHelpers
-
-/// Sanitize tag names for URL usage while preserving display text
-let private sanitizeTagForUrl (tag: string) =
-    tag.Replace("#", "sharp").Replace("/", "-").Replace(" ", "-").Replace("\"", "")
-
-/// B2.2: typed shape of a progressive-loading timeline item. Serialized with
-/// System.Text.Json (field names map verbatim to JSON keys) under RENDER_V2,
-/// replacing the hand-rolled sprintf-JSON + escapeJson. STJ's default HTML-safe
-/// encoder escapes &lt;&gt;&amp; (e.g. &lt; → \u003C), which also closes the latent
-/// &lt;/script&gt; break-out the old escapeJson relied on cleanCardHtml to neutralize.
-/// NOTE: must be a public (non-private) record — System.Text.Json's reflection
-/// serializer only reads properties of accessible types; a `private` record
-/// serializes as empty `{}`.
-type ProgressiveContentItem =
-    { title: string
-      contentType: string
-      date: string
-      url: string
-      content: string
-      toolbar: string
-      rsvpStatus: string
-      reviewItemType: string
-      tags: string[] }
-
-/// Extract item type from review content for badge display
-let private extractReviewItemType (content: string) =
-    try
-        // First try: extract from data-item-type attribute in hidden span (new pattern)
-        if content.Contains("data-item-type=") then
-            let startTag = "data-item-type=\""
-            let startIndex = content.IndexOf(startTag)
-            if startIndex >= 0 then
-                let startIndex = startIndex + startTag.Length
-                let endIndex = content.IndexOf("\"", startIndex)
-                if endIndex > startIndex then
-                    let itemType = content.Substring(startIndex, endIndex - startIndex).Trim()
-                    // Guard against empty string before Substring call
-                    if itemType.Length > 0 then
-                        Some (itemType.Substring(0, 1).ToUpper() + itemType.Substring(1).ToLower())
-                    else None
-                else None
-            else None
-        // Fallback: try old pattern with visible badge (for backwards compatibility)
-        elif content.Contains("item-type-badge") then
-            let startTag = "item-type-badge badge bg-secondary\">"
-            let endTag = "</span>"
-            let startIndex = content.IndexOf(startTag)
-            if startIndex >= 0 then
-                let startIndex = startIndex + startTag.Length
-                let endIndex = content.IndexOf(endTag, startIndex)
-                if endIndex > startIndex then
-                    let itemType = content.Substring(startIndex, endIndex - startIndex).Trim()
-                    // Guard against empty string before Substring call
-                    if itemType.Length > 0 then
-                        Some (itemType.Substring(0, 1).ToUpper() + itemType.Substring(1).ToLower())
-                    else None
-                else None
-            else None
-        else None
-    with
-    | ex -> 
-        None
+open BrowseProjection
 
 // Reusable avatar flip-card component (pure CSS, native disclosure).
 //
@@ -255,98 +188,9 @@ let timelineHomeViewStratified (initialItems: UnifiedFeeds.UnifiedFeedItem array
             // Initial stratified content (5 items from each content type)
             div [ _class "initial-content"; _id "initialContent" ] [
                 for item in initialItems do
-                    let fileName = Path.GetFileNameWithoutExtension(item.Url)
-                    let getProperPermalink (contentType: string) (fileName: string) =
-                        match contentType with
-                        | "posts" -> $"/posts/{fileName}/"
-                        | "notes" -> $"/notes/{fileName}/"
-                        | "responses" -> $"/responses/{fileName}/"
-                        | "bookmarks" -> $"/bookmarks/{fileName}/"  // Bookmarks are responses but filtered separately
-                        | "snippets" -> $"/resources/snippets/{fileName}/"
-                        | "wiki" -> $"/resources/wiki/{fileName}/"
-                        | "presentations" -> $"/resources/presentations/{fileName}/"
-                        | "reviews" -> $"/reviews/{fileName}/"
-                        | "streams" -> $"/streams/{fileName}/"
-                        | "media" -> $"/media/{fileName}/"
-                        // Specific response types also route to /responses/
-                        | "star" | "reply" | "reshare" | "rsvp" -> $"/responses/{fileName}/"
-                        | "bookmark" -> $"/bookmarks/{fileName}/"
-                        | "ai-memex" -> $"/resources/ai-memex/{fileName}/"
-                        | _ -> $"/{contentType}/{fileName}/"
-                    
-                    let properPermalink = getProperPermalink item.ContentType fileName
-                    
-                    // Check if this item is pinned
-                    let isPinned = pinnedUrls.Contains(item.Url)
-                    
-                    // Content card with desert theme and filtering attributes
-                    article [ 
-                        _class (if isPinned then "h-entry content-card pinned-post" else "h-entry content-card")
-                        attr "data-type" item.ContentType
-                        attr "data-date" item.Date
-                    ] [
-                        // Add pin indicator if pinned
-                        if isPinned then
-                            div [ _class "pin-indicator" ] [
-                                span [ _class "pin-icon" ] [ Text "📌" ]
-                                span [ _class "pin-label" ] [ Text "Pinned" ]
-                            ]
-                        
-                        header [ _class "card-header" ] [
-                            time [ _class "dt-published publication-date"; attr "datetime" item.Date ] [
-                                Text (DateTimeOffset.Parse(item.Date).ToString("MMM dd, yyyy"))
-                            ]
-                            div [ _class "content-type-info" ] [
-                                span [ _class "content-type-badge"; attr "data-type" item.ContentType ] [
-                                    Text (match item.ContentType with
-                                          | "posts" -> "Blog Post"
-                                          | "notes" -> "Note"
-                                          | "responses" -> "Response"
-                                          | "bookmarks" -> "Bookmark"
-                                          | "reviews" -> 
-                                              // For reviews, try to extract the specific item type (Book, Movie, etc.)
-                                              match extractReviewItemType item.Content with
-                                              | Some itemType -> itemType
-                                              | None -> "Review"  // Fallback to generic "Review"
-                                          | "streams" -> "Stream Recording"
-                                          | "media" -> "Media"
-                                          // Specific response types
-                                          | "star" -> "Star"
-                                          | "reply" -> "Reply"
-                                          | "reshare" -> "Reshare"
-                                          | "rsvp" ->
-                                              // Surface the attendance status on the badge (e.g. "RSVP · Yes")
-                                              (match item.RsvpStatus with
-                                               | Some s when s.Length > 0 -> sprintf "RSVP · %c%s" (System.Char.ToUpper(s.[0])) (s.Substring(1))
-                                               | _ -> "RSVP")
-                                          | "bookmark" -> "Bookmark"
-                                          | "ai-memex" -> "AI Memex"
-                                          | _ -> item.ContentType)
-                                ]
-                            ]
-                        ]
-                        
-                        div [ _class "card-body" ] [
-                            h2 [ _class "p-name card-title" ] [
-                                a [ _class "u-url title-link"; _href properPermalink ] [ Text item.Title ]
-                            ]
-                            div [ _class "e-content card-content" ] [
-                                // Compose the chrome-free structured body directly (B2 / F7).
-                                rawText item.BodyHtml.Value
-                            ]
-                        ]
-                        
-                        footer [ _class "card-footer" ] [
-                            postToolbar PostToolbarContext.Browse properPermalink
-                            div [ _class "card-meta" ] [
-                                if item.Tags.Length > 0 then
-                                    div [ _class "p-category tags" ] [
-                                        for tag in item.Tags do
-                                            a [ _class "tag-link"; _href $"/tags/{sanitizeTagForUrl tag}/" ] [ Text $"#{tag}" ]
-                                    ]
-                            ]
-                        ]
-                    ]
+                    item
+                    |> fun current -> BrowseProjection.project current (pinnedUrls.Contains(current.Url))
+                    |> BrowseViews.renderCard
             ]
             
             // Progressive loading container for additional content chunks per type
@@ -361,24 +205,13 @@ let timelineHomeViewStratified (initialItems: UnifiedFeeds.UnifiedFeedItem array
                 for (contentType, items) in remainingItemsByType do
                     if not items.IsEmpty then
                         let contentTypeItemsJson =
-                            // B2.2: structured serialization via System.Text.Json over a typed
-                            // record. The clean body comes from item.BodyHtml (B2.1 seam).
                             items
                             |> List.map (fun item ->
-                                let fileName = Path.GetFileNameWithoutExtension(item.Url)
-                                let properPermalink = sprintf "%s%s/" (ContentTypes.urlPrefixForKey item.ContentType) fileName
-                                { title = item.Title
-                                  contentType = item.ContentType
-                                  date = item.Date
-                                  url = properPermalink
-                                  content = item.BodyHtml.Value
-                                  toolbar = RenderView.AsString.xmlNode (postToolbar PostToolbarContext.Browse properPermalink)
-                                  rsvpStatus = (match item.RsvpStatus with Some s -> s | None -> "")
-                                  reviewItemType =
-                                      (if item.ContentType = "reviews" then
-                                           extractReviewItemType item.Content |> Option.defaultValue ""
-                                       else "")
-                                  tags = item.Tags })
+                                { BrowseViews.ProgressiveBrowseItem.contentType = contentType
+                                  BrowseViews.ProgressiveBrowseItem.html =
+                                      item
+                                      |> fun current -> BrowseProjection.project current false
+                                      |> BrowseViews.renderCardHtml })
                             |> List.toArray
                             |> JsonSerializer.Serialize
 

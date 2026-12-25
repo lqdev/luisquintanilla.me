@@ -39,6 +39,7 @@ jobs:
             test-atproto-media \
             test-follow-yaml \
             test-qr-styled \
+            test-browse-excerpts \
             test-docs-integrity \
             test-redesign-assets \
             test-redesign-navigation \
@@ -150,6 +151,8 @@ jobs:
           parent_exception_args=()
           if [[ "$PULL_REQUEST_NUMBER" == "3074" ]]; then
             parent_exception_args=(--exceptions test-scripts/redesign/parent-exceptions.json)
+          elif [[ "$PULL_REQUEST_NUMBER" == "3076" ]]; then
+            parent_exception_args=(--exceptions test-scripts/redesign/pr05-parent-exceptions.json)
           fi
           python test-scripts/redesign/inventory.py \
             --public "$RUNNER_TEMP/redesign-b0-one" \
