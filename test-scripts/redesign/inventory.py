@@ -58,10 +58,10 @@ def route_for(path, public):
     return "/" + relative
 
 
-def sha256_inputs(files):
+def sha256_inputs(files, root):
     digest = hashlib.sha256()
     for path in files:
-        digest.update(path.as_posix().encode("utf-8"))
+        digest.update(path.relative_to(root).as_posix().encode("utf-8"))
         digest.update(b"\0")
         digest.update(path.read_bytes())
     return digest.hexdigest()
@@ -124,7 +124,7 @@ def main():
         "input_snapshot_sha256": args.input_snapshot_sha,
         "generated_file_count": len(files),
         "generated_bytes": sum(path.stat().st_size for path in files),
-        "generated_tree_sha256": sha256_inputs(files),
+        "generated_tree_sha256": sha256_inputs(files, args.public),
         "routes": routes,
         "candidate_routes": {},
         "selectors": {
