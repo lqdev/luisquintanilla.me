@@ -18,8 +18,17 @@ module StaticPagesBuilder
         // Wrap the standard content view and append a ProfilePage @graph whose
         // mainEntity is the shared #person node (site-wide identity graph).
         let aboutContent =
-            div [ _class "mr-auto" ] [
-                rawText aboutHtml
+            div [ _class "profile-page about-page" ] [
+                div [ _class "profile-page-intro" ] [
+                    img [ _src ("/" + Constants.Avatar.sourceFileName)
+                          _alt "Luis Quintanilla"
+                          _class "profile-page-avatar u-photo"
+                          _width "96"
+                          _height "96" ]
+                    div [ _class "profile-page-copy" ] [
+                        rawText aboutHtml
+                    ]
+                ]
                 script [ _type "application/ld+json" ] [
                     rawText (StructuredData.profilePageJson "/about/")
                 ]
@@ -104,7 +113,11 @@ module StaticPagesBuilder
         writePageToDir saveDir "index.html" toolsPage
 
     let buildContactPage () = 
-        let contactContent = convertFileToHtml (Path.Join(srcDir,"contact.md")) |> contentView
+        let contactHtml = convertFileToHtml (Path.Join(srcDir,"contact.md"))
+        let contactContent =
+            div [ _class "profile-page contact-page" ] [
+                rawText contactHtml
+            ]
         let contactPage =
             generatePage
                 (pageMetadata "/contact/" "Ways to contact Luis Quintanilla across the open web." "website")
