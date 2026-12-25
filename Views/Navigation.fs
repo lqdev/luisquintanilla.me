@@ -208,7 +208,7 @@ let siteHeader : XmlNode list =
         a [_class "skip-link"; _href "#main-content"] [Text "Skip to main content"]
         header [_class "site-header"; attr "role" "banner"] [
             div [_class "site-header-inner"] [
-                a [_class "site-brand"; _href "/"; attr "aria-label" "Home"] [
+                a [_class "site-brand"; _href "/"] [
                     img [_src "/assets/identity/lq9a-rounded.svg"; _alt ""; _width "32"; _height "32"]
                     span [_class "site-brand-wordmark"] [Text Constants.Author.name]
                 ]

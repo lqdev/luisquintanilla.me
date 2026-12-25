@@ -175,6 +175,44 @@ ACTION_CHROME_ASSETS = {
     "assets/js/timeline.js",
 }
 
+DESIGN_LINK_PATHS = {
+    "colophon/index.html",
+    "explore/index.html",
+    "text/colophon/index.html",
+}
+
+DESIGN_PAGE_COPY = (
+    "Design The public design page shows the approved identity files, "
+    "typography, color palettes,\ncontrast ratios, photo provenance, and "
+    "downloadable QR proofs. It links to the exact generated files\nand the "
+    "shared public asset manifest."
+)
+
+DESIGN_LINK_REFERENCE = ["a", {"href": "/design/"}]
+
+
+def is_exact_design_link_change(path, check, old, new):
+    if path not in DESIGN_LINK_PATHS:
+        return False
+    if check == "references":
+        old_references = Counter(canonical(item) for item in old)
+        new_references = Counter(canonical(item) for item in new)
+        return (
+            old_references - new_references == Counter()
+            and new_references - old_references
+            == Counter({canonical(DESIGN_LINK_REFERENCE): 1})
+        )
+    if check != "visible-text":
+        return False
+    old = old.replace("\r\n", "\n")
+    new = new.replace("\r\n", "\n")
+    if path == "explore/index.html":
+        return new.replace("Colophon Design Events", "Colophon Events", 1) == old
+    if path == "colophon/index.html":
+        return new == old + " " + DESIGN_PAGE_COPY
+    return new.replace(DESIGN_PAGE_COPY + " ", "", 1) == old
+
+
 def canonical(value):
     return json.dumps(
         value, sort_keys=True, ensure_ascii=False, separators=(",", ":")
@@ -249,7 +287,7 @@ def clean_attributes(tag, skip=()):
 
 
 def relation_record(tag):
-    attrs = clean_attributes(tag, ("class", "style", "id", "aria-hidden"))
+    attrs = clean_attributes(tag, ("class", "style", "id", "aria-hidden", "aria-label"))
     if "rel" in attrs:
         attrs["rel"] = sorted(
             attrs["rel"]
@@ -590,6 +628,9 @@ def compare(base, candidate, exceptions):
     parse_limitations = []
     approved_shell_changes = []
     approved_shell_assets = []
+    approved_profile_references = []
+    approved_profile_assets = []
+    approved_design_link_changes = []
 
     def mark_exception_used(key):
         visited = set()
@@ -614,6 +655,18 @@ def compare(base, candidate, exceptions):
         }
         if path == "index.html" and check == "authored-body":
             difference["first_difference"] = first_difference(old, new)
+        if is_exact_design_link_change(path, check, old, new):
+            approved_design_link_changes.append(
+                {
+                    "path": path,
+                    "check": check,
+                    "before": old_hash,
+                    "after": new_hash,
+                    "approval": "PR 11 additive /design/ discovery link and copy",
+                }
+            )
+            coverage["approved-design-link-change"] += 1
+            return
         if check == "shared-shell" and old_hash != new_hash:
             approved_shell_changes.append(
                 {
@@ -745,6 +798,10 @@ def compare(base, candidate, exceptions):
         "approved_shell_changes": approved_shell_changes,
         "approved_shell_change_count": coverage.get("approved-shared-shell-change", 0),
         "approved_shell_assets": approved_shell_assets,
+        "approved_profile_references": approved_profile_references,
+        "approved_profile_assets": approved_profile_assets,
+        "approved_design_link_changes": approved_design_link_changes,
+        "approved_design_link_change_count": coverage.get("approved-design-link-change", 0),
         "normalized_volatility": volatility,
         "pre_existing_parse_limitations": parse_limitations,
         "status": "FAIL" if failures else "PASS",

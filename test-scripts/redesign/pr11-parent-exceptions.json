@@ -1,0 +1,11 @@
+[
+  {
+    "path": "assets/css/custom/specialized.css",
+    "check": "bytes",
+    "before": "93349d92505eaefa807b63a5494a3e622d85552ad0f77385d5736c8c05a6f929",
+    "after": "6ae5e89d229f9aa5186398e573b39c41a9c1672475ce71486b7cd5ec6a995da5",
+    "reason": "PR 11's measured day-palette travel coordinate-link border was below 3:1; this exact CSS fingerprint covers the scoped contrast correction.",
+    "approved_by": "lqdev",
+    "ticket": "PR 11 travel coordinate-link accessibility"
+  }
+]

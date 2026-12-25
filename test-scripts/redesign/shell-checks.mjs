@@ -95,6 +95,32 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
+function colorChannels(color) {
+  const rgb = color.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (rgb) return rgb.slice(1).map(Number);
+  const hex = color.match(/^#([0-9a-f]{6})$/i);
+  if (hex) {
+    return [0, 2, 4].map((index) => Number.parseInt(hex[1].slice(index, index + 2), 16));
+  }
+  throw new Error(`Unsupported computed color: ${color}`);
+}
+
+function sameColor(first, second) {
+  return colorChannels(first).join(",") === colorChannels(second).join(",");
+}
+
+function contrastRatio(first, second) {
+  const luminance = (color) => {
+    const [red, green, blue] = colorChannels(color).map((channel) => {
+      const value = channel / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const values = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+
 async function contextFor(browser, origin, options = {}) {
   const context = await browser.newContext({
     serviceWorkers: "block",
@@ -266,6 +292,345 @@ async function main() {
           await systemPage.emulateMedia({ colorScheme: "light" });
           await systemPage.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "day");
           await systemContext.close();
+        });
+
+        await record(engine, "button and outline contrast in every lighting mode", async () => {
+          const context = await contextFor(browser, server.origin, {
+            colorScheme: "light",
+            reducedMotion: "reduce",
+          });
+          const page = await context.newPage();
+          await page.goto(`${server.origin}/`, { waitUntil: "load" });
+          await page.locator(".appearance-summary").click();
+          await page.evaluate(() => {
+            const primary = document.createElement("button");
+            primary.className = "btn btn-primary";
+            primary.textContent = "Primary contrast probe";
+            primary.dataset.contrastProbe = "primary";
+            const secondary = document.createElement("button");
+            secondary.className = "btn btn-secondary";
+            secondary.textContent = "Outline contrast probe";
+            secondary.dataset.contrastProbe = "outline";
+            document.body.append(primary, secondary);
+          });
+
+          const verifyContrast = async (expectedTheme, expectedMode, label) => {
+            await page.evaluate(() =>
+              document.querySelector('[data-contrast-probe="outline"]').focus({ preventScroll: true }),
+            );
+            await page.mouse.move(1, 1);
+            await page.waitForFunction(() => {
+              const button = document.querySelector('[data-contrast-probe="outline"]');
+              if (!button) return false;
+              const style = getComputedStyle(button);
+              const focus = getComputedStyle(document.documentElement).getPropertyValue("--focus").trim();
+              const probe = document.createElement("span");
+              probe.style.color = focus;
+              document.body.append(probe);
+              const expected = getComputedStyle(probe).color;
+              probe.remove();
+              return style.outlineStyle === "solid" && style.outlineColor === expected;
+            });
+            const styles = await page.evaluate(() => {
+              const root = document.documentElement;
+              const primary = document.querySelector('[data-contrast-probe="primary"]');
+              const outline = document.querySelector('[data-contrast-probe="outline"]');
+              const primaryStyle = getComputedStyle(primary);
+              const outlineStyle = getComputedStyle(outline);
+              const rootStyle = getComputedStyle(root);
+              return {
+                theme: root.getAttribute("data-theme"),
+                mode: root.getAttribute("data-mode"),
+                lighting: root.getAttribute("data-lighting"),
+                buttonTextToken: primaryStyle.getPropertyValue("--button-text").trim(),
+                onAccentToken: primaryStyle.getPropertyValue("--on-accent").trim(),
+                buttonBackgroundToken: primaryStyle.getPropertyValue("--button-background").trim(),
+                rootButtonTextToken: rootStyle.getPropertyValue("--button-text").trim(),
+                primaryText: primaryStyle.color,
+                primaryBackground: primaryStyle.backgroundColor,
+                pageBackground: getComputedStyle(document.body).backgroundColor,
+                outlineText: outlineStyle.color,
+                outlineBorder: outlineStyle.borderTopColor,
+                focusOutline: outlineStyle.outlineColor,
+                focusOutlineStyle: outlineStyle.outlineStyle,
+              };
+            });
+            assert(styles.theme === expectedTheme, `${label}: expected ${expectedTheme}, got ${styles.theme}`);
+            assert(styles.mode === expectedMode, `${label}: expected ${expectedMode} mode, got ${styles.mode}`);
+            assert(styles.buttonTextToken && !styles.buttonTextToken.includes("var("), `${label}: --button-text did not resolve`);
+            assert(
+              sameColor(styles.buttonTextToken, styles.primaryText),
+              `${label}: primary button text does not use resolved --button-text (${styles.primaryText} vs ${styles.buttonTextToken})`,
+            );
+            assert(
+              sameColor(styles.buttonTextToken, styles.onAccentToken),
+              `${label}: --button-text does not use --on-accent (${styles.buttonTextToken} vs ${styles.onAccentToken}; root ${styles.rootButtonTextToken})`,
+            );
+            assert(
+              sameColor(styles.buttonBackgroundToken, styles.primaryBackground),
+              `${label}: primary button background does not use its resolved theme token (${styles.primaryBackground} vs ${styles.buttonBackgroundToken})`,
+            );
+            assert(
+              contrastRatio(styles.primaryText, styles.primaryBackground) >= 4.5,
+              `${label}: primary button text contrast is below 4.5:1 (${styles.primaryText} on ${styles.primaryBackground})`,
+            );
+            assert(
+              contrastRatio(styles.outlineText, styles.pageBackground) >= 4.5,
+              `${label}: outlined button text contrast is below 4.5:1`,
+            );
+            assert(
+              contrastRatio(styles.outlineBorder, styles.pageBackground) >= 3,
+              `${label}: outlined button border contrast is below 3:1`,
+            );
+            assert(
+              styles.focusOutlineStyle === "solid"
+                && contrastRatio(styles.focusOutline, styles.pageBackground) >= 3,
+              `${label}: focus outline contrast is below 3:1 (${styles.focusOutline} on ${styles.pageBackground})`,
+            );
+          };
+
+          await verifyContrast("day", "standard", "system light");
+          await page.locator('[data-appearance-lighting="day"]').click();
+          await verifyContrast("day", "standard", "explicit day");
+          await page.locator('[data-appearance-presentation="field"]').click();
+          await verifyContrast("day", "field", "day field");
+          await page.locator('[data-appearance-lighting="night"]').click();
+          await verifyContrast("night", "field", "night field");
+          await page.locator('[data-appearance-presentation="standard"]').click();
+          await verifyContrast("night", "standard", "explicit night");
+          await page.locator('[data-appearance-lighting="system"]').click();
+          await verifyContrast("day", "standard", "system light restored");
+          await page.emulateMedia({ colorScheme: "dark" });
+          await page.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "night");
+          await verifyContrast("night", "standard", "system dark");
+
+          const designPage = await context.newPage();
+          await designPage.emulateMedia({ colorScheme: "dark" });
+          await designPage.goto(`${server.origin}/design/`, { waitUntil: "load" });
+          await designPage.locator(".appearance-summary").click();
+          const verifyDesignLinkCue = async (label, expectedTheme, expectedMode) => {
+            const link = designPage.locator(".design-page-footer p a").first();
+            const style = await link.evaluate((node) => {
+              const computed = getComputedStyle(node);
+              return {
+                theme: document.documentElement.getAttribute("data-theme"),
+                mode: document.documentElement.getAttribute("data-mode"),
+                decoration: computed.textDecorationLine,
+                offset: computed.textUnderlineOffset,
+              };
+            });
+            assert(style.theme === expectedTheme, `${label}: expected ${expectedTheme}, got ${style.theme}`);
+            assert(style.mode === expectedMode, `${label}: expected ${expectedMode}, got ${style.mode}`);
+            assert(style.decoration.includes("underline"), `${label}: design-page text link has no persistent underline`);
+            assert(style.offset !== "auto", `${label}: design-page underline has no offset`);
+          };
+          await verifyDesignLinkCue("system dark link", "night", "standard");
+          await designPage.emulateMedia({ colorScheme: "light" });
+          await designPage.waitForFunction(() => document.documentElement.getAttribute("data-theme") === "day");
+          await verifyDesignLinkCue("system light link", "day", "standard");
+          await designPage.locator('[data-appearance-lighting="day"]').click();
+          await verifyDesignLinkCue("explicit day link", "day", "standard");
+          await designPage.locator('[data-appearance-presentation="field"]').click();
+          await verifyDesignLinkCue("day field link", "day", "field");
+          await designPage.locator('[data-appearance-lighting="night"]').click();
+          await verifyDesignLinkCue("night field link", "night", "field");
+          await designPage.locator('[data-appearance-presentation="standard"]').click();
+          await verifyDesignLinkCue("explicit night link", "night", "standard");
+          await context.close();
+        });
+
+        await record(engine, "travel-button-contrast across four palettes", async () => {
+          const travelContext = await contextFor(browser, server.origin, {
+            colorScheme: "light",
+            reducedMotion: "reduce",
+          });
+          const travelPage = await travelContext.newPage();
+          await travelPage.goto(`${server.origin}${fixtures.routes["travel-guide"]}`, { waitUntil: "load" });
+          await travelPage.locator(".appearance-summary").click();
+
+          const links = travelPage.locator(".travel-place-card .coordinate-links a.btn:visible");
+          assert(await links.count() >= 2, "Travel coordinate links are missing");
+          await travelPage.locator(".travel-place-card").first().evaluate((card) => {
+            const button = document.createElement("button");
+            button.className = "btn btn-primary";
+            button.textContent = "Disabled contrast probe";
+            button.disabled = true;
+            button.dataset.disabledContrastProbe = "true";
+            button.dataset.clickCount = "0";
+            button.addEventListener("click", () => {
+              button.dataset.clickCount = String(Number(button.dataset.clickCount) + 1);
+            });
+            card.append(button);
+          });
+
+          const verifyPalette = async (expectedTheme, expectedMode, label) => {
+            await travelPage.mouse.move(1, 1);
+            await travelPage.waitForTimeout(50);
+            const normal = await travelPage.evaluate(() => {
+              const root = document.documentElement;
+              const links = [...document.querySelectorAll(".travel-place-card .coordinate-links a.btn")]
+                .filter((link) => link.getClientRects().length > 0);
+              const card = links[0]?.closest(".travel-place-card");
+              return {
+                theme: root.getAttribute("data-theme"),
+                mode: root.getAttribute("data-mode"),
+                cardBackground: card ? getComputedStyle(card).backgroundColor : "",
+                links: links.map((link) => {
+                  const style = getComputedStyle(link);
+                  return { color: style.color, border: style.borderTopColor };
+                }),
+              };
+            });
+            assert(normal.theme === expectedTheme, `${label}: expected ${expectedTheme}, got ${normal.theme}`);
+            assert(normal.mode === expectedMode, `${label}: expected ${expectedMode} mode, got ${normal.mode}`);
+            assert(normal.links.length >= 2, `${label}: travel coordinate links are not visible`);
+            for (const link of normal.links) {
+              assert(
+                contrastRatio(link.color, normal.cardBackground) >= 4.5,
+                `${label}: coordinate-link text contrast is below 4.5:1 (${link.color} on ${normal.cardBackground})`,
+              );
+              assert(
+                contrastRatio(link.border, normal.cardBackground) >= 3,
+                `${label}: coordinate-link border contrast is below 3:1 (${link.border} on ${normal.cardBackground})`,
+              );
+            }
+
+            await links.first().hover();
+            await travelPage.waitForTimeout(50);
+            const hovered = await links.first().evaluate((link) => {
+              const style = getComputedStyle(link);
+              return {
+                color: style.color,
+                background: style.backgroundColor,
+                border: style.borderTopColor,
+                buttonText: style.getPropertyValue("--button-text").trim(),
+                buttonBackground: style.getPropertyValue("--button-background").trim(),
+                cardBackground: getComputedStyle(link.closest(".travel-place-card")).backgroundColor,
+              };
+            });
+            assert(
+              sameColor(hovered.color, hovered.buttonText),
+              `${label}: hover text does not use --button-text (${hovered.color} vs ${hovered.buttonText})`,
+            );
+            assert(
+              sameColor(hovered.background, hovered.buttonBackground)
+                && sameColor(hovered.border, hovered.buttonBackground),
+              `${label}: hover background and border do not use --button-background`,
+            );
+            assert(
+              contrastRatio(hovered.color, hovered.background) >= 4.5,
+              `${label}: hovered coordinate-link text contrast is below 4.5:1`,
+            );
+            assert(
+              contrastRatio(hovered.border, hovered.cardBackground) >= 3,
+              `${label}: hovered coordinate-link border contrast is below 3:1`,
+            );
+
+            await travelPage.mouse.move(1, 1);
+            await travelPage.keyboard.press("Tab");
+            await links.first().focus();
+            await travelPage.waitForFunction(() => {
+              const link = document.querySelector(".travel-place-card .coordinate-links a.btn:focus-visible");
+              if (!link) return false;
+              const style = getComputedStyle(link);
+              const probe = document.createElement("span");
+              probe.style.color = style.getPropertyValue("--button-text").trim();
+              probe.style.backgroundColor = style.getPropertyValue("--button-background").trim();
+              probe.style.borderTopColor = style.getPropertyValue("--button-background").trim();
+              probe.style.outlineColor = getComputedStyle(document.documentElement)
+                .getPropertyValue("--focus")
+                .trim();
+              document.body.append(probe);
+              const expected = getComputedStyle(probe);
+              const settled = style.color === expected.color
+                && style.backgroundColor === expected.backgroundColor
+                && style.borderTopColor === expected.borderTopColor
+                && style.outlineColor === expected.outlineColor;
+              probe.remove();
+              return settled;
+            });
+            const focused = await travelPage.evaluate(() => {
+              const link = document.querySelector(".travel-place-card .coordinate-links a.btn:focus-visible");
+              if (!link) {
+                const active = document.activeElement;
+                return {
+                  focusVisible: false,
+                  activeTag: active?.tagName ?? "",
+                  activeClass: active?.className ?? "",
+                };
+              }
+              const style = getComputedStyle(link);
+              return {
+                focusVisible: true,
+                color: style.color,
+                background: style.backgroundColor,
+                border: style.borderTopColor,
+                outline: style.outlineColor,
+                outlineStyle: style.outlineStyle,
+                buttonText: style.getPropertyValue("--button-text").trim(),
+                buttonBackground: style.getPropertyValue("--button-background").trim(),
+                cardBackground: getComputedStyle(link.closest(".travel-place-card")).backgroundColor,
+              };
+            });
+            assert(
+              focused.focusVisible,
+              `${label}: keyboard focus is not visibly styled (active ${focused.activeTag}.${focused.activeClass})`,
+            );
+            assert(
+              sameColor(focused.color, focused.buttonText),
+              `${label}: focus text does not use --button-text (${focused.color} vs ${focused.buttonText})`,
+            );
+            assert(
+              sameColor(focused.background, focused.buttonBackground)
+                && sameColor(focused.border, focused.buttonBackground),
+              `${label}: focus background and border do not use --button-background`,
+            );
+            assert(
+              contrastRatio(focused.color, focused.background) >= 4.5,
+              `${label}: focused coordinate-link text contrast is below 4.5:1`,
+            );
+            assert(
+              focused.outlineStyle === "solid"
+                && contrastRatio(focused.outline, focused.cardBackground) >= 3,
+              `${label}: keyboard focus indicator contrast is below 3:1 (${focused.outline} on ${focused.cardBackground}, ${focused.outlineStyle})`,
+            );
+
+            const disabled = await travelPage.locator("[data-disabled-contrast-probe]").evaluate((button) => {
+              button.click();
+              const style = getComputedStyle(button);
+              return {
+                disabled: button.disabled,
+                color: style.color,
+                background: style.backgroundColor,
+                opacity: style.opacity,
+                cursor: style.cursor,
+                clicks: button.dataset.clickCount,
+              };
+            });
+            assert(disabled.disabled, `${label}: disabled contrast probe is not natively disabled`);
+            assert(disabled.opacity === "1", `${label}: disabled button text is faded (${disabled.opacity})`);
+            assert(
+              contrastRatio(disabled.color, disabled.background) >= 4.5,
+              `${label}: disabled button label contrast is below 4.5:1`,
+            );
+            assert(disabled.cursor.includes("not-allowed"), `${label}: disabled cursor fallback is missing`);
+            assert(disabled.clicks === "0", `${label}: disabled button was activated`);
+          };
+
+          await travelPage.locator('[data-appearance-lighting="day"]').click();
+          await travelPage.locator('[data-appearance-presentation="standard"]').click();
+          await travelPage.waitForTimeout(50);
+          await verifyPalette("day", "standard", "day");
+          await travelPage.locator('[data-appearance-lighting="night"]').click();
+          await travelPage.waitForTimeout(50);
+          await verifyPalette("night", "standard", "night");
+          await travelPage.locator('[data-appearance-presentation="field"]').click();
+          await travelPage.waitForTimeout(50);
+          await verifyPalette("night", "field", "night field");
+          await travelPage.locator('[data-appearance-lighting="day"]').click();
+          await travelPage.waitForTimeout(50);
+          await verifyPalette("day", "field", "day field");
+          await travelContext.close();
         });
 
         await record(engine, "denied storage and Field mode", async () => {
