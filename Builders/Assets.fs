@@ -64,6 +64,11 @@ module AssetsBuilder
                     Directory.CreateDirectory(Path.GetDirectoryName(destFile)) |> ignore
                     File.Copy(file, destFile, true))
         )
+
+        let textOnlyStylesheetSource = Path.Join(srcDir, "css", "text-only.css")
+        let textOnlyStylesheetTarget = Path.Join(outputDir, "text", "style.css")
+        Directory.CreateDirectory(Path.GetDirectoryName(textOnlyStylesheetTarget)) |> ignore
+        File.Copy(textOnlyStylesheetSource, textOnlyStylesheetTarget, true)
         
         // Copy favicon & avatar
         File.Copy(Path.Join(srcDir,"favicon.ico"),Path.Join(outputDir,"favicon.ico"),true)
