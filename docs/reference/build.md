@@ -68,11 +68,14 @@ why the hashes differ.
 - `test-follow-choice.js` and `test-follow-processing.js`, run with Node
 
 Its api job runs `npm ci`, `npm audit`, and `npm test` in `api/`. The redesign job keeps B0 and its
-input snapshot pinned, checks B0 against itself, and validates its static routes. It reports B0 to
-candidate differences, then gates a same-input comparison between the PR base and candidate
-outputs. It also runs Chromium, Firefox, and WebKit smoke checks and uploads reports and
-screenshots. The job never publishes, deploys, delivers federation, syncs AT Protocol, or sends
-Webmentions.
+input snapshot pinned, checks B0 against itself, and validates its static routes. For pull requests,
+it pins the candidate checkout to the event's merge commit and the live-main checkout to that event's
+base SHA, then checks that the merge commit's first parent matches that base. This keeps the
+comparison tied to the base SHA carried by the event, even if the moving pull request merge ref
+advances while a job waits. It reports B0 to candidate differences, then gates a same-input
+comparison between the PR base and candidate outputs. It also runs Chromium,
+Firefox, and WebKit smoke checks and uploads reports and screenshots. The job never publishes,
+deploys, delivers federation, syncs AT Protocol, or sends Webmentions.
 
 Run the same harness locally with the commands in
 [`test-scripts/redesign/README.md`](../../test-scripts/redesign/README.md). A missing browser or
