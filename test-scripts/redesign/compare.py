@@ -438,7 +438,7 @@ def compare(base, candidate, exceptions):
                 )
                 coverage["normalized-volatility"] += 1
                 continue
-            record(relative, check, old_value, new_value)
+            record(relative, check, old_normalized, new_normalized)
 
     for key in sorted(set(accepted) - used):
         failures.append(

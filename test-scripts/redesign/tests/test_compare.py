@@ -313,6 +313,42 @@ class CompareTests(unittest.TestCase):
         (self.candidate / "avatar.png").write_bytes(b"unexpected")
         self.assertEqual(self.run_compare([exception])["status"], "FAIL")
 
+    def test_exception_hash_ignores_volatile_graph_timestamp(self):
+        relative = Path("resources/ai-memex/graph.json")
+        baseline_path = self.base / relative
+        candidate_path = self.candidate / relative
+        baseline_path.parent.mkdir(parents=True)
+        candidate_path.parent.mkdir(parents=True)
+        baseline = {
+            "nodes": [{"id": "entry", "title": "Original"}],
+            "stats": {"generatedAt": "2026-01-01T00:00:00Z"},
+        }
+        candidate = {
+            "nodes": [{"id": "entry", "title": "Approved update"}],
+            "stats": {"generatedAt": "2026-01-01T00:00:00Z"},
+        }
+        baseline_path.write_text(json.dumps(baseline))
+        candidate_path.write_text(json.dumps(candidate))
+        report = self.run_compare()
+        failure = next(
+            item
+            for item in report["failures"]
+            if item["path"] == relative.as_posix() and item["check"] == "json"
+        )
+        exception = {
+            key: failure[key] for key in ("path", "check", "before", "after")
+        }
+        exception.update(
+            reason="approved semantic update",
+            approved_by="test owner",
+            ticket="test",
+        )
+
+        candidate["stats"]["generatedAt"] = "2026-01-02T00:00:00Z"
+        candidate_path.write_text(json.dumps(candidate))
+
+        self.assertEqual(self.run_compare([exception])["status"], "PASS")
+
     def test_new_path_reported(self):
         (self.candidate / "design.html").write_text(HTML)
         self.assertEqual(self.run_compare()["new_paths"], ["design.html"])
