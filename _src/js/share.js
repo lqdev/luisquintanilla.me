@@ -8,6 +8,7 @@
     'use strict';
 
     const bindingKey = 'postActionsBound';
+    let nextQrPanelId = 0;
 
     const PostActions = {
         init() {
@@ -19,6 +20,21 @@
         },
 
         handleClick(event) {
+            const qrToggle = event.target.closest('.qr-code-toggle');
+            if (qrToggle) {
+                event.preventDefault();
+                PostActions.toggleQr(qrToggle);
+                return;
+            }
+
+            const qrSummary = event.target.closest('.qr-code-disclosure > .qr-code-btn');
+            if (qrSummary) {
+                event.preventDefault();
+                const toggle = PostActions.enhanceQrDisclosure(qrSummary.closest('.qr-code-disclosure'));
+                if (toggle) PostActions.toggleQr(toggle);
+                return;
+            }
+
             const copyButton = event.target.closest('.copy-permalink-btn');
             if (copyButton) {
                 event.preventDefault();
@@ -69,26 +85,79 @@
             if (status) status.textContent = message;
         },
 
-        feedback(button, state, label, title) {
+        enhanceQrDisclosure(disclosure) {
+            if (!disclosure) return null;
+            const summary = disclosure.querySelector(':scope > summary.qr-code-btn');
+            const panel = disclosure.querySelector(':scope > .qr-code-panel');
+            const controls = disclosure.closest('.post-action-controls');
+            if (!summary || !panel || !controls) return null;
+
+            let panelId;
+            do {
+                panelId = `post-action-qr-${++nextQrPanelId}`;
+            } while (document.getElementById(panelId));
+
+            const toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'qr-code-btn permalink-action-btn qr-code-toggle';
+            toggle.title = summary.title;
+            toggle.setAttribute('aria-label', summary.getAttribute('aria-label') || summary.title);
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.setAttribute('aria-controls', panelId);
+            for (const child of summary.childNodes) {
+                toggle.append(child.cloneNode(true));
+            }
+
+            panel.id = panelId;
+            panel.classList.add('post-action-panel-row');
+            panel.hidden = true;
+            disclosure.replaceWith(toggle);
+            controls.insertAdjacentElement('afterend', panel);
+            toggle.focus({ preventScroll: true });
+            return toggle;
+        },
+
+        toggleQr(toggle) {
+            const panel = document.getElementById(toggle.getAttribute('aria-controls'));
+            if (!panel) return;
+            const opening = toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(opening));
+            panel.hidden = !opening;
+        },
+
+        clearFeedback(button) {
+            const feedback = button._postActionFeedback;
+            if (!feedback) return;
+            if (feedback.timeout) {
+                window.clearTimeout(feedback.timeout);
+                feedback.timeout = null;
+            }
+            ['copied', 'shared', 'copy-error', 'share-error'].forEach(className => button.classList.remove(className));
+            const icon = button.querySelector('.button-icon');
+            if (icon) icon.textContent = feedback.icon;
+            button.setAttribute('title', feedback.title);
+        },
+
+        feedback(button, state, title) {
             const toolbarButtonClasses = ['copied', 'shared', 'copy-error', 'share-error'];
             toolbarButtonClasses.forEach(className => button.classList.remove(className));
             button.classList.add(state);
 
             const icon = button.querySelector('.button-icon');
-            const labelNode = button.querySelector('.button-label');
             button._postActionFeedback ||= {
                 icon: icon?.textContent || '',
-                label: labelNode?.textContent || '',
-                title: button.getAttribute('title') || ''
+                title: button.getAttribute('title') || '',
+                timeout: null
             };
+            if (button._postActionFeedback.timeout) {
+                window.clearTimeout(button._postActionFeedback.timeout);
+            }
             if (icon) icon.textContent = state.endsWith('error') ? '✗' : '✓';
-            if (labelNode) labelNode.textContent = label;
             button.setAttribute('title', title);
 
-            window.setTimeout(() => {
-                button.classList.remove(state);
+            button._postActionFeedback.timeout = window.setTimeout(() => {
+                toolbarButtonClasses.forEach(className => button.classList.remove(className));
                 if (icon) icon.textContent = button._postActionFeedback.icon;
-                if (labelNode) labelNode.textContent = button._postActionFeedback.label;
                 button.setAttribute('title', button._postActionFeedback.title);
             }, 2200);
         },
@@ -124,13 +193,14 @@
         },
 
         async copy(button, url, successMessage) {
+            this.clearFeedback(button);
             this.setStatus(button, '');
             if (navigator.clipboard && window.isSecureContext) {
                 try {
                     await navigator.clipboard.writeText(url);
                 } catch (error) {
                     console.warn('Clipboard access was denied:', error);
-                    this.feedback(button, 'copy-error', 'Copy failed', 'Clipboard access denied');
+                    this.feedback(button, 'copy-error', 'Clipboard access denied');
                     this.revealUrl(button, url, 'Clipboard access was denied. Select and copy the URL below.');
                     return false;
                 }
@@ -142,13 +212,13 @@
                     console.warn('Clipboard fallback failed:', error);
                 }
                 if (!copied) {
-                    this.feedback(button, 'copy-error', 'Copy failed', 'Copy failed');
+                    this.feedback(button, 'copy-error', 'Copy failed');
                     this.revealUrl(button, url, 'Automatic copy is unavailable. Select and copy the URL below.');
                     return false;
                 }
             }
 
-            this.feedback(button, 'copied', 'Copied!', successMessage || 'Link copied');
+            this.feedback(button, 'copied', successMessage || 'Link copied');
             this.setStatus(button, successMessage || 'Link copied to clipboard.');
             return true;
         },
@@ -178,6 +248,8 @@
         },
 
         async shareButton(button) {
+            this.clearFeedback(button);
+            this.setStatus(button, '');
             const data = this.metadata(button);
             if (!this.canUseNativeShare(data)) {
                 await this.copy(button, data.url, 'Sharing is unavailable; link copied to clipboard.');
@@ -186,7 +258,7 @@
 
             try {
                 await navigator.share(data);
-                this.feedback(button, 'shared', 'Shared!', 'Shared');
+                this.feedback(button, 'shared', 'Shared');
                 this.setStatus(button, 'Link shared.');
             } catch (error) {
                 if (error?.name === 'AbortError') {

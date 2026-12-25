@@ -107,14 +107,22 @@ let private renderFilters
         attr "aria-label" "Timeline filters"
     ] [
         for filter in filters do
-            let active = filter.Key = activeFilter
-            a [
-                _class (if active then "filter-btn active" else "filter-btn")
-                _href filter.Href
-                attr "data-filter" filter.Key
-                if active then attr "aria-current" "page"
+            if filter.Key <> ContentTypes.AlbumCollection then
+                let active = filter.Key = activeFilter
+                a [
+                    _class (if active then "filter-btn active" else "filter-btn")
+                    _href filter.Href
+                    attr "data-filter" filter.Key
+                    if active then attr "aria-current" "page"
+                ] [
+                    Text filter.Label
+                ]
+        if activeFilter = ContentTypes.AlbumCollection then
+            span [
+                _class "filter-context"
+                attr "aria-current" "page"
             ] [
-                Text filter.Label
+                Text "Albums"
             ]
     ]
 
@@ -206,46 +214,29 @@ let private timelineHeader
     (tagline: string)
     =
     header [ _class "timeline-header profile-masthead text-center h-card" ] [
-        figure [ _class "profile-masthead-banner" ] [
-            tag "picture" [] [
+        figure [ _class "profile-masthead-banner has-video" ] [
+            tag "video" [
+                _class "profile-masthead-image profile-masthead-video"
+                attr "data-masthead-autoplay" "true"
+                attr "controls" "controls"
+                attr "muted" "muted"
+                attr "loop" "loop"
+                attr "playsinline" "playsinline"
+                attr "preload" "none"
+                attr "poster" "/assets/images/redesign/hero-galaxy-still.avif"
+                attr "aria-label" "Eight-second muted loop of colorful particles moving through a cosmic nebula"
+            ] [
                 tag "source" [
-                    _type "image/avif"
-                    attr "media" "(min-width: 768px)"
-                    attr "srcset" "/assets/images/redesign/monument-valley-desktop-480.avif 480w, /assets/images/redesign/monument-valley-desktop-960.avif 960w, /assets/images/redesign/monument-valley-desktop-1440.avif 1440w, /assets/images/redesign/monument-valley-desktop-1920.avif 1920w"
-                    attr "sizes" "(min-width: 1200px) 800px, (min-width: 768px) 720px, 100vw"
-                ] []
-                tag "source" [
-                    _type "image/webp"
-                    attr "media" "(min-width: 768px)"
-                    attr "srcset" "/assets/images/redesign/monument-valley-desktop-480.webp 480w, /assets/images/redesign/monument-valley-desktop-960.webp 960w, /assets/images/redesign/monument-valley-desktop-1440.webp 1440w, /assets/images/redesign/monument-valley-desktop-1920.webp 1920w"
-                    attr "sizes" "(min-width: 1200px) 800px, (min-width: 768px) 720px, 100vw"
-                ] []
-                tag "source" [
-                    _type "image/avif"
-                    attr "srcset" "/assets/images/redesign/monument-valley-mobile-480.avif 480w, /assets/images/redesign/monument-valley-mobile-960.avif 960w, /assets/images/redesign/monument-valley-mobile-1440.avif 1440w"
-                    attr "sizes" "100vw"
-                ] []
-                tag "source" [
-                    _type "image/webp"
-                    attr "srcset" "/assets/images/redesign/monument-valley-mobile-480.webp 480w, /assets/images/redesign/monument-valley-mobile-960.webp 960w, /assets/images/redesign/monument-valley-mobile-1440.webp 1440w"
-                    attr "sizes" "100vw"
-                ] []
+                    _src "/assets/images/redesign/hero-loop-galaxy.mp4"
+                    _type "video/mp4"
+                ] [];
                 img [
-                    _src "/assets/images/redesign/monument-valley-mobile-480.jpg"
-                    attr "srcset" "/assets/images/redesign/monument-valley-mobile-480.jpg 480w, /assets/images/redesign/monument-valley-mobile-960.jpg 960w, /assets/images/redesign/monument-valley-mobile-1440.jpg 1440w"
-                    attr "sizes" "100vw"
-                    _alt "Starry night sky over the buttes in Monument Valley"
+                    _src "/assets/images/redesign/hero-galaxy-still.avif"
+                    _alt "Colorful particles forming a cosmic nebula against a dark starfield"
                     _class "profile-masthead-image"
-                    _width "480"
-                    _height "180"
-                    attr "loading" "eager"
+                    _width "960"
+                    _height "540"
                 ]
-            ]
-            figcaption [ _class "profile-masthead-caption" ] [
-                a [
-                    _class "profile-masthead-credit"
-                    _href "https://unsplash.com/photos/milky-way-over-monument-valley-buttes-BMhglVdk3lA"
-                ] [ Text "Photo by Joseph Corl on Unsplash" ]
             ]
         ]
         div [ _class "avatar-section profile-masthead-identity" ] [
@@ -291,6 +282,8 @@ let timelinePageView
         _class "h-feed unified-timeline"
         attr "data-timeline-mode" "paged"
         attr "data-filter" activeFilter
+        if filters |> List.exists (fun filter -> filter.Key = ContentTypes.AlbumCollection) then
+            attr "data-legacy-filter" ContentTypes.AlbumCollection
         attr "data-page" (string page)
         attr
             "data-page-size"
@@ -298,7 +291,10 @@ let timelinePageView
         attr "data-total-pages" (string totalPages)
         attr "data-total-items" (string totalItems)
     ] [
-        timelineHeader filters activeFilter ""
+        timelineHeader
+            filters
+            activeFilter
+            ""
 
         main [ _class "timeline-content" ] [
             renderTimelineList isChronological items
@@ -317,16 +313,16 @@ let timelinePageView
                 _id "loadMoreSection"
                 if page >= totalPages then attr "hidden" "hidden"
             ] [
-                if page < totalPages then
-                    a [
-                        _class "load-more-btn"
-                        _id "loadMoreBtn"
+                a [
+                    _class "load-more-btn"
+                    _id "loadMoreBtn"
+                    if page < totalPages then
                         _href (staticPageHref activeFilter (page + 1))
                         attr "data-page" (string (page + 1))
-                        attr "aria-controls" "timelineItems"
-                    ] [
-                        Text "Load older"
-                    ]
+                    attr "aria-controls" "timelineItems"
+                ] [
+                    Text "Load older"
+                ]
                 span [
                     _class "loading-indicator"
                     _id "loadingIndicator"
@@ -335,11 +331,20 @@ let timelinePageView
                 ] [
                     Text "Loading older entries…"
                 ]
-                span [
-                    _class "microformat-hidden"
-                    _id "timelineLoadStatus"
-                    attr "aria-live" "polite"
-                ] []
+            ]
+            p [
+                _class "sr-only"
+                _id "timelineLoadStatus"
+                attr "role" "status"
+                attr "aria-live" "polite"
+                attr "aria-atomic" "true"
+            ] []
+            a [
+                _class "timeline-fallback-link"
+                _id "timelineFallbackLink"
+                attr "hidden" "hidden"
+            ] [
+                Text "Open the static page."
             ]
         ]
 
@@ -356,34 +361,8 @@ let timelinePageView
 
 let featuredTimelineView
     (filters: TimelineData.TimelineFilterDefinition list)
+    (totalPages: int)
+    (totalItems: int)
     (items: TimelineData.TimelineItem list)
     =
-    div [
-        _class "h-feed unified-timeline"
-        attr "data-timeline-mode" "curated"
-        attr "data-filter" TimelineData.FeaturedFilter
-    ] [
-        timelineHeader filters TimelineData.FeaturedFilter ""
-
-        main [ _class "timeline-content" ] [
-            h1 [ _class "timeline-page-title" ] [ Text "Featured" ]
-            renderTimelineList false items
-            p [
-                _class "timeline-empty"
-                if not items.IsEmpty then attr "hidden" "hidden"
-                attr "role" "status"
-            ] [
-                Text "No entries found."
-            ]
-        ]
-
-        button [
-            _class "back-to-top"
-            _id "backToTopBtn"
-            _type "button"
-            _title "Back to top"
-            attr "aria-label" "Scroll back to top of page"
-        ] [
-            span [ _class "icon"; attr "aria-hidden" "true" ] [ Text "↑" ]
-        ]
-    ]
+    timelinePageView filters TimelineData.FeaturedFilter 1 totalPages totalItems items

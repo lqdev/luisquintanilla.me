@@ -158,6 +158,11 @@ let availableFilters (items: UnifiedFeedItem list) =
         items
         |> List.map (fun item -> filterKey item.ContentType)
         |> Set.ofList
+    let available =
+        if available.Contains ContentTypes.AlbumCollection then
+            available.Add ContentTypes.Media
+        else
+            available
 
     let preferred =
         preferredFilterKeys
@@ -239,6 +244,11 @@ let itemsForFilter (filter: string) (items: UnifiedFeedItem list) : UnifiedFeedI
     match filter with
     | AllFilter -> items
     | FeaturedFilter -> []
+    | value when value = ContentTypes.Media ->
+        items
+        |> List.filter (fun item ->
+            let key = filterKey item.ContentType
+            key = ContentTypes.Media || key = ContentTypes.AlbumCollection)
     | _ -> items |> List.filter (fun item -> filterKey item.ContentType = filter)
 
 let pagesForFilter (filter: string) (items: UnifiedFeedItem list) : TimelinePage list =

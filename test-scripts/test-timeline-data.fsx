@@ -146,6 +146,23 @@ check
     "rare content uses its source canonical URL"
     (TimelineData.canonicalUrl rare = "/collections/albums/sample-event-2024/")
 
+let mediaItem =
+    item
+        "Media file"
+        "https://lqdev.me/media/photo-2024/"
+        "2024-10-14 14:30 -05:00"
+        ContentTypes.Media
+let albumAndMedia = [ rare; mediaItem ] |> TimelineData.sortChronologically
+let mediaFilters = TimelineData.availableFilters albumAndMedia |> List.map (fun filter -> filter.Key)
+check
+    "album collections appear in the shared Media filter without losing their legacy filter"
+    (List.contains ContentTypes.Media mediaFilters
+     && List.contains ContentTypes.AlbumCollection mediaFilters
+     && (TimelineData.itemsForFilter ContentTypes.Media albumAndMedia
+         |> List.map TimelineData.canonicalUrl
+         |> List.sort) = [ "/collections/albums/sample-event-2024/"; "/media/photo-2024/" ]
+     && TimelineData.itemsForFilter ContentTypes.AlbumCollection albumAndMedia = [ rare ])
+
 let duplicatesRejected =
     try
         TimelineData.createCatalog [||] [ ("notes", [ recent; recent ]) ] |> ignore
