@@ -130,8 +130,9 @@ $outbox = (Get-ChildItem _public/api/data/outbox -Filter 'page-*.json' | Get-Con
 
 ## Gotchas
 
-- The literal in `ContentTypes.fs` is a wire value. It appears in feeds, URLs, timeline JSON, and
-  tag keys, so it can never be renamed after the first publish.
+- The literal in `ContentTypes.fs` is a wire value. It appears in feeds, URLs, timeline card
+  attributes, the timeline manifest, and tag keys, so it can never be renamed after the first
+  publish.
 - `FS0025` (incomplete match) is an error here, set by `<WarningsAsErrors>` in `PersonalSite.fsproj`.
   The error after step 2 is the compiler pointing at a site for you. Don't add a wildcard arm to
   silence it.

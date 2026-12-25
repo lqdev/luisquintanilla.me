@@ -96,11 +96,12 @@ The compile order in `PersonalSite.fsproj` matters. If you add a file, put it af
 uses and before everything that uses it.
 
 `ContentTypes.fs` is the one place content-type identity lives. Its strings are written into feed
-and tag keys, the timeline JSON, and URL routing, and the comment at the top of the file says they
-must stay byte-for-byte what those outputs already contain. The types themselves are a closed
-union, so adding one makes the compiler point at every place that has to handle it. Feed membership
-works the same way: the roster in `Program.fs` replaced hand-kept feed lists after a type was added
-to one list and forgotten in another ([ADR 0007](adr/0007-content-type-roster-registry.md)).
+and tag keys, timeline card attributes and the timeline manifest, and URL routing. The comment at
+the top of the file says they must stay byte-for-byte what those outputs already contain. The types
+themselves are a closed union, so adding one makes the compiler point at every place that has to
+handle it. Feed membership works the same way: the roster in `Program.fs` replaced hand-kept feed
+lists after a type was added to one list and forgotten in another
+([ADR 0007](adr/0007-content-type-roster-registry.md)).
 
 HTML comes from Giraffe ViewEngine in `Views/`, not from formatted strings, so a missing closing tag
 is a compile error instead of a broken page.
@@ -121,7 +122,7 @@ By default a bad content file is reported and left out, and the rest of the site
 | Why does every content type go through the same processor interface? | [0001](adr/0001-unified-content-processing.md) |
 | Why microformats2 in the HTML? | [0002](adr/0002-indieweb-microformats.md) |
 | Why a static site and not a server? | [0003](adr/0003-static-site-architecture.md) |
-| Why does the home page load its posts from JSON as you scroll? | [0004](adr/0004-progressive-loading.md) |
+| How does the timeline load older pages? | [0012](adr/0012-static-html-timeline-pagination.md) |
 | Where do the colors and layout come from? | [0005](adr/0005-desert-theme-design-system.md) |
 | Why do most content types share one page builder? | [0006](adr/0006-generic-build-driver.md) |
 | Why is feed membership a table of flags? | [0007](adr/0007-content-type-roster-registry.md) |

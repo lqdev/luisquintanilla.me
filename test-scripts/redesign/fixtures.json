@@ -41,7 +41,9 @@
     "feed-rss": "/feed/feed.xml",
     "feed-json": "/feed/index.json"
   },
-  "candidate_routes": {},
+  "candidate_routes": {
+    "featured": "/featured/"
+  },
   "selectors": {
     "avatar_flip": "details.avatar-flip",
     "copy": ".copy-permalink-btn",
