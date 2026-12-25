@@ -52,8 +52,10 @@ why the hashes differ.
 
 ## What CI checks
 
-`.github/workflows/validate-site-upgrade.yml` runs on pull requests. Its site job restores with
-`--locked-mode`, builds, generates with `--strict`, and then runs these scripts from `test-scripts/`:
+`.github/workflows/validate-site-upgrade.yml` runs on pull requests, except ones that only change
+`_src/` or `projects/archive/`. Its site job restores with `--locked-mode`, builds, generates with
+`--strict`, fails if `_public/` has 15,000 files or more, and then runs these scripts from
+`test-scripts/`:
 
 - `test-rss-generated-output.fsx`
 - `test-rss-correctness.fsx`
@@ -64,25 +66,19 @@ why the hashes differ.
 - `test-atproto-response-mapping.fsx`
 - `test-atproto-media.fsx`
 - `test-follow-yaml.fsx`
-- `test-scripts/test-qr-styled.fsx`
+- `test-text-only-assets.fsx`
+- `test-qr-styled.fsx`
+- `test-browse-excerpts.fsx`
+- `test-timeline-data.fsx`
+- `test-redesign-assets.fsx`
+- `test-redesign-navigation.fsx`
+- `test-profile-pages.fsx`
+- `test-design-page.fsx`
+- `test-content-details.fsx`
 - `test-docs-integrity.fsx`
-- `test-scripts/test-redesign-assets.fsx`
-- `test-scripts/test-design-page.fsx`
 - `test-follow-choice.js` and `test-follow-processing.js`, run with Node
 
-Its api job runs `npm ci`, `npm audit`, and `npm test` in `api/`. The redesign job keeps B0 and its
-input snapshot pinned, checks B0 against itself, generates it twice and compares generated output,
-and validates its static routes. It reports B0 to candidate differences, then gates a same-input
-comparison between the PR base and candidate outputs. It also runs Chromium, Firefox, and WebKit
-checks. The browser pass checks Copy, Share, Respond, dynamic timeline cards, response form
-requests, no-JavaScript QR controls, and offline QR decoding. Its design-page check also verifies
-served assets, MIME types, local font and photo requests, no-JavaScript downloads, print output,
-and QR decoding at required sizes. It uploads reports and screenshots. The job never publishes,
-deploys, delivers federation, syncs AT Protocol, or sends Webmentions.
-
-Run the same harness locally with the commands in
-[`test-scripts/redesign/README.md`](../../test-scripts/redesign/README.md). A missing browser or
-hosting-equivalent route check is `NOT RUN`, not a pass.
+Its api job runs `npm ci`, `npm audit`, and `npm test` in `api/`.
 
 ## What the deploy checks
 

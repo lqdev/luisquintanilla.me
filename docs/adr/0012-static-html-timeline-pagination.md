@@ -24,6 +24,6 @@ copies of each page.
 
 Each timeline card has one rendered form, and every page remains available without JavaScript.
 Initial views remain limited to 20 cards; loading an older static page can append up to 100. The
-pager depends on stable card IDs and `data-*` attributes, so the browser check compares loaded IDs
-with the IDs in the static page. The redesign workflow checks that the generated site stays below
-the documented 15,000-file limit.
+pager depends on stable card IDs and `data-*` attributes. The site job in
+`.github/workflows/validate-site-upgrade.yml` checks that the generated site stays below the
+documented 15,000-file limit.
