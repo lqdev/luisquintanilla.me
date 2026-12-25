@@ -78,8 +78,8 @@ class CompareTests(unittest.TestCase):
                 ),
                 (
                     "assets/css/custom/specialized.css",
-                    "7f200952a2af5b8dcd7597987a4df7d52ab38cad44ed6b503c3d527f8d32236b",
-                    "2971d38c82c5fc30cb248097ac27ab93e79107d8699594514247f20ee43068f7",
+                    "93349d92505eaefa807b63a5494a3e622d85552ad0f77385d5736c8c05a6f929",
+                    "d2018ad17005f9e0083d77ff7be14432bc678e0d9b3edba01461b2bfef38ba94",
                 ),
                 (
                     "assets/css/search.css",
@@ -88,14 +88,14 @@ class CompareTests(unittest.TestCase):
                 ),
                 (
                     "assets/css/custom/components.css",
-                    "262e3b74bb813087b2fa9ee57cccc6c88987510701339275efb1b7e5460b6697",
-                    "1f610d56b4153e18305ee9a0aebc4656a09e16a2cf675073605950a86f4b54fd",
+                    "c245d6f4c234184c2d707a8abb59fdd532afd50aee6daa7d6635254e2b48655e",
+                    "3c4925243fde16cda5acbcb5b1327c1123ba3a917cda6c1ca239abaa6e93f40a",
                 ),
             },
         )
 
     def test_release_accessibility_asset_change_is_approved_exactly(self):
-        relative = Path("assets/css/custom/ai-memex.css")
+        relative = Path("assets/css/custom/components.css")
         baseline = self.base / relative
         candidate = self.candidate / relative
         baseline.parent.mkdir(parents=True)
@@ -105,9 +105,9 @@ class CompareTests(unittest.TestCase):
 
         def inspect(path, path_name):
             if path == baseline:
-                return {"bytes": "c1d837e0d6a2686ce53937e285491579b277365dbc11f1e3e7ce4f2f5ce02b28"}
+                return {"bytes": "08cec26c331bcb23a3ff0612db22b6374760d75cee74e6505855cfd0a0370373"}
             if path == candidate:
-                return {"bytes": "a2a8053ee12245bf4b3b14506175ec0bbf070f52a78941faae0703956131b56c"}
+                return {"bytes": "921277c6f2ced5920f8fb83d3cc936227e9cbfa467c56cd7b7f3972febb363f4"}
             return inspect_file(path, path_name)
 
         with patch("compare.inspect_file", side_effect=inspect):

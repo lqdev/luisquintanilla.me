@@ -72,8 +72,8 @@ APPROVED_RELEASE_ASSET_CHANGES = {
     ),
     (
         "assets/css/custom/specialized.css",
-        "7f200952a2af5b8dcd7597987a4df7d52ab38cad44ed6b503c3d527f8d32236b",
-        "2971d38c82c5fc30cb248097ac27ab93e79107d8699594514247f20ee43068f7",
+        "93349d92505eaefa807b63a5494a3e622d85552ad0f77385d5736c8c05a6f929",
+        "d2018ad17005f9e0083d77ff7be14432bc678e0d9b3edba01461b2bfef38ba94",
     ),
     (
         "assets/css/search.css",
@@ -82,8 +82,8 @@ APPROVED_RELEASE_ASSET_CHANGES = {
     ),
     (
         "assets/css/custom/components.css",
-        "262e3b74bb813087b2fa9ee57cccc6c88987510701339275efb1b7e5460b6697",
-        "1f610d56b4153e18305ee9a0aebc4656a09e16a2cf675073605950a86f4b54fd",
+        "c245d6f4c234184c2d707a8abb59fdd532afd50aee6daa7d6635254e2b48655e",
+        "3c4925243fde16cda5acbcb5b1327c1123ba3a917cda6c1ca239abaa6e93f40a",
     ),
 }
 
