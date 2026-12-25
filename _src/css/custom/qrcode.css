@@ -63,12 +63,24 @@
     background: var(--card-background, #FAFAFA);
     border: 1px solid var(--card-border, #E0E0E0);
     border-radius: 8px;
-    width: max-content;
-    max-width: 280px;
+    width: min(15rem, 100%);
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
 .qr-code-panel {
     display: none;
+}
+
+.post-action-panel-row:not([hidden]) {
+    display: block;
+    width: min(15rem, 100%);
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    background: var(--card-background, #FAFAFA);
+    border: 1px solid var(--card-border, #E0E0E0);
+    border-radius: 8px;
+    box-sizing: border-box;
 }
 
 /* The actual QR SVG. Defensive `border: none` to prevent any ancestor
@@ -76,11 +88,26 @@
    that we fixed in Phase 2. The brand colors all live INSIDE the SVG. */
 .qr-code-img {
     display: block;
-    width: 240px;
-    height: 240px;
+    width: min(15rem, 100%);
+    height: auto;
+    aspect-ratio: 1;
     max-width: 100%;
     border: none;
     border-radius: 0;
     box-shadow: none;
     background: #ffffff;
+}
+
+.qr-code-download {
+    display: block;
+    margin-top: 0.65rem;
+    color: var(--accent-color, #FF6347);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.qr-code-download:focus-visible {
+    outline: 2px solid var(--accent-color, #FF6347);
+    outline-offset: 2px;
 }

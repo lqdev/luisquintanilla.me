@@ -242,7 +242,7 @@
     document.addEventListener("pointerover", (event) => {
       if (event.pointerType === "touch") return;
       const link = event.target.closest && event.target.closest("a[href]");
-      if (!isEligible(link) || link.contains(event.relatedTarget)) return;
+      if (!link || !isEligible(link) || link.contains(event.relatedTarget)) return;
       window.clearTimeout(hideTimer);
       window.clearTimeout(hoverTimer);
       pendingLink = link;
@@ -277,7 +277,7 @@
 
     document.addEventListener("focusout", (event) => {
       const link = event.target.closest && event.target.closest("a[href]");
-      if (activeLink === link && !link.contains(event.relatedTarget)) scheduleHide();
+      if (link && activeLink === link && !link.contains(event.relatedTarget)) scheduleHide();
     });
 
     tooltip.addEventListener("pointerenter", () => window.clearTimeout(hideTimer));

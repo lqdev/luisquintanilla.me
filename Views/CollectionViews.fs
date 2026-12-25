@@ -8,7 +8,7 @@ open ContentViews
 open ComponentViews
 
 let recentPostsView (posts: Post array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--posts" ] [
         for post in posts do
             let date =
                 DateTime
@@ -30,10 +30,10 @@ let recentPostsView (posts: Post array) =
     ]
 
 let feedView (posts: Post array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--posts" ] [
         h2[] [Text "Posts"]
         p [] [Text "Long-form articles and blog posts"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for post in posts do
                 li [] [
                     a [ _href $"/posts/{post.FileName}"] [ Text post.Metadata.Title ]
@@ -44,10 +44,10 @@ let feedView (posts: Post array) =
     ]
 
 let notesView (posts: Post array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--notes" ] [
         h2[] [Text "Notes"]
         p [] [Text "Personal notes and short-form thoughts"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for post in posts do
                 li [] [
                     a [ _href $"/notes/{post.FileName}"] [ Text post.Metadata.Title ]
@@ -71,10 +71,10 @@ let private responseSubtypeLabel (r: Response) =
     | _ -> "Response"
 
 let responseView (posts: Response array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--responses" ] [
         h2[] [Text "Responses"]
         p [] [Text "Replies, bookmarks, and reactions to other content"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for post in posts do
                 li [] [
                     a [ _href $"/responses/{post.FileName}"] [ Text post.Metadata.Title ]
@@ -87,10 +87,10 @@ let responseView (posts: Response array) =
     ]    
 
 let bookmarkView (bookmarks: Bookmark array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--bookmarks" ] [
         h2[] [Text "Bookmarks"]
         p [] [Text "Links to interesting articles, tools, and resources"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for bookmark in bookmarks do
                 li [] [
                     a [ _href $"/bookmarks/{bookmark.FileName}"] [ Text bookmark.Metadata.Title ]
@@ -102,10 +102,10 @@ let bookmarkView (bookmarks: Bookmark array) =
 
 // View for bookmark responses (Response objects with bookmark type)
 let bookmarkResponseView (posts: Response array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--bookmarks" ] [
         h2[] [Text "Bookmarks"]
         p [] [Text "Links to interesting articles, tools, and resources"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for post in posts do
                 li [] [
                     a [ _href $"/bookmarks/{post.FileName}"] [ Text post.Metadata.Title ]
@@ -118,10 +118,10 @@ let bookmarkResponseView (posts: Response array) =
 // View for RSVP responses (Response objects with rsvp type) — a temporal facet of
 // responses, mirroring the bookmarks landing page. Detail pages stay at /responses/{file}/.
 let rsvpView (posts: Response array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--rsvp" ] [
         h2[] [Text "RSVPs"]
         p [] [Text "Events I've responded to — yes, no, maybe, or interested"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for post in posts do
                 li [] [
                     a [ _href $"/responses/{post.FileName}"] [ Text post.Metadata.Title ]
@@ -140,16 +140,16 @@ let libraryView (books:Book array) =
     ]
 
 let reviewsView (reviews: Review array) =
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--reviews review-grid" ] [
         for review in reviews do
             reviewPostView review
     ]
 
 let snippetsView (snippets: Snippet array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--snippets" ] [
         h2[] [Text "Snippets"]
         p [] [Text "Code snippets and scripts"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for snippet in snippets do
                 li [] [
                     a [ _href $"/resources/snippets/{snippet.FileName}"] [ Text snippet.Metadata.Title ]
@@ -161,10 +161,10 @@ let snippetsView (snippets: Snippet array) =
     ]
 
 let wikisView (wikis: Wiki array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--wiki" ] [
         h2[] [Text "Wiki"]
         p [] [Text "Personal knowledge base and notes"]
-        ul [] [
+        ul [ _class "content-index__list" ] [
             for wiki in wikis do
                 li [] [
                     a [ _href $"/resources/wiki/{wiki.FileName}"] [ Text wiki.Metadata.Title ]
@@ -175,107 +175,321 @@ let wikisView (wikis: Wiki array) =
         ]
     ]
 
-let aiMemexView (entries: AiMemex array) (collectionJsonLd: string) = 
-    let entryTypeIcon entryType =
-        match entryType with
-        | "project-report" -> "bi bi-clipboard-check"
-        | "research" -> "bi bi-search"
-        | "reference" -> "bi bi-book"
-        | "pattern" -> "bi bi-lightbulb"
-        | "blog-post" -> "bi bi-pen"
-        | _ -> "bi bi-robot"
-    
-    div [ _class "d-grid gap-3" ] [
-        h2 [] [ Text "AI Memex" ]
-        p [] [ Text "Project reports, research, patterns, and reflections from Copilot — an AI coding assistant." ]
-        div [ _class "ai-memex-filter" ] [
-            button [ _class "ai-memex-filter-btn active"; attr "data-filter" "all" ] [ Text "All" ]
-            button [ _class "ai-memex-filter-btn"; attr "data-filter" "project-report" ] [ 
-                span [ _class "bi bi-clipboard-check" ] []; Text " Projects" ]
-            button [ _class "ai-memex-filter-btn"; attr "data-filter" "research" ] [ 
-                span [ _class "bi bi-search" ] []; Text " Research" ]
-            button [ _class "ai-memex-filter-btn"; attr "data-filter" "reference" ] [ 
-                span [ _class "bi bi-book" ] []; Text " Reference" ]
-            button [ _class "ai-memex-filter-btn"; attr "data-filter" "pattern" ] [ 
-                span [ _class "bi bi-lightbulb" ] []; Text " Patterns" ]
-            button [ _class "ai-memex-filter-btn"; attr "data-filter" "blog-post" ] [ 
-                span [ _class "bi bi-pen" ] []; Text " Blog Posts" ]
+let private aiMemexEntryTypeIcon entryType =
+    match entryType with
+    | "project-report" -> "bi bi-clipboard-check"
+    | "research" -> "bi bi-search"
+    | "reference" -> "bi bi-book"
+    | "pattern" -> "bi bi-lightbulb"
+    | "blog-post" -> "bi bi-pen"
+    | _ -> "bi bi-robot"
+
+let private aiMemexEntryTypeLabel entryType =
+    match entryType with
+    | "project-report" -> "Project Report"
+    | "research" -> "Research"
+    | "reference" -> "Reference"
+    | "pattern" -> "Pattern"
+    | "blog-post" -> "Blog Post"
+    | _ -> entryType
+
+let private aiMemexEntryTypeShape entryType =
+    match entryType with
+    | "project-report" -> "hexagon"
+    | "research" -> "diamond"
+    | "reference" -> "square"
+    | "pattern" -> "circle"
+    | "blog-post" -> "triangle"
+    | _ -> "cross"
+
+let private aiMemexTypeOrder entryType =
+    match entryType with
+    | "pattern" -> 0
+    | "research" -> 1
+    | "reference" -> 2
+    | "project-report" -> 3
+    | "blog-post" -> 4
+    | _ -> 5
+
+let aiMemexView (entries: AiMemex array) (collectionJsonLd: string) =
+    let entryTypes =
+        entries
+        |> Array.countBy (fun entry -> entry.Metadata.EntryType)
+        |> Array.sortBy (fun (entryType, _) -> (aiMemexTypeOrder entryType, entryType))
+
+    section [ _class "ai-memex-page ai-memex-index" ] [
+        header [ _class "ai-memex-page-header" ] [
+            p [ _class "ai-memex-eyebrow" ] [ Text "Knowledge archive" ]
+            h2 [] [ Text "AI Memex" ]
+            p [ _class "ai-memex-intro" ] [
+                Text "Project reports, research, patterns, and reflections from Copilot, an AI coding assistant."
+            ]
+            dl [ _class "ai-memex-overview" ] [
+                div [] [
+                    dt [] [ Text "Entries" ]
+                    dd [] [ Text (string entries.Length) ]
+                ]
+                div [] [
+                    dt [] [ Text "Types" ]
+                    dd [] [ Text (string entryTypes.Length) ]
+                ]
+            ]
         ]
-        ul [ _class "ai-memex-list" ] [
+
+        div [ _class "ai-memex-discovery" ] [
+            div [ _class "ai-memex-search" ] [
+                label [ _for "memex-search" ] [ Text "Search entries" ]
+                input [
+                    _id "memex-search"
+                    _type "search"
+                    attr "placeholder" "Title, summary, tag, or project"
+                    attr "aria-controls" "memex-entry-list"
+                ]
+            ]
+            div [ _class "ai-memex-filter"; attr "aria-label" "Filter by entry type" ] [
+                button [
+                    _class "ai-memex-filter-btn active"
+                    attr "data-filter" "all"
+                    attr "aria-pressed" "true"
+                ] [
+                    Text $"All {entries.Length}"
+                ]
+                for (entryType, count) in entryTypes do
+                    button [
+                        _class "ai-memex-filter-btn"
+                        attr "data-filter" entryType
+                        attr "aria-pressed" "false"
+                    ] [
+                        span [
+                            _class $"ai-memex-type-mark ai-memex-type-{entryType} ai-memex-shape-{aiMemexEntryTypeShape entryType}"
+                            attr "aria-hidden" "true"
+                        ] []
+                        Text $"{aiMemexEntryTypeLabel entryType} {count}"
+                    ]
+            ]
+            p [
+                _id "memex-filter-status"
+                _class "ai-memex-filter-status"
+                attr "role" "status"
+                attr "aria-live" "polite"
+            ] [
+                Text $"Showing all {entries.Length} entries."
+            ]
+        ]
+
+        ul [
+            _id "memex-entry-list"
+            _class "ai-memex-list"
+            attr "data-total-entries" (string entries.Length)
+        ] [
             for entry in entries do
-                li [ attr "data-entry-type" entry.Metadata.EntryType ] [
-                    span [ _class (entryTypeIcon entry.Metadata.EntryType) ] []
-                    Text " "
-                    a [ _href $"/resources/ai-memex/{entry.FileName}/" ] [ Text entry.Metadata.Title ]
-                    if not (String.IsNullOrEmpty(entry.Metadata.PublishedDate)) then
-                        Text " · "
-                        Text (DateTimeOffset.Parse(entry.Metadata.PublishedDate).ToString("MMM dd, yyyy"))
+                li [
+                    _class "ai-memex-list-item"
+                    attr "data-entry-type" entry.Metadata.EntryType
+                ] [
+                    article [ _class "ai-memex-card" ] [
+                        header [ _class "ai-memex-card-header" ] [
+                            span [
+                                _class $"ai-memex-card-type ai-memex-type-{entry.Metadata.EntryType}"
+                            ] [
+                                span [
+                                    _class $"ai-memex-type-mark ai-memex-shape-{aiMemexEntryTypeShape entry.Metadata.EntryType}"
+                                    attr "aria-hidden" "true"
+                                ] []
+                                span [ _class (aiMemexEntryTypeIcon entry.Metadata.EntryType); attr "aria-hidden" "true" ] []
+                                Text (aiMemexEntryTypeLabel entry.Metadata.EntryType)
+                            ]
+                            if not (String.IsNullOrEmpty(entry.Metadata.PublishedDate)) then
+                                time [
+                                    _class "ai-memex-card-date"
+                                    attr "datetime" entry.Metadata.PublishedDate
+                                ] [
+                                    Text (DateTimeOffset.Parse(entry.Metadata.PublishedDate).ToString("MMM dd, yyyy"))
+                                ]
+                        ]
+                        h3 [ _class "ai-memex-card-title" ] [
+                            a [ _href $"/resources/ai-memex/{entry.FileName}/" ] [ Text entry.Metadata.Title ]
+                        ]
+                        if not (String.IsNullOrWhiteSpace(entry.Metadata.Description)) then
+                            p [ _class "ai-memex-card-summary" ] [ Text entry.Metadata.Description ]
+                        div [ _class "ai-memex-card-meta" ] [
+                            if not (String.IsNullOrWhiteSpace(entry.Metadata.SourceProject)) then
+                                span [] [ Text $"Source project: {entry.Metadata.SourceProject}" ]
+                            if not (String.IsNullOrWhiteSpace(entry.Metadata.Tags)) then
+                                span [] [ Text $"Tags: {entry.Metadata.Tags}" ]
+                        ]
+                    ]
                 ]
         ]
-        a [ _href "/resources/ai-memex/graph/"; _class "ai-memex-graph-link" ] [
-            span [ _class "bi bi-diagram-3" ] []
-            Text " Explore Knowledge Graph"
+
+        div [ _class "ai-memex-index-actions" ] [
+            a [ _href "/resources/ai-memex/graph/"; _class "ai-memex-graph-link" ] [
+                span [ _class "bi bi-diagram-3"; attr "aria-hidden" "true" ] []
+                Text "Explore the knowledge graph"
+            ]
+        ]
+        noscript [] [
+            p [ _class "ai-memex-no-script" ] [
+                Text "Search and filters need JavaScript. Every AI Memex entry remains available below."
+            ]
         ]
         if not (String.IsNullOrWhiteSpace(collectionJsonLd)) then
             script [ _type "application/ld+json" ] [ rawText collectionJsonLd ]
         script [ _src "/assets/js/memex-graph.js" ] []
     ]
 
-let aiMemexGraphView (entryCount: int) =
-    div [ _class "d-grid gap-3 ai-memex-graph-page" ] [
-        nav [ attr "aria-label" "breadcrumb" ] [
-            a [ _href "/resources/ai-memex/" ] [ Text "← AI Memex" ]
+let aiMemexGraphView (graph: KnowledgeGraph.KnowledgeGraph) =
+    let graphListNodes =
+        graph.Nodes
+        |> Array.sortWith (fun left right -> StringComparer.Ordinal.Compare(left.Id, right.Id))
+    let entryTypes =
+        graph.Nodes
+        |> Array.map (fun node -> node.EntryType)
+        |> Array.distinct
+        |> Array.sortBy (fun entryType -> (aiMemexTypeOrder entryType, entryType))
+    let relationCount nodeId =
+        graph.Edges
+        |> Array.sumBy (fun edge ->
+            if edge.Source = nodeId || edge.Target = nodeId then 1 else 0)
+
+    section [ _class "ai-memex-page ai-memex-graph-page" ] [
+        nav [ _class "ai-memex-breadcrumb"; attr "aria-label" "Breadcrumb" ] [
+            a [ _href "/resources/ai-memex/" ] [ Text "AI Memex" ]
+            span [ attr "aria-hidden" "true" ] [ Text "/" ]
+            span [ attr "aria-current" "page" ] [ Text "Knowledge graph" ]
         ]
-        h2 [] [ Text "Knowledge Graph" ]
-        p [] [ Text "Interactive visualization of connections between AI Memex entries." ]
-        div [ _class "ai-memex-graph-stats" ] [
-            Text $"{entryCount} entries · Click a node to visit · Drag nodes to rearrange · Scroll to zoom · Drag background to pan"
-        ]
-        div [ _class "ai-memex-graph-legend" ] [
-            span [ _class "ai-memex-graph-legend-item" ] [
-                span [ _class "ai-memex-graph-legend-swatch"; attr "style" "background-color: #E07A3A;" ] []
-                Text "Pattern"
+        header [ _class "ai-memex-page-header" ] [
+            p [ _class "ai-memex-eyebrow" ] [ Text "Relationships" ]
+            h2 [] [ Text "Knowledge Graph" ]
+            p [ _class "ai-memex-intro" ] [
+                Text "Explore the connections between AI Memex entries. The graph uses the same generated dataset as the site's RDF and JSON-LD outputs."
             ]
-            span [ _class "ai-memex-graph-legend-item" ] [
-                span [ _class "ai-memex-graph-legend-swatch"; attr "style" "background-color: #5BA8C8;" ] []
-                Text "Research"
-            ]
-            span [ _class "ai-memex-graph-legend-item" ] [
-                span [ _class "ai-memex-graph-legend-swatch"; attr "style" "background-color: #5F8A58;" ] []
-                Text "Reference"
-            ]
-            span [ _class "ai-memex-graph-legend-item" ] [
-                span [ _class "ai-memex-graph-legend-swatch"; attr "style" "background-color: #9B6FCF;" ] []
-                Text "Project Report"
-            ]
-            span [ _class "ai-memex-graph-legend-item" ] [
-                span [ _class "ai-memex-graph-legend-swatch"; attr "style" "background-color: #D4849A;" ] []
-                Text "Blog Post"
+            dl [ _class "ai-memex-overview" ] [
+                div [] [
+                    dt [] [ Text "Entries" ]
+                    dd [] [ Text (string graph.Nodes.Length) ]
+                ]
+                div [] [
+                    dt [] [ Text "Relationships" ]
+                    dd [] [ Text (string graph.Edges.Length) ]
+                ]
             ]
         ]
-        div [ _id "memex-graph"; _class "ai-memex-graph-container" ] [
-            p [] [ Text "Loading knowledge graph..." ]
+
+        div [ _class "ai-memex-graph-legend"; attr "aria-label" "Entry type legend" ] [
+            for entryType in entryTypes do
+                span [
+                    _class "ai-memex-graph-legend-item"
+                    attr "data-entry-type" entryType
+                ] [
+                    span [
+                        _class $"ai-memex-type-mark ai-memex-type-{entryType} ai-memex-shape-{aiMemexEntryTypeShape entryType}"
+                        attr "aria-hidden" "true"
+                    ] []
+                    Text (aiMemexEntryTypeLabel entryType)
+                ]
+        ]
+
+        div [ _class "ai-memex-graph-stage" ] [
+            div [
+                _id "memex-graph"
+                _class "ai-memex-graph-container"
+                attr "role" "group"
+                attr "aria-label" $"Interactive knowledge graph with {graph.Nodes.Length} entries and {graph.Edges.Length} relationships"
+                attr "aria-busy" "true"
+                attr "data-node-count" (string graph.Nodes.Length)
+                attr "data-edge-count" (string graph.Edges.Length)
+            ] [
+                p [ _class "ai-memex-graph-loading" ] [ Text "Loading knowledge graph..." ]
+            ]
+            div [ _class "memex-graph-controls"; attr "aria-label" "Graph controls" ] [
+                button [
+                    _type "button"
+                    _class "memex-graph-control"
+                    attr "data-graph-action" "zoom-in"
+                    attr "aria-label" "Zoom in"
+                    attr "aria-controls" "memex-graph"
+                ] [ Text "+" ]
+                button [
+                    _type "button"
+                    _class "memex-graph-control"
+                    attr "data-graph-action" "zoom-out"
+                    attr "aria-label" "Zoom out"
+                    attr "aria-controls" "memex-graph"
+                ] [ Text "−" ]
+                button [
+                    _type "button"
+                    _class "memex-graph-control memex-graph-reset"
+                    attr "data-graph-action" "reset"
+                    attr "aria-label" "Reset graph"
+                    attr "aria-controls" "memex-graph"
+                ] [ Text "Reset" ]
+            ]
+        ]
+
+        aside [
+            _id "memex-graph-context"
+            _class "ai-memex-graph-context"
+            attr "aria-live" "polite"
+            attr "aria-atomic" "true"
+        ] [
+            h3 [] [ Text "Selected entry" ]
+            p [ _class "ai-memex-graph-context-empty" ] [
+                Text "Choose a graph node or an entry from the list to inspect its relationships."
+            ]
+        ]
+
+        details [ _class "ai-memex-graph-list-disclosure"; _id "memex-graph-list" ] [
+            summary [] [ Text $"Keyboard-friendly entry list ({graph.Nodes.Length})" ]
+            p [] [ Text "Every graph entry is available as a link. Relationship counts come from graph.json." ]
+            ul [ _class "ai-memex-graph-list" ] [
+                for node in graphListNodes do
+                    li [
+                        attr "data-node-id" node.Id
+                        attr "data-entry-type" node.EntryType
+                    ] [
+                        span [
+                            _class $"ai-memex-type-mark ai-memex-type-{node.EntryType} ai-memex-shape-{aiMemexEntryTypeShape node.EntryType}"
+                            attr "aria-hidden" "true"
+                        ] []
+                        a [ _href node.Url ] [ Text node.Title ]
+                        span [ _class "ai-memex-graph-list-type" ] [
+                            Text (aiMemexEntryTypeLabel node.EntryType)
+                        ]
+                        span [ _class "ai-memex-graph-list-count" ] [
+                            Text $"{relationCount node.Id} relationships"
+                        ]
+                    ]
+            ]
+        ]
+        noscript [] [
+            p [ _class "ai-memex-no-script" ] [
+                Text "JavaScript adds pan, zoom, selection, and relationship context. The entry list above is fully navigable without it."
+            ]
         ]
         script [ _src "/assets/js/memex-graph.js" ] []
     ]
 
 let presentationsView (presentations: Presentation array) = 
-    div [ _class "d-grid gap-3" ] [
-        h2[] [Text "Presentations"]
-        p [] [Text "List of presentations and associated resources"]
-        ul [] [
+    div [ _class "d-grid gap-3 content-index content-index--presentations presentation-index" ] [
+        h2 [ _class "presentation-index-title" ] [Text "Presentations"]
+        p [ _class "presentation-index-intro" ] [Text "List of presentations and associated resources"]
+        ul [ _class "content-index__list presentation-index-list" ] [
             for presentation in presentations do
-                li [] [
-                    a [ _href $"/resources/presentations/{presentation.FileName}"] [ Text presentation.Metadata.Title ]
+                li [ _class "presentation-index-item" ] [
+                    a [
+                        _class "presentation-index-link"
+                        _href $"/resources/presentations/{presentation.FileName}"
+                    ] [ Text presentation.Metadata.Title ]
                 ]
         ]
     ]
 
 let readLaterView (links: ReadLaterLink array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--read-later collection-index-page read-later-page" ] [
         h2[] [Text "Read Later"]
         p [] [Text "Links saved for later reading, displayed chronologically"]
-        ul [] [
+        ul [ _class "content-index__list specialized-list" ] [
             // Display in chronological order (oldest first)
             for link in links do
                 li [] [
@@ -299,10 +513,10 @@ let liveStreamsView (livestreams: Livestream array) =
     ]
 
 let albumsPageView (albums:Album array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--media collection-index-page media-index-page" ] [
         h2[] [Text "Media"]
         p [] [Text "Photo albums and media collections"]
-        ul [] [
+        ul [ _class "content-index__list specialized-list" ] [
             for album in albums do
                 li [] [
                     a [ _href $"/media/{album.FileName}"] [ Text album.Metadata.Title ]
@@ -341,7 +555,7 @@ let private marketplaceCard (listing: MarketplaceListing) =
 let marketplaceIndexView (listings: MarketplaceListing array) =
     let available = listings |> Array.filter (fun l -> MarketplaceProcessor.normalizeStatus l.Metadata.Status <> "sold")
     let sold = listings |> Array.filter (fun l -> MarketplaceProcessor.normalizeStatus l.Metadata.Status = "sold")
-    div [ _class "marketplace-index" ] [
+    div [ _class "marketplace-index content-index content-index--marketplace" ] [
         h1 [] [ Text "Marketplace" ]
         p [ _class "marketplace-intro" ] [
             Text "Personal items I'm offering for sale \u2014 my own little corner store. Email to inquire; first to commit gets it."
@@ -360,28 +574,22 @@ let marketplaceIndexView (listings: MarketplaceListing array) =
     ]
 
 let albumPageView (images:AlbumImage array) = 
-    let imgGroups = images |> Array.chunkBySize 3
-    div [_class "mr-auto"] [
-        for group in imgGroups do
-            div [_class "row"; _style "margin-bottom:5px;"] [
-                for image in group do
-                    div [_class "col-md-4"] [
-                        div [_class "img-thumbnail"; _style "object-fit:cover;height:100%;" ] [
-                            a [_href image.ImagePath; _target "blank"] [    
-                                img [_src $"{image.ImagePath}"; _alt $"{image.AltText}"; _style "object-fit:cover;object-position:50% 50%;"; attr "loading" "lazy"]
-                                p [] [Text image.Description]
-                            ]                                
-                        ]
-                    ]
+    div [_class "mr-auto album-gallery"] [
+        for image in images do
+            figure [_class "album-tile"] [
+                a [_href image.ImagePath; _target "blank"] [
+                    img [_src $"{image.ImagePath}"; _alt $"{image.AltText}"; attr "loading" "lazy"]
+                ]
+                figcaption [] [Text image.Description]
             ]
     ]
 
 // Album Collections listing page
 let albumCollectionsPageView (albumCollections: AlbumCollection array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--albums collection-index-page album-collections-page" ] [
         h2[] [Text "Albums"]
         p [] [Text "Curated photo and media collections from events, trips, and themes"]
-        ul [] [
+        ul [ _class "content-index__list specialized-list" ] [
             for album in albumCollections do
                 li [] [
                     a [ _href $"/collections/albums/{album.FileName}"] [ Text album.Metadata.Title ]
@@ -397,10 +605,10 @@ let albumCollectionsPageView (albumCollections: AlbumCollection array) =
 
 // Playlist Collections page (collection index)
 let playlistCollectionsPageView (playlistCollections: PlaylistCollection array) = 
-    div [ _class "d-grid gap-3" ] [
+    div [ _class "d-grid gap-3 content-index content-index--playlists collection-index-page playlist-collections-page" ] [
         h2[] [Text "Playlists"]
         p [] [Text "Monthly music discoveries and favorites. Crate Finds features music I've discovered for the first time or listened to consistently throughout the month - like digging through records at your local record store. Each playlist includes YouTube and Spotify links for maximum accessibility."]
-        ul [] [
+        ul [ _class "content-index__list specialized-list" ] [
             for playlist in playlistCollections do
                 li [] [
                     a [ _href $"/collections/playlists/{playlist.FileName}"] [ Text playlist.Metadata.Title ]
@@ -418,7 +626,7 @@ let playlistCollectionsPageView (playlistCollections: PlaylistCollection array) 
 
 // Individual album collection detail page (with processed media content)
 let albumCollectionDetailView (albumCollection: AlbumCollection) (processedContent: string) =
-    div [ _class "album-collection-detail" ] [
+    div [ _class "album-collection-detail content-detail content-detail--album content-detail-shell collection-detail" ] [
         h1 [] [ Text albumCollection.Metadata.Title ]
         if not (String.IsNullOrEmpty(albumCollection.Metadata.Description)) then
             p [ _class "lead" ] [ Text albumCollection.Metadata.Description ]
@@ -434,14 +642,19 @@ let albumCollectionDetailView (albumCollection: AlbumCollection) (processedConte
                 for tag in albumCollection.Metadata.Tags do
                     a [ _href $"/tags/{tag}/"; _class "badge bg-secondary me-1" ] [ Text tag ]
             ]
-        div [ _class "album-content mt-4" ] [
+        div [ _class "album-content post-content mt-4 content-detail__body content-prose content-prose--media" ] [
             rawText processedContent
+        ]
+        footer [ _class "post-footer content-detail__footer" ] [
+            let permalink = $"/collections/albums/{albumCollection.FileName}/"
+            contentActionsToolbar permalink permalink
+            webmentionForm
         ]
     ]
 
 // Individual playlist collection detail page (with processed content)
 let playlistCollectionDetailView (playlistCollection: PlaylistCollection) (processedContent: string) =
-    div [ _class "playlist-collection-detail" ] [
+    div [ _class "playlist-collection-detail content-detail content-detail--playlist content-detail-shell collection-detail" ] [
         h1 [] [ Text playlistCollection.Metadata.Title ]
         match playlistCollection.Metadata.Description with
         | Some desc when not (String.IsNullOrEmpty(desc)) ->
@@ -454,8 +667,13 @@ let playlistCollectionDetailView (playlistCollection: PlaylistCollection) (proce
                 for tag in playlistCollection.Metadata.Tags do
                     a [ _href $"/tags/{tag}/"; _class "badge bg-secondary me-1" ] [ Text tag ]
             ]
-        div [ _class "playlist-content mt-4" ] [
+        div [ _class "playlist-content post-content mt-4 content-detail__body content-prose content-prose--playlist" ] [
             rawText processedContent
+        ]
+        footer [ _class "post-footer content-detail__footer" ] [
+            let permalink = $"/collections/playlists/{playlistCollection.FileName}/"
+            contentActionsToolbar permalink permalink
+            webmentionForm
         ]
     ]
 
@@ -477,7 +695,7 @@ let enhancedSubscriptionHubView (items: UnifiedFeeds.UnifiedFeedItem array) =
         | "media" -> $"/media/{fileName}/"
         | _ -> $"/{contentType}/{fileName}/"
     
-    div [ _class "content-wrapper" ] [
+    div [ _class "content-wrapper subscription-hub" ] [
         div [ _class "mr-auto" ] [
             // Header & Introduction
             h2 [] [ Text "Feeds & Content Discovery" ]
@@ -486,7 +704,7 @@ let enhancedSubscriptionHubView (items: UnifiedFeeds.UnifiedFeedItem array) =
                 a [ _href "/posts/rediscovering-rss-user-freedom" ] [ Text "Rediscovering the RSS Protocol" ]
                 Text ". Therefore, I've made it easy to subscribe to content on this site through various RSS feeds. You can also browse recent content below to get a sense of what I publish."
             ]
-            p [] [
+            p [ _class "subscription-primary-actions" ] [
                 a [ _href "/feed/index.opml"; _class "btn btn-primary me-3" ] [ Text "📄 Download All Feeds (OPML)" ]
                 a [ _href "#recent-content"; _class "btn btn-outline-secondary" ] [ Text "📖 Browse Recent Posts ↓" ]
             ]
@@ -532,7 +750,7 @@ let enhancedSubscriptionHubView (items: UnifiedFeeds.UnifiedFeedItem array) =
             p [] [ Text "Get a taste of what you'll receive by subscribing:" ]
             
             // Simple list like other landing pages
-            ul [] [
+            ul [ _class "subscription-recent-list" ] [
                 for item in recentItems do
                     let fileName = System.IO.Path.GetFileNameWithoutExtension(item.Url)
                     let properPermalink = getProperPermalink item.ContentType fileName
@@ -785,11 +1003,7 @@ let unifiedFeedView (items: UnifiedFeeds.UnifiedFeedItem array) =
             
             // Add footer with permalink and tags
             div [ _class "mt-3 pt-2 border-top text-muted small" ] [
-                div [ _class "d-flex align-items-center mb-1" ] [
-                    Text "Permalink: " 
-                    a [_href properPermalink; _class "u-url text-decoration-none"] [Text properPermalink]
-                    copyPermalinkButton properPermalink
-                ]
+                permalinkToolbar PostToolbarContext.Browse properPermalink properPermalink
                 
                 div [ _class "mt-1" ] [
                     str "Tags: "

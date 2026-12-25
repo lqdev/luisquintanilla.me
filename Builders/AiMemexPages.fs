@@ -95,11 +95,21 @@ module AiMemexPagesBuilder
             File.WriteAllText(saveFileName, page))
         
         // Generate index page
-        let entries = feedData |> List.map (fun item -> item.Content) |> List.toArray |> Array.sortByDescending(fun x -> 
-            if not (String.IsNullOrEmpty(x.Metadata.PublishedDate)) then DateTimeOffset.Parse(x.Metadata.PublishedDate)
-            elif not (String.IsNullOrEmpty(x.Metadata.LastUpdatedDate)) then DateTimeOffset.Parse(x.Metadata.LastUpdatedDate)
-            else DateTimeOffset.MinValue)
-        let collectionJsonLd = KnowledgeGraph.generateCollectionJsonLd entries
+        let entries = feedData |> List.map (fun item -> item.Content) |> List.toArray
+        let displayDate (entry: AiMemex) =
+            if not (String.IsNullOrEmpty(entry.Metadata.PublishedDate)) then DateTimeOffset.Parse(entry.Metadata.PublishedDate)
+            elif not (String.IsNullOrEmpty(entry.Metadata.LastUpdatedDate)) then DateTimeOffset.Parse(entry.Metadata.LastUpdatedDate)
+            else DateTimeOffset.MinValue
+        let displayEntries =
+            entries
+            |> Array.sortWith (fun left right ->
+                let dateOrder = compare (displayDate right) (displayDate left)
+                if dateOrder <> 0 then dateOrder
+                else StringComparer.Ordinal.Compare(left.FileName, right.FileName))
+        let collectionJsonLd =
+            entries
+            |> Array.sortByDescending displayDate
+            |> KnowledgeGraph.generateCollectionJsonLd
         let indexMetadata =
             pageMetadata
                 "/resources/ai-memex/"
@@ -108,7 +118,7 @@ module AiMemexPagesBuilder
         let indexHtml =
             generatePage
                 indexMetadata
-                (CollectionViews.aiMemexView entries collectionJsonLd)
+                (CollectionViews.aiMemexView displayEntries collectionJsonLd)
                 "defaultindex"
                 "AI Memex | Luis Quintanilla"
         let indexSaveDir = Path.Join(outputDir, "resources", "ai-memex")
@@ -124,7 +134,7 @@ module AiMemexPagesBuilder
         let graphHtml =
             generatePage
                 graphMetadata
-                (CollectionViews.aiMemexGraphView entries.Length)
+                (CollectionViews.aiMemexGraphView graph)
                 "defaultindex"
                 "Knowledge Graph | AI Memex | Luis Quintanilla"
         let graphSaveDir = Path.Join(outputDir, "resources", "ai-memex", "graph")

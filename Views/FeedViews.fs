@@ -4,7 +4,7 @@ open Giraffe.ViewEngine
 open Domain
 
 let rollLinkView (links:Outline array) = 
-    ul [] [
+    ul [ _class "roll-list" ] [
         for link in links do
             li [] [
                 strong [] [
@@ -19,7 +19,7 @@ let rollLinkView (links:Outline array) =
 let blogRollView (links:Outline array) = 
     let linkContent = rollLinkView links 
 
-    div [ _class "mr-auto" ] [
+    div [ _class "mr-auto roll-page roll-page-blogroll" ] [
         h2 [] [ Text "Blogroll" ]
         p [] [ Text "What is a blogroll you ask? At a high level, it's a list of links to blogs I find interesting."]
         p [] [
@@ -39,7 +39,7 @@ let blogRollView (links:Outline array) =
 let podRollView (links:Outline array) = 
     let linkContent = rollLinkView links
 
-    div [ _class "mr-auto" ] [
+    div [ _class "mr-auto roll-page roll-page-podroll" ] [
         h2 [] [ Text "Podroll" ]
         p [] [ 
             str "I took the podroll concept from blogrolls. In short, this list of podcasts I find interesting. If you're interested in the blogroll, you can find it "
@@ -58,7 +58,7 @@ let podRollView (links:Outline array) =
 let forumsView (links:Outline array) = 
     let linkContent = rollLinkView links
 
-    div [ _class "mr-auto" ] [
+    div [ _class "mr-auto roll-page roll-page-forums" ] [
         h2 [] [ Text "Forums" ]
         p [] [ 
             str "This is a list of forums I find interesting. If you're interested, you can also check out my "
@@ -79,7 +79,7 @@ let forumsView (links:Outline array) =
 let youTubeFeedView (links:Outline array) = 
     let linkContent = rollLinkView links
 
-    div [ _class "mr-auto" ] [
+    div [ _class "mr-auto roll-page roll-page-youtube" ] [
         h2 [] [ Text "YouTube" ]
         p [] [ 
             str "This is a list of YouTube channels I find interesting. If you're interested, you can also check out my "
@@ -102,7 +102,7 @@ let youTubeFeedView (links:Outline array) =
 let aiStarterPackFeedView (links:Outline array) = 
     let linkContent = rollLinkView links
 
-    div [ _class "mr-auto" ] [
+    div [ _class "mr-auto roll-page roll-page-ai" ] [
         h2 [] [ Text "AI Starter Pack" ]
         p [] [ 
             str "This is a list of AI resources I use to stay on top of AI news."

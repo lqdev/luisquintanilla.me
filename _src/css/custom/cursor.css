@@ -102,13 +102,13 @@ body[data-theme="dark"] ::-moz-selection {
 
 /* System dark mode preference */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) ::selection {
+  :root:not([data-theme="day"]) ::selection {
     background: rgba(255, 235, 59, 0.4);
     color: var(--desert-moonlight, #BDC3C7);
     text-shadow: 0 0 4px rgba(255, 235, 59, 0.4);
   }
   
-  :root:not([data-theme="light"]) ::-moz-selection {
+  :root:not([data-theme="day"]) ::-moz-selection {
     background: rgba(255, 235, 59, 0.4);
     color: var(--desert-moonlight, #BDC3C7);
     text-shadow: 0 0 4px rgba(255, 235, 59, 0.4);

@@ -54,7 +54,8 @@ why the hashes differ.
 
 `.github/workflows/validate-site-upgrade.yml` runs on pull requests, except ones that only change
 `_src/` or `projects/archive/`. Its site job restores with `--locked-mode`, builds, generates with
-`--strict`, and then runs these scripts from `test-scripts/`:
+`--strict`, fails if `_public/` has 15,000 files or more, and then runs these scripts from
+`test-scripts/`:
 
 - `test-rss-generated-output.fsx`
 - `test-rss-correctness.fsx`
@@ -65,6 +66,12 @@ why the hashes differ.
 - `test-atproto-response-mapping.fsx`
 - `test-atproto-media.fsx`
 - `test-follow-yaml.fsx`
+- `test-text-only-assets.fsx`
+- `test-qr-styled.fsx`
+- `test-browse-excerpts.fsx`
+- `test-timeline-data.fsx`
+- `test-redesign-site.fsx`
+- `test-content-details.fsx`
 - `test-docs-integrity.fsx`
 - `test-follow-choice.js` and `test-follow-processing.js`, run with Node
 

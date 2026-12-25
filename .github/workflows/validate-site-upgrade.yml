@@ -27,6 +27,13 @@ jobs:
           GITHUB_TOKEN: ''
           ACTIVITYPUB_STORAGE_CONNECTION: ''
         run: dotnet run --no-build -- --strict
+      - name: Check the 15,000-file hosting limit
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=$(find _public -type f | wc -l)
+          echo "Generated files: $count"
+          test "$count" -lt 15000
       - name: Run offline regression tests
         shell: bash
         run: |
@@ -41,6 +48,12 @@ jobs:
             test-atproto-response-mapping \
             test-atproto-media \
             test-follow-yaml \
+            test-text-only-assets \
+            test-qr-styled \
+            test-browse-excerpts \
+            test-timeline-data \
+            test-redesign-site \
+            test-content-details \
             test-docs-integrity; do
             dotnet fsi "test-scripts/$script.fsx"
           done

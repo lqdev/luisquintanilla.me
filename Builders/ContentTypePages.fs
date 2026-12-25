@@ -49,7 +49,7 @@ module ContentTypePagesBuilder
 
     // AST-based presentation processing using GenericBuilder infrastructure
     let buildPresentations() =
-        BuildDriver.buildContentType srcDir outputDir {
+        BuildDriver.buildContentTypeWithIndexLayout "defaultindex" srcDir outputDir {
             Name = ContentTypes.Presentations
             SourceDir = [ "resources"; "presentations" ]
             OutputDir = [ "resources"; "presentations" ]
@@ -57,7 +57,7 @@ module ContentTypePagesBuilder
             Slug = fun presentation -> presentation.FileName
             ItemView = fun presentation _ -> LayoutViews.presentationPageView presentation
             ItemTitle = fun presentation -> $"{presentation.Metadata.Title} | Presentation | Luis Quintanilla"
-            Layout = "defaultindex"
+            Layout = "presentation"
             Index = Some { View = presentationsView; Title = "Presentations | Luis Quintanilla"; Sort = None }
         }
 
@@ -169,7 +169,7 @@ module ContentTypePagesBuilder
             Processor = ResponseProcessor.create()
             Slug = fun response -> response.FileName
             ItemView = fun response _ ->
-                LayoutViews.responsePostView response.Metadata.Title (response.Content |> convertMdToHtml) response.Metadata.DatePublished response.FileName response.Metadata.TargetUrl response.Metadata.Tags response.Metadata.ReadingTimeMinutes response.Metadata.ResponseType response.Metadata.RsvpStatus
+                LayoutViews.responsePostView "responses" response.Metadata.Title (response.Content |> convertMdToHtml) response.Metadata.DatePublished response.FileName response.Metadata.TargetUrl response.Metadata.Tags response.Metadata.ReadingTimeMinutes response.Metadata.ResponseType response.Metadata.RsvpStatus
             ItemTitle = fun response -> response.Metadata.Title
             Layout = "defaultindex"
             Index = Some { View = responseView; Title = "Responses - Luis Quintanilla"; Sort = Some (Array.sortByDescending (fun (x: Response) -> DateTimeOffset.Parse(x.Metadata.DatePublished))) }
@@ -290,7 +290,7 @@ module ContentTypePagesBuilder
             Processor = ResponseProcessor.create()
             Slug = fun response -> response.FileName
             ItemView = fun response _ ->
-                LayoutViews.responsePostView response.Metadata.Title (response.Content |> convertMdToHtml) response.Metadata.DatePublished response.FileName response.Metadata.TargetUrl response.Metadata.Tags response.Metadata.ReadingTimeMinutes response.Metadata.ResponseType response.Metadata.RsvpStatus
+                LayoutViews.responsePostView "bookmarks" response.Metadata.Title (response.Content |> convertMdToHtml) response.Metadata.DatePublished response.FileName response.Metadata.TargetUrl response.Metadata.Tags response.Metadata.ReadingTimeMinutes response.Metadata.ResponseType response.Metadata.RsvpStatus
             ItemTitle = fun response -> response.Metadata.Title
             Layout = "defaultindex"
             Index = None
