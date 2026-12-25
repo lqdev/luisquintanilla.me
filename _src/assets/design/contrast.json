@@ -1,0 +1,514 @@
+[
+  {
+    "theme": "night",
+    "foreground": "text",
+    "background": "background",
+    "contrast": 13.91,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "muted",
+    "background": "background",
+    "contrast": 8.1,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "accent",
+    "background": "background",
+    "contrast": 8.05,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "type",
+    "background": "background",
+    "contrast": 7.68,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "tag",
+    "background": "background",
+    "contrast": 5.98,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "focus",
+    "background": "background",
+    "contrast": 8.05,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "decorative-accent",
+    "background": "background",
+    "contrast": 8.05,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "border",
+    "background": "background",
+    "contrast": 1.7,
+    "AA_normal_text": false,
+    "AA_large_or_UI": false
+  },
+  {
+    "theme": "night",
+    "foreground": "text",
+    "background": "surface",
+    "contrast": 12.26,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "muted",
+    "background": "surface",
+    "contrast": 7.14,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "accent",
+    "background": "surface",
+    "contrast": 7.1,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "type",
+    "background": "surface",
+    "contrast": 6.77,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "tag",
+    "background": "surface",
+    "contrast": 5.27,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "focus",
+    "background": "surface",
+    "contrast": 7.1,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "decorative-accent",
+    "background": "surface",
+    "contrast": 7.1,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night",
+    "foreground": "border",
+    "background": "surface",
+    "contrast": 1.5,
+    "AA_normal_text": false,
+    "AA_large_or_UI": false
+  },
+  {
+    "theme": "day",
+    "foreground": "text",
+    "background": "background",
+    "contrast": 11.14,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day",
+    "foreground": "muted",
+    "background": "background",
+    "contrast": 5.01,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day",
+    "foreground": "accent",
+    "background": "background",
+    "contrast": 5.13,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day",
+    "foreground": "type",
+    "background": "background",
+    "contrast": 5.26,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day",
+    "foreground": "tag",
+    "background": "background",
+    "contrast": 5.56,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day",
+    "foreground": "focus",
+    "background": "background",
+    "contrast": 5.13,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day",
+    "foreground": "decorative-accent",
+    "background": "background",
+    "contrast": 2.64,
+    "AA_normal_text": false,
+    "AA_large_or_UI": false
+  },
+  {
+    "theme": "day",
+    "foreground": "border",
+    "background": "background",
+    "contrast": 1.54,
+    "AA_normal_text": false,
+    "AA_large_or_UI": false
+  },
+  {
+    "theme": "day",
+    "foreground": "text",
+    "background": "surface",
+    "contrast": 10.1,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day",
+    "foreground": "muted",
+    "background": "surface",
+    "contrast": 4.55,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day",
+    "foreground": "accent",
+    "background": "surface",
+    "contrast": 4.65,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day",
+    "foreground": "type",
+    "background": "surface",
+    "contrast": 4.76,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day",
+    "foreground": "tag",
+    "background": "surface",
+    "contrast": 5.04,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day",
+    "foreground": "focus",
+    "background": "surface",
+    "contrast": 4.65,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day",
+    "foreground": "decorative-accent",
+    "background": "surface",
+    "contrast": 2.39,
+    "AA_normal_text": false,
+    "AA_large_or_UI": false
+  },
+  {
+    "theme": "day",
+    "foreground": "border",
+    "background": "surface",
+    "contrast": 1.4,
+    "AA_normal_text": false,
+    "AA_large_or_UI": false
+  },
+  {
+    "theme": "night-field",
+    "foreground": "text",
+    "background": "background",
+    "contrast": 14.69,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "muted",
+    "background": "background",
+    "contrast": 8.19,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "accent",
+    "background": "background",
+    "contrast": 14.69,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "type",
+    "background": "background",
+    "contrast": 9.28,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "tag",
+    "background": "background",
+    "contrast": 9.28,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "focus",
+    "background": "background",
+    "contrast": 14.69,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "decorative-accent",
+    "background": "background",
+    "contrast": 14.69,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "border",
+    "background": "background",
+    "contrast": 1.86,
+    "AA_normal_text": false,
+    "AA_large_or_UI": false
+  },
+  {
+    "theme": "night-field",
+    "foreground": "text",
+    "background": "surface",
+    "contrast": 13.71,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "muted",
+    "background": "surface",
+    "contrast": 7.64,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "accent",
+    "background": "surface",
+    "contrast": 13.71,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "type",
+    "background": "surface",
+    "contrast": 8.66,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "tag",
+    "background": "surface",
+    "contrast": 8.66,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "focus",
+    "background": "surface",
+    "contrast": 13.71,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "decorative-accent",
+    "background": "surface",
+    "contrast": 13.71,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "night-field",
+    "foreground": "border",
+    "background": "surface",
+    "contrast": 1.74,
+    "AA_normal_text": false,
+    "AA_large_or_UI": false
+  },
+  {
+    "theme": "day-field",
+    "foreground": "text",
+    "background": "background",
+    "contrast": 17.93,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "muted",
+    "background": "background",
+    "contrast": 7.46,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "accent",
+    "background": "background",
+    "contrast": 17.93,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "type",
+    "background": "background",
+    "contrast": 9.74,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "tag",
+    "background": "background",
+    "contrast": 9.74,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "focus",
+    "background": "background",
+    "contrast": 17.93,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "decorative-accent",
+    "background": "background",
+    "contrast": 17.93,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "border",
+    "background": "background",
+    "contrast": 1.92,
+    "AA_normal_text": false,
+    "AA_large_or_UI": false
+  },
+  {
+    "theme": "day-field",
+    "foreground": "text",
+    "background": "surface",
+    "contrast": 16.3,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "muted",
+    "background": "surface",
+    "contrast": 6.78,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "accent",
+    "background": "surface",
+    "contrast": 16.3,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "type",
+    "background": "surface",
+    "contrast": 8.86,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "tag",
+    "background": "surface",
+    "contrast": 8.86,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "focus",
+    "background": "surface",
+    "contrast": 16.3,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "decorative-accent",
+    "background": "surface",
+    "contrast": 16.3,
+    "AA_normal_text": true,
+    "AA_large_or_UI": true
+  },
+  {
+    "theme": "day-field",
+    "foreground": "border",
+    "background": "surface",
+    "contrast": 1.75,
+    "AA_normal_text": false,
+    "AA_large_or_UI": false
+  }
+]
