@@ -1,0 +1,37 @@
+# Redesign baseline guardrails
+
+PR 00 uses these scripts to capture and compare real generated sites. The scripts never run a
+publish, deploy, sync, delivery, or live Webmention command.
+
+Run from the repository root after installing Python 3.11 or later:
+
+```powershell
+python -m venv $env:TEMP\lqdev-redesign-venv
+& $env:TEMP\lqdev-redesign-venv\Scripts\Activate.ps1
+python -m pip install -r test-scripts\redesign\requirements.txt
+python -m unittest discover -s test-scripts\redesign\tests -v
+python test-scripts\redesign\inventory.py --public <baseline_public> --baseline-sha <40-char-sha> --input-snapshot-sha <input-hash> --out test-scripts\redesign\fixtures.json
+python test-scripts\redesign\compare.py --baseline <baseline_public_one> --candidate <baseline_public_two> --report <artifact_dir>\b0-self.json
+python test-scripts\redesign\routing.py --public <baseline_public> --config staticwebapp.config.json --report <artifact_dir>\routing.json
+npm ci
+npx playwright install chromium firefox webkit
+node test-scripts\redesign\browser-checks.mjs --baseline <baseline_public> --candidate <candidate_public> --fixtures test-scripts\redesign\fixtures.json --out <artifact_dir>\browser
+```
+
+`compare.py` inventories every generated file and parses HTML, microformats2, JSON-LD, RDF, XML
+feeds/OPML/GPX, JSON, forms, authored `e-content`, raw presentation Markdown, and binary hashes.
+It fails missing files, parse failures, protected relation loss, and unused exceptions. It is not
+proof of browser interaction or host response behavior.
+
+Do not pass `exceptions.json` to the B0 self-comparison. It is for candidate-specific approved
+differences and will be unused when comparing equivalent B0 builds.
+
+CI keeps B0 and its input snapshot fixed, gates its self-comparison and route checks, and retains
+the B0-to-candidate comparison as a report of drift. That report preserves failures and new paths
+but does not decide whether the candidate regressed. The gate for regressions compares the live PR
+base and candidate generated from the same content snapshot.
+
+`browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
+reports Chromium, Firefox, and WebKit independently. A missing browser is `NOT RUN`, never a pass.
+Azure route headers/content negotiation, physical QR scans, screen-reader behavior, performance,
+and offline PWA behavior remain separate staged release gates.

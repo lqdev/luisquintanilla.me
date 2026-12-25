@@ -52,9 +52,8 @@ why the hashes differ.
 
 ## What CI checks
 
-`.github/workflows/validate-site-upgrade.yml` runs on pull requests, except ones that only change
-`_src/` or `projects/archive/`. Its site job restores with `--locked-mode`, builds, generates with
-`--strict`, and then runs these scripts from `test-scripts/`:
+`.github/workflows/validate-site-upgrade.yml` runs on pull requests. Its site job restores with
+`--locked-mode`, builds, generates with `--strict`, and then runs these scripts from `test-scripts/`:
 
 - `test-rss-generated-output.fsx`
 - `test-rss-correctness.fsx`
@@ -68,7 +67,18 @@ why the hashes differ.
 - `test-docs-integrity.fsx`
 - `test-follow-choice.js` and `test-follow-processing.js`, run with Node
 
-Its api job runs `npm ci`, `npm audit`, and `npm test` in `api/`.
+Its api job runs `npm ci`, `npm audit`, and `npm test` in `api/`. The redesign job keeps B0 and its
+input snapshot pinned, checks B0 against itself, and validates its static routes. For pull requests,
+it pins the candidate to the event's head SHA and live-main to the event's base SHA. This avoids a
+mismatch if the moving pull request merge ref advances while a job waits. The site job tests the
+merged PR; this job compares the exact PR change against its base. It reports B0 to candidate
+differences, then gates that same-input comparison. It also runs Chromium,
+Firefox, and WebKit smoke checks and uploads reports and screenshots. The job never publishes,
+deploys, delivers federation, syncs AT Protocol, or sends Webmentions.
+
+Run the same harness locally with the commands in
+[`test-scripts/redesign/README.md`](../../test-scripts/redesign/README.md). A missing browser or
+hosting-equivalent route check is `NOT RUN`, not a pass.
 
 ## What the deploy checks
 
