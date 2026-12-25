@@ -54,6 +54,7 @@
     <Compile Include="Processors\BookmarkProcessor.fs" />
     <Compile Include="Processors\MarketplaceProcessor.fs" />
     <Compile Include="UnifiedFeeds.fs" />
+    <Compile Include="BrowseProjection.fs" />
     <Compile Include="ContentRegistry.fs" />
     <Compile Include="ActivityPubBuilder.fs" />
     <Compile Include="AtProtoResponseMapping.fs" />
@@ -62,6 +63,7 @@
     <Compile Include="KnowledgeGraph.fs" />
     <Compile Include="RdfSerializer.fs" />
     <Compile Include="Views\ComponentViews.fs" />
+    <Compile Include="Views\BrowseViews.fs" />
     <Compile Include="Views\TagViews.fs" />
     <Compile Include="Views\FeedViews.fs" />
     <Compile Include="Views\ContentViews.fs" />
