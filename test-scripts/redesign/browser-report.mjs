@@ -11,16 +11,30 @@ export function summarizeBrowserResults(results, knownBaselineDefects = []) {
     `${result.engine}|${result.viewport}|${result.route}|${(result.error ?? "")
       .replace(/127\.0\.0\.1:\d+/g, "127.0.0.1:<port>")}`;
 
-  const isKnownDefect = (result) =>
-    knownBaselineDefects.some(
-      (defect) =>
-        result.route === defect.route &&
-        (result.failed_requests ?? []).some(
-          (request) =>
-            request.status === defect.status &&
-            new URL(request.url).pathname === defect.request_path,
-        ),
+  const isKnownDefect = (result) => {
+    const requests = result.failed_requests ?? [];
+    if (
+      !result.error?.startsWith("Error: Failed local requests: ") ||
+      requests.length === 0
+    ) {
+      return false;
+    }
+    return requests.every((request) =>
+      knownBaselineDefects.some((defect) => {
+        if (
+          result.route !== defect.route ||
+          request.status !== defect.status
+        ) {
+          return false;
+        }
+        try {
+          return new URL(request.url).pathname === defect.request_path;
+        } catch {
+          return false;
+        }
+      }),
     );
+  };
 
   const baselineFailures = results.filter(
     (result) => result.site === "baseline" && result.status === "FAIL",

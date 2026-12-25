@@ -25,7 +25,7 @@ const pass = (site, overrides = {}) => ({
 const stylesheetFailure = (site, port = 1234) =>
   pass(site, {
     status: "FAIL",
-    error: `Failed local requests: [[404,"http://127.0.0.1:${port}/text/assets/text-only.css"]]`,
+    error: `Error: Failed local requests: [[404,"http://127.0.0.1:${port}/text/assets/text-only.css"]]`,
     failed_requests: [
       {
         status: 404,
@@ -61,11 +61,53 @@ test("an unlisted failure remains blocking even when it matches the baseline", (
   const failure = (site, port) =>
     pass(site, {
       status: "FAIL",
-      error: `Failed local requests: [[404,"http://127.0.0.1:${port}/text/other.css"]]`,
+      error: `Error: Failed local requests: [[404,"http://127.0.0.1:${port}/text/other.css"]]`,
       failed_requests: [
         { status: 404, url: `http://127.0.0.1:${port}/text/other.css` },
       ],
     });
+  const summary = summarizeBrowserResults(
+    [failure("baseline", 1111), failure("candidate", 2222)],
+    knownDefects,
+  );
+
+  assert.equal(summary.status, "FAIL");
+  assert.equal(summary.pre_existing_failures.length, 0);
+  assert.equal(summary.new_failures.length, 1);
+});
+
+test("an allowlisted request does not classify an unrelated page error as pre-existing", () => {
+  const failure = (site, port) => ({
+    ...stylesheetFailure(site, port),
+    error: "Page errors: unexpected crash",
+  });
+  const summary = summarizeBrowserResults(
+    [failure("baseline", 1111), failure("candidate", 2222)],
+    knownDefects,
+  );
+
+  assert.equal(summary.status, "FAIL");
+  assert.equal(summary.pre_existing_failures.length, 0);
+  assert.equal(summary.new_failures.length, 1);
+});
+
+test("every failed request must be allowlisted before a failure is classified", () => {
+  const failure = (site, port) => ({
+    ...stylesheetFailure(site, port),
+    error:
+      `Error: Failed local requests: [[404,"http://127.0.0.1:${port}/text/assets/text-only.css"],` +
+      `[500,"http://127.0.0.1:${port}/assets/app.js"]]`,
+    failed_requests: [
+      {
+        status: 404,
+        url: `http://127.0.0.1:${port}/text/assets/text-only.css`,
+      },
+      {
+        status: 500,
+        url: `http://127.0.0.1:${port}/assets/app.js`,
+      },
+    ],
+  });
   const summary = summarizeBrowserResults(
     [failure("baseline", 1111), failure("candidate", 2222)],
     knownDefects,
