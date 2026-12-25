@@ -279,6 +279,24 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in report["failures"]],
         )
 
+    def test_jsonld_file_is_compared_as_rdf(self):
+        baseline = {
+            "@context": {"schema": "https://schema.org/"},
+            "@id": "https://lqdev.me/",
+            "@type": "schema:WebSite",
+            "schema:name": "Baseline",
+        }
+        candidate = {**baseline, "schema:name": "Candidate"}
+        (self.base / "graph.jsonld").write_text(json.dumps(baseline))
+        (self.candidate / "graph.jsonld").write_text(json.dumps(candidate))
+
+        report = self.run_compare()
+
+        self.assertIn(
+            "rdf",
+            [failure["check"] for failure in report["failures"]],
+        )
+
     def test_exact_exception(self):
         (self.candidate / "avatar.png").write_bytes(b"new")
         report = self.run_compare()

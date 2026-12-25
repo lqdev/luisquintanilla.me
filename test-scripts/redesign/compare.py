@@ -249,9 +249,9 @@ def inspect_file(path, relative_path):
     suffix = path.suffix.lower()
     if suffix in (".html", ".htm"):
         return inspect_html(raw, relative_path)
+    if suffix == ".jsonld":
+        return {"rdf": rdf_semantics(raw, suffix)}
     if suffix == ".json":
-        if path.name in ("graph.jsonld",):
-            return {"rdf": rdf_semantics(raw, ".jsonld")}
         return {"json": json.loads(raw)}
     if suffix == ".ttl":
         return {"rdf": rdf_semantics(raw, suffix)}
