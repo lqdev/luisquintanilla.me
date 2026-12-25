@@ -277,7 +277,7 @@
 
     document.addEventListener("focusout", (event) => {
       const link = event.target.closest && event.target.closest("a[href]");
-      if (activeLink === link && !link.contains(event.relatedTarget)) scheduleHide();
+      if (link && activeLink === link && !link.contains(event.relatedTarget)) scheduleHide();
     });
 
     tooltip.addEventListener("pointerenter", () => window.clearTimeout(hideTimer));

@@ -188,7 +188,7 @@ body[data-theme="dark"] blockquote {
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) blockquote {
+  :root:not([data-theme="day"]) blockquote {
     font-weight: 500;
     color: #E8E8E8;
   }
@@ -215,7 +215,7 @@ body[data-theme="dark"] blockquote cite {
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) blockquote cite {
+  :root:not([data-theme="day"]) blockquote cite {
     color: #D0D0D0;
     opacity: 0.9;
   }

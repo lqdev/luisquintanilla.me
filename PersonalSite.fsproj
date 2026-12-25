@@ -17,6 +17,7 @@
     <Compile Include="StructuredData.fs" />
     <Compile Include="ReviewSchema.fs" />
     <Compile Include="ContentTypes.fs" />
+    <Compile Include="SiteDestinations.fs" />
     <Compile Include="CustomBlocks.fs" />
     <Compile Include="Services\LinkClassification.fs" />
     <Compile Include="Services\ExternalLinkDecoration.fs" />
@@ -97,6 +98,7 @@
     <Compile Include="Builders\BlogArchive.fs" />
     <Compile Include="Builders\Rolls.fs" />
     <Compile Include="Builders\StaticPages.fs" />
+    <Compile Include="Builders\ExplorePage.fs" />
     <Compile Include="Builders\ContentTypePages.fs" />
     <Compile Include="Program.fs" />
   </ItemGroup>

@@ -111,7 +111,7 @@ body[data-theme="dark"] {
 
 /* System preference detection */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="day"]) {
     /* Apply dark theme if no explicit light theme is set */
     --background-color: var(--midnight-indigo, #2C3E50);
     --text-color: var(--desert-moonlight, #BDC3C7);
