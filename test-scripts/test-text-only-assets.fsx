@@ -4,11 +4,12 @@
 
 open System.IO
 
-let stylesheetPath = Path.Combine("_public", "text", "style.css")
+let stylesheetPath =
+    Path.Combine("_public", "text", "assets", "text-only.css")
 let pagePaths =
     [ Path.Combine("_public", "text", "index.html")
       Path.Combine("_public", "text", "about", "index.html") ]
-let stylesheetReference = "href=\"/text/style.css\""
+let stylesheetReference = "href=\"/text/assets/text-only.css\""
 let failures = ResizeArray<string>()
 
 let check description condition =

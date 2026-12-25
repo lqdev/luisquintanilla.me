@@ -66,7 +66,7 @@ module AssetsBuilder
         )
 
         let textOnlyStylesheetSource = Path.Join(srcDir, "css", "text-only.css")
-        let textOnlyStylesheetTarget = Path.Join(outputDir, "text", "style.css")
+        let textOnlyStylesheetTarget = Path.Join(outputDir, "text", "assets", "text-only.css")
         Directory.CreateDirectory(Path.GetDirectoryName(textOnlyStylesheetTarget)) |> ignore
         File.Copy(textOnlyStylesheetSource, textOnlyStylesheetTarget, true)
         

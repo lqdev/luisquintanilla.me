@@ -287,7 +287,7 @@ module Layouts
                 meta [_name "viewport"; _content "width=device-width, initial-scale=1"]
                 
                 // Minimal CSS for text-only experience (<5KB target)
-                link [_rel "stylesheet"; _href "/text/style.css"]
+                link [_rel "stylesheet"; _href "/text/assets/text-only.css"]
                 
                 // Essential metadata
                 meta [_name "description"; _content (sprintf "Text-only accessible version of %s's website" Constants.Author.name)]
