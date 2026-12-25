@@ -28,7 +28,10 @@ HTML = """<!doctype html><html lang="en"><head><title>Test</title>
 </head><body><div class="h-card"><a class="u-url p-name" href="https://lqdev.me/">Luis</a></div>
 <article class="h-entry"><time class="dt-published" datetime="2026-01-01">Jan 1</time>
 <div class="e-content"><p>Full authored article</p><pre> x\n y</pre></div>
-<div class="permalink-section"><a class="u-url" href="https://lqdev.me/responses/x/">Permalink</a></div></article>
+<div class="content-actions-toolbar"><div class="permalink-section">
+<a class="u-url microformat-hidden" href="https://lqdev.me/responses/x/">Identity</a>
+<a class="permalink-link" href="https://lqdev.me/responses/x/">Permalink</a>
+</div></div></article>
 <a rel="me" href="https://example.test/profile">Profile</a>
 <form action="https://example.test/inbox"><input name="source"><input name="target"></form>
 <textarea data-template># Slide</textarea></body></html>"""
@@ -131,6 +134,81 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_bookmark_action_route_does_not_replace_microformat_identity(self):
+        self.edit(
+            '<a class="permalink-link" href="https://lqdev.me/responses/x/">Permalink',
+            '<a class="permalink-link" href="https://lqdev.me/bookmarks/x/">Permalink',
+        )
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+        self.edit(
+            '<a class="u-url microformat-hidden" href="https://lqdev.me/responses/x/">',
+            '<a class="u-url microformat-hidden" href="https://lqdev.me/bookmarks/x/">',
+        )
+        self.assertIn(
+            "microformats",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
+    def test_unwrapped_permalink_section_is_action_chrome(self):
+        legacy = HTML.replace(
+            '<div class="content-actions-toolbar"><div class="permalink-section">',
+            '<div class="permalink-section">',
+        ).replace(
+            "</div></div></article>",
+            "</div></article>",
+        )
+        (self.base / "index.html").write_text(legacy)
+        action_changed = legacy.replace(
+            '<a class="permalink-link" href="https://lqdev.me/responses/x/">Permalink',
+            '<a class="permalink-link" href="https://lqdev.me/bookmarks/x/">Permalink',
+        )
+        (self.candidate / "index.html").write_text(action_changed)
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+        identity_changed = action_changed.replace(
+            '<a class="u-url microformat-hidden" href="https://lqdev.me/responses/x/">',
+            '<a class="u-url microformat-hidden" href="https://lqdev.me/bookmarks/x/">',
+        )
+        (self.candidate / "index.html").write_text(identity_changed)
+        self.assertIn(
+            "microformats",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
+    def test_legacy_permalink_info_is_action_chrome(self):
+        permalink = (
+            '<div class="permalink-info">Permalink: '
+            '<a class="permalink-link" href="/responses/x/">Permalink</a></div>'
+        )
+        legacy = HTML.replace("</article>", permalink + "</article>")
+        updated = legacy.replace(
+            'href="/responses/x/">Permalink</a></div>',
+            'href="/bookmarks/x/">Permalink</a></div>',
+        )
+        (self.base / "index.html").write_text(legacy)
+        (self.candidate / "index.html").write_text(updated)
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+    def test_form_inside_post_actions_wrapper_remains_protected(self):
+        wrapper = (
+            '<div class="post-actions-added">'
+            '<div class="content-actions-toolbar"><button>Copy</button></div>'
+            '<form action="https://example.test/inbox">'
+            '<input name="collection-source"><input name="collection-target">'
+            "</form></div>"
+        )
+        legacy = HTML.replace("</article>", wrapper + "</article>")
+        changed_form = legacy.replace(
+            'name="collection-target"', 'name="wrong-target"'
+        )
+        (self.base / "index.html").write_text(legacy)
+        (self.candidate / "index.html").write_text(changed_form)
+        self.assertIn(
+            "forms",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
     def test_form(self):
         self.edit('name="target"', 'name="wrong"')
         self.assertIn(
@@ -176,6 +254,16 @@ class CompareTests(unittest.TestCase):
         self.assertIn(
             ("index.html", "authored-body"),
             [(failure["path"], failure["check"]) for failure in report["failures"]],
+        )
+
+    def test_content_action_toolbar_does_not_hide_unrelated_references(self):
+        self.edit(
+            "</article>",
+            '<a href="/unexpected-content-link">Unexpected link</a></article>',
+        )
+        self.assertIn(
+            "references",
+            [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
     def test_non_action_toolbar_content_still_fails(self):
@@ -478,7 +566,7 @@ class CompareTests(unittest.TestCase):
             "ERROR",
         )
 
-    def test_exact_exception_can_supersede_an_exact_parent_exception(self):
+    def test_exact_exception_chain_marks_all_superseded_rows_used(self):
         (self.candidate / "avatar.png").write_bytes(b"new")
         report = self.run_compare()
         failure = next(
@@ -493,6 +581,16 @@ class CompareTests(unittest.TestCase):
             "approved_by": "test owner",
             "ticket": "parent",
         }
+        middle = {
+            key: failure[key] for key in ("path", "check", "before", "after")
+        }
+        middle.update(
+            after="2" * 64,
+            reason="approved intermediate output",
+            approved_by="test owner",
+            ticket="intermediate",
+            supersedes=parent["after"],
+        )
         child = {
             key: failure[key] for key in ("path", "check", "before", "after")
         }
@@ -500,11 +598,29 @@ class CompareTests(unittest.TestCase):
             reason="approved cumulative output",
             approved_by="test owner",
             ticket="child",
-            supersedes=parent["after"],
+            supersedes=middle["after"],
         )
-        chained = self.run_compare([parent, child])
+        chained = self.run_compare([parent, middle, child])
         self.assertEqual(chained["status"], "PASS")
         self.assertEqual(len(chained["approved_differences"]), 1)
+
+    def test_exact_exception_cannot_supersede_itself(self):
+        (self.candidate / "avatar.png").write_bytes(b"new")
+        report = self.run_compare()
+        failure = next(
+            item for item in report["failures"] if item["path"] == "avatar.png"
+        )
+        exception = {
+            key: failure[key] for key in ("path", "check", "before", "after")
+        }
+        exception.update(
+            reason="invalid self-superseding exception",
+            approved_by="test owner",
+            ticket="test",
+            supersedes=failure["after"],
+        )
+        with self.assertRaisesRegex(ValueError, "cannot supersede itself"):
+            self.run_compare([exception])
 
     def test_shared_shell_change_is_classified_without_weakening_content(self):
         old = '<a rel="me" href="https://example.test/profile">Profile</a>'
@@ -529,6 +645,26 @@ class CompareTests(unittest.TestCase):
             )
         )
         self.assertEqual(self.run_compare()["status"], "FAIL")
+
+    def test_all_shared_shell_changes_are_reported(self):
+        old = '<a rel="me" href="https://example.test/profile">Profile</a>'
+        baseline_shell = '<nav class="desert-nav"><a href="/old/">Old</a></nav>'
+        candidate_shell = (
+            '<header class="site-header"><a href="/explore/">Explore</a></header>'
+        )
+        for index in range(12):
+            for root, shell in (
+                (self.base, baseline_shell),
+                (self.candidate, candidate_shell),
+            ):
+                page = root / "pages" / f"{index:02}.html"
+                page.parent.mkdir(parents=True, exist_ok=True)
+                page.write_text(HTML.replace(old, shell + old))
+
+        report = self.run_compare()
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(report["approved_shell_change_count"], 12)
+        self.assertEqual(len(report["approved_shell_changes"]), 12)
 
 if __name__ == "__main__":
     unittest.main()

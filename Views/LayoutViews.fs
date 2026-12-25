@@ -67,9 +67,9 @@ let contentViewWithTitle (title:string) (content:string) =
 
 let mediaPageView (title:string) (content:string) (date:string) (fileName:string) (tags: string array) = 
     let publishDate = DateTimeOffset.Parse(date)
-    div [ _class "mr-auto" ] [
-        article [ _class "h-entry individual-post" ] [
-            header [ _class "post-header" ] [
+    div [ _class "mr-auto content-detail-shell" ] [
+        article [ _class "h-entry individual-post content-detail content-detail--media" ] [
+            header [ _class "post-header content-detail__header" ] [
                 h1 [ _class "p-name post-title" ] [ Text title ]
                 div [ _class "post-meta" ] [
                     time [ _class "dt-published"; attr "datetime" date ] [
@@ -83,12 +83,13 @@ let mediaPageView (title:string) (content:string) (date:string) (fileName:string
                 ]
             ]
             
-            div [ _class "e-content post-content" ] [
+            div [ _class "e-content post-content content-detail__body content-prose content-prose--media" ] [
                 rawText content
             ]
             
-            footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/media/{Path.GetFileNameWithoutExtension(fileName)}/" $"/media/{Path.GetFileNameWithoutExtension(fileName)}/"
+            footer [ _class "post-footer content-detail__footer" ] [
+                let permalink = $"/media/{Path.GetFileNameWithoutExtension(fileName)}/"
+                contentActionsToolbar permalink permalink
                 postTagsSection tags
                 webmentionForm
             ]
@@ -109,9 +110,9 @@ let marketplaceListingView (listing: MarketplaceListing) (contentHtml: string) =
         let body = System.Uri.EscapeDataString(sprintf "Hi Luis,\n\nI'm interested in \"%s\" (%s). Is it still available?\n\nThanks!" m.Title priceText)
         $"mailto:sales+contact@lqdev.me?subject={subject}&body={body}"
     let jsonLd = MarketplaceProcessor.buildJsonLd listing
-    div [ _class "mr-auto" ] [
-        article [ _class "h-entry individual-post marketplace-listing" ] [
-            header [ _class "post-header" ] [
+    div [ _class "mr-auto content-detail-shell" ] [
+        article [ _class "h-entry individual-post marketplace-listing content-detail content-detail--marketplace" ] [
+            header [ _class "post-header content-detail__header" ] [
                 h1 [ _class "p-name post-title" ] [ Text m.Title ]
                 div [ _class "marketplace-listing-meta" ] [
                     span [ _class (sprintf "marketplace-badge marketplace-badge-%s" status) ] [ Text (MarketplaceProcessor.statusLabel status) ]
@@ -139,7 +140,7 @@ let marketplaceListingView (listing: MarketplaceListing) (contentHtml: string) =
                 ]
             ]
 
-            div [ _class "e-content post-content" ] [
+            div [ _class "e-content post-content content-detail__body content-prose content-prose--marketplace" ] [
                 rawText contentHtml
             ]
 
@@ -155,8 +156,8 @@ let marketplaceListingView (listing: MarketplaceListing) (contentHtml: string) =
                     ]
             ]
 
-            footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail permalink permalink
+            footer [ _class "post-footer content-detail__footer" ] [
+                contentActionsToolbar permalink permalink
                 postTagsSection tags
                 webmentionForm
             ]
@@ -167,9 +168,9 @@ let marketplaceListingView (listing: MarketplaceListing) (contentHtml: string) =
 
 let snippetPageView (title:string) (content:string) (date:string) (fileName:string) (tags: string array) (relatedSnippets: Snippet array) = 
     let publishDate = DateTimeOffset.Parse(date)
-    div [ _class "mr-auto" ] [
-        article [ _class "h-entry individual-post" ] [
-            header [ _class "post-header" ] [
+    div [ _class "mr-auto content-detail-shell" ] [
+        article [ _class "h-entry individual-post content-detail content-detail--snippet" ] [
+            header [ _class "post-header content-detail__header" ] [
                 h1 [ _class "p-name post-title" ] [ Text title ]
                 div [ _class "post-meta" ] [
                     time [ _class "dt-published"; attr "datetime" date ] [
@@ -183,12 +184,13 @@ let snippetPageView (title:string) (content:string) (date:string) (fileName:stri
                 ]
             ]
             
-            div [ _class "e-content post-content" ] [
+            div [ _class "e-content post-content content-detail__body content-prose content-prose--snippet" ] [
                 rawText content
             ]
             
-            footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/" $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/"
+            footer [ _class "post-footer content-detail__footer" ] [
+                let permalink = $"/resources/snippets/{Path.GetFileNameWithoutExtension(fileName)}/"
+                contentActionsToolbar permalink permalink
                 postTagsSection tags
                 relatedSnippetsSection relatedSnippets
                 webmentionForm
@@ -203,9 +205,9 @@ let snippetPageView (title:string) (content:string) (date:string) (fileName:stri
 
 let wikiPageView (title:string) (content:string) (date:string) (fileName:string) (tags: string array) (relatedWikis: Wiki array) = 
     let publishDate = DateTimeOffset.Parse(date)
-    div [ _class "mr-auto" ] [
-        article [ _class "h-entry individual-post" ] [
-            header [ _class "post-header" ] [
+    div [ _class "mr-auto content-detail-shell" ] [
+        article [ _class "h-entry individual-post content-detail content-detail--wiki" ] [
+            header [ _class "post-header content-detail__header" ] [
                 h1 [ _class "p-name post-title" ] [ Text title ]
                 div [ _class "post-meta" ] [
                     time [ _class "dt-published"; attr "datetime" date ] [
@@ -219,12 +221,13 @@ let wikiPageView (title:string) (content:string) (date:string) (fileName:string)
                 ]
             ]
             
-            div [ _class "e-content post-content" ] [
+            div [ _class "e-content post-content content-detail__body content-prose content-prose--wiki" ] [
                 rawText content
             ]
             
-            footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/" $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/"
+            footer [ _class "post-footer content-detail__footer" ] [
+                let permalink = $"/resources/wiki/{Path.GetFileNameWithoutExtension(fileName)}/"
+                contentActionsToolbar permalink permalink
                 postTagsSection tags
                 relatedWikisSection relatedWikis
                 webmentionForm
@@ -476,9 +479,9 @@ let reviewPageView (review: Review) =
         let noBlock = stripReviewBlock content
         System.Text.RegularExpressions.Regex.Replace(noBlock, @"<h1[^>]*>.*?</h1>", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
 
-    div [ _class "mr-auto" ] [
-        article [ _class "h-entry h-review individual-post review-page" ] [
-            header [ _class "post-header" ] [
+    div [ _class "mr-auto content-detail-shell" ] [
+        article [ _class "h-entry h-review individual-post review-page content-detail content-detail--review" ] [
+            header [ _class "post-header content-detail__header" ] [
                 span [ _class "review-type-badge"; attr "data-type" review.ItemType ] [ Text typeLabel ]
                 h1 [ _class "p-name post-title" ] [ Text title ]
                 div [ _class "post-meta" ] [
@@ -518,12 +521,13 @@ let reviewPageView (review: Review) =
                     (if cons.Length > 0 then div [ _class "review-cons" ] [ h2 [] [ Text "Cons" ]; ul [] [ for c in cons -> li [] [ Text c ] ] ] else Text "")
                 ]
              else Text "")
-            div [ _class "e-content post-content" ] [ rawText cleanedContent ]
+            div [ _class "e-content post-content content-detail__body content-prose content-prose--review" ] [ rawText cleanedContent ]
 
             postTagsSection review.Metadata.Tags
             
-            footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/" $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/"
+            footer [ _class "post-footer content-detail__footer" ] [
+                let permalink = $"/reviews/{Path.GetFileNameWithoutExtension(fileName)}/"
+                contentActionsToolbar permalink permalink
                 webmentionForm
             ]
         ]
@@ -531,9 +535,9 @@ let reviewPageView (review: Review) =
 
 let presentationPageView (presentation:Presentation) = 
     let publishDate = DateTimeOffset.Parse(presentation.Metadata.Date)
-    div [ _class "mr-auto" ] [
-        article [ _class "h-entry individual-post" ] [
-            header [ _class "post-header" ] [
+    div [ _class "mr-auto content-detail-shell" ] [
+        article [ _class "h-entry individual-post content-detail content-detail--presentation" ] [
+            header [ _class "post-header content-detail__header" ] [
                 h1 [ _class "p-name post-title" ] [ Text presentation.Metadata.Title ]
                 div [ _class "post-meta" ] [
                     time [ _class "dt-published"; attr "datetime" presentation.Metadata.Date ] [
@@ -547,7 +551,7 @@ let presentationPageView (presentation:Presentation) =
                 ]
             ]
             
-            div [ _class "e-content post-content" ] [
+            div [ _class "e-content post-content content-detail__body content-prose content-prose--presentation" ] [
                 // Embed Reveal.js presentation in the post content
                 div [ _class "presentation-container" ] [
                     div [ _class "reveal" ] [
@@ -570,8 +574,9 @@ let presentationPageView (presentation:Presentation) =
                 ]
             ]
             
-            footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/" $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/"
+            footer [ _class "post-footer content-detail__footer" ] [
+                let permalink = $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/"
+                contentActionsToolbar permalink permalink
                 webmentionForm
             ]
 
@@ -598,9 +603,9 @@ let liveStreamView (title:string) =
 
 let blogPostView (title:string) (content:string) (date:string) (fileName:string) (tags: string array) (readingTimeMinutes: int option) (relatedPosts: Post array) = 
     let publishDate = DateTimeOffset.Parse(date)
-    div [ _class "mr-auto" ] [
-        article [ _class "h-entry individual-post" ] [
-            header [ _class "post-header" ] [
+    div [ _class "mr-auto content-detail-shell" ] [
+        article [ _class "h-entry individual-post content-detail content-detail--post" ] [
+            header [ _class "post-header content-detail__header" ] [
                 h1 [ _class "p-name post-title" ] [ Text title ]
                 div [ _class "post-meta" ] [
                     time [ _class "dt-published"; attr "datetime" date ] [
@@ -621,12 +626,13 @@ let blogPostView (title:string) (content:string) (date:string) (fileName:string)
                 ]
             ]
             
-            div [ _class "e-content post-content" ] [
+            div [ _class "e-content post-content content-detail__body content-prose content-prose--post" ] [
                 rawText content
             ]
             
-            footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/" $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/"
+            footer [ _class "post-footer content-detail__footer" ] [
+                let permalink = $"/posts/{Path.GetFileNameWithoutExtension(fileName)}/"
+                contentActionsToolbar permalink permalink
                 postTagsSection tags
                 relatedPostsSection relatedPosts "posts"
                 webmentionForm
@@ -642,9 +648,9 @@ let blogPostView (title:string) (content:string) (date:string) (fileName:string)
 
 let notePostView (title:string) (content:string) (date:string) (fileName:string) (tags: string array) (readingTimeMinutes: int option) (relatedPosts: Post array) = 
     let publishDate = DateTimeOffset.Parse(date)
-    div [ _class "mr-auto" ] [
-        article [ _class "h-entry individual-post" ] [
-            header [ _class "post-header" ] [
+    div [ _class "mr-auto content-detail-shell" ] [
+        article [ _class "h-entry individual-post content-detail content-detail--note" ] [
+            header [ _class "post-header content-detail__header" ] [
                 h1 [ _class "p-name post-title" ] [ Text title ]
                 div [ _class "post-meta" ] [
                     time [ _class "dt-published"; attr "datetime" date ] [
@@ -665,12 +671,13 @@ let notePostView (title:string) (content:string) (date:string) (fileName:string)
                 ]
             ]
             
-            div [ _class "e-content post-content" ] [
+            div [ _class "e-content post-content content-detail__body content-prose content-prose--note" ] [
                 rawText content
             ]
             
-            footer [ _class "post-footer" ] [
-                permalinkToolbar PostToolbarContext.Detail $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/" $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/"
+            footer [ _class "post-footer content-detail__footer" ] [
+                let permalink = $"/notes/{Path.GetFileNameWithoutExtension(fileName)}/"
+                contentActionsToolbar permalink permalink
                 postTagsSection tags
                 relatedPostsSection relatedPosts "notes"
                 webmentionForm
@@ -685,6 +692,7 @@ let notePostView (title:string) (content:string) (date:string) (fileName:string)
 
 let responsePostView (contentType: string) (title:string) (content:string) (date:string) (fileName:string) (targetUrl:string) (tags: string array) (readingTimeMinutes: int option) (responseType: string) (rsvpStatus: string option) =
     let publishDate = DateTimeOffset.Parse(date)
+    let responseUrl = $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
     
     // Phase 6A: Choose appropriate icon and microformat class based on response type
     let (iconClass, iconColor, targetClass) =
@@ -704,9 +712,9 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
         | "bookmark" -> ("bi bi-journal-bookmark-fill", "#4a60b6", "u-bookmark-of")
         | _ -> ("bi bi-link-45deg", "#6c757d", "u-bookmark-of")
     
-    div [ _class "mr-auto" ] [
-        article [ _class "h-entry individual-post" ] [
-            header [ _class "post-header" ] [
+    div [ _class "mr-auto content-detail-shell" ] [
+        article [ _class (sprintf "h-entry individual-post content-detail content-detail--response content-detail--%s" responseType) ] [
+            header [ _class "post-header content-detail__header" ] [
                 h1 [ _class "p-name post-title" ] [ Text title ]
                 div [ _class "post-meta" ] [
                     time [ _class "dt-published"; attr "datetime" date ] [
@@ -728,7 +736,7 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
             ]
             
             // Target URL display for responses with type-specific microformats
-            div [ _class "response-target mb-3" ] [
+            div [ _class (targetDisplayClass "response-target content-detail__target mb-3" targetUrl) ] [
                 p [] [
                     span [ _class iconClass; _style $"margin-right:5px;color:{iconColor};" ] []
                     // Phase 6A: Include p-rsvp microformat for RSVP responses
@@ -744,25 +752,24 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
                 ]
             ]
             
-            div [ _class "e-content post-content" ] [
+            div [ _class "e-content post-content content-detail__body content-prose content-prose--response" ] [
                 rawText content
             ]
             
-            footer [ _class "post-footer" ] [
+            footer [ _class "post-footer content-detail__footer" ] [
                 let permalink = $"/{contentType}/{Path.GetFileNameWithoutExtension(fileName)}/"
                 let microformatUrl =
                     if responseType = "bookmark" then
-                        $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
+                        responseUrl
                     else
                         permalink
-                permalinkToolbar PostToolbarContext.Detail permalink microformatUrl
+                contentActionsToolbar permalink microformatUrl
                 postTagsSection tags
                 webmentionForm
             ]
 
-            let respUrl = $"/responses/{Path.GetFileNameWithoutExtension(fileName)}/"
             script [ _type "application/ld+json" ] [
-                rawText (StructuredData.responsePageJson "Responses" "/responses/" respUrl title (publishDate.ToString("yyyy-MM-dd")) tags responseType targetUrl)
+                rawText (StructuredData.responsePageJson "Responses" "/responses/" responseUrl title (publishDate.ToString("yyyy-MM-dd")) tags responseType targetUrl)
             ]
         ]
     ]

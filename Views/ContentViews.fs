@@ -40,10 +40,10 @@ let bookmarkPostView (bookmark: Bookmark) =
     let header = cardHeader bookmark.Metadata.DatePublished
     let footer = cardFooter "bookmarks" bookmark.FileName bookmark.Metadata.Tags
     
-    div [ _class "card rounded m-2 w-75 mx-auto h-entry" ] [
+    div [ _class "card rounded m-2 w-75 mx-auto h-entry content-preview-card content-preview-card--bookmark" ] [
         header
         div [ _class "card-body" ] [
-            a [ _href bookmark.Metadata.BookmarkOf; _class "u-bookmark-of" ] [
+            a [ _href bookmark.Metadata.BookmarkOf; _class (targetDisplayClass "u-bookmark-of" bookmark.Metadata.BookmarkOf) ] [
                 h5 [ _class "card-title p-name" ] [ Text bookmark.Metadata.Title ]
             ]
             p [ _class "card-text p-summary" ] [ Text bookmark.Metadata.Description ]
@@ -55,12 +55,12 @@ let reviewPostView (review: Review) =
     let reviewMetadataOpt = ReviewProcessor.getReviewMetadata review.FileName
     let imageUrl =
         match reviewMetadataOpt with
-        | Some rm when rm.ImageUrl.IsSome && not (String.IsNullOrWhiteSpace(rm.ImageUrl.Value)) -> rm.ImageUrl.Value
+        | Some rm when rm.ImageUrl.IsSome && not (String.IsNullOrWhiteSpace(rm.ImageUrl.Value)) -> Some rm.ImageUrl.Value
         | _ ->
             if String.IsNullOrWhiteSpace(review.Metadata.Cover) then
-                "/assets/img/book-placeholder.png"
+                None
             else
-                review.Metadata.Cover
+                Some review.Metadata.Cover
     let (ratingValue, ratingScaleValue) =
         match reviewMetadataOpt with
         | Some rm when rm.Rating > 0.0 -> (rm.Rating, rm.Scale)
@@ -77,9 +77,12 @@ let reviewPostView (review: Review) =
         |> Option.map (fun (label, value) -> $"{label}: {value}")
 
     div [ _class "review-card h-review" ] [
-        div [ _class "review-card-media" ] [
-            img [ _src imageUrl; _class "review-card-cover"; _alt review.Metadata.Title; attr "loading" "lazy" ]
-        ]
+        match imageUrl with
+        | Some url ->
+            div [ _class "review-card-media" ] [
+                img [ _src url; _class "review-card-cover"; _alt review.Metadata.Title; attr "loading" "lazy" ]
+            ]
+        | None -> ()
         div [ _class "review-card-body" ] [
             a [ _href $"/reviews/{review.FileName}/"; _class "review-card-title-link" ] [
                 h3 [ _class "review-card-title p-name" ] [ Text review.Metadata.Title ]
@@ -151,7 +154,7 @@ let albumPostView (album: Album) =
     ]
 
 let presentationPageView (presentation:Presentation) = 
-    div [_class "presentation-container"] [
+    div [_class "presentation-container content-detail content-detail--presentation"] [
         // Hidden IndieWeb author information for microformats compliance
         div [ _class "u-author h-card microformat-hidden" ] [
             img [ _src Constants.Avatar.displayPath; _class "u-photo"; _alt Constants.Author.name ]
