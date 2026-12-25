@@ -59,7 +59,6 @@ SHARED_SHELL_ASSETS = {
     "assets/js/link-preview.js",
 }
 
-
 def canonical(value):
     return json.dumps(
         value, sort_keys=True, ensure_ascii=False, separators=(",", ":")

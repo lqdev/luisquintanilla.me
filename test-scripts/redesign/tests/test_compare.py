@@ -9,7 +9,13 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from compare import compare, main
+from compare import (
+    canonical,
+    compare,
+    digest as original_digest,
+    inspect_file,
+    main,
+)
 
 
 HTML = """<!doctype html><html lang="en"><head><title>Test</title>
@@ -191,6 +197,124 @@ class CompareTests(unittest.TestCase):
         (self.candidate / "avatar.png").write_bytes(b"unexpected")
         self.assertEqual(self.run_compare([exception])["status"], "FAIL")
 
+    def test_parent_exception_ledger_is_exactly_scoped(self):
+        ledger_path = Path(__file__).resolve().parents[1] / "parent-exceptions.json"
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        keys = {
+            (item["path"], item["check"], item["before"], item["after"])
+            for item in ledger
+        }
+
+        self.assertEqual(
+            keys,
+            {
+                (
+                    "about/index.html",
+                    "references",
+                    "25f4d2f89209170812305ed1c5fa7477de54cc2d9b136bb7791da7b50d69c2dd",
+                    "6a430d73c9f6e7fe6711e2ecaefbea745ea3ac0eacd2b871ff406549dc40cfd5",
+                ),
+                (
+                    "index.html",
+                    "microformats",
+                    "fcaafbcf41487ce79d001201fcd48980e0e7054e7134987467774c9f1cc55d79",
+                    "25b48851621d81c63c21328440de6d22ee09e237d6d6d3d97d5487f28b1e074f",
+                ),
+                (
+                    "index.html",
+                    "visible-text",
+                    "ec7becea998cf5d1072d3c6d8a47041078c0630b839d6f32fde9af878b5c712d",
+                    "f92206de848890cd6cfed2ad7c5eb292e8b77f609d17c4dbed0c3a2470cde2a9",
+                ),
+                (
+                    "assets/css/custom/components.css",
+                    "bytes",
+                    "ea8f295a30dfb105ba2894a571476dc4af1dc244f4beeb53ba9b96ad802870d3",
+                    "c245d6f4c234184c2d707a8abb59fdd532afd50aee6daa7d6635254e2b48655e",
+                ),
+                (
+                    "index.html",
+                    "references",
+                    "65e3dd04749cc839fd13af02458c90af689ee2ae0e18d9f0242ce669cbc715be",
+                    "8bef5f63ba38921271eab4e0c57843acf1f2bf700950b1c4b5154197dcff2fd5",
+                ),
+            },
+        )
+        self.assertEqual(len(ledger), 5)
+        self.assertTrue(all(item["approved_by"] == "lqdev" for item in ledger))
+        self.assertTrue(all(item["ticket"] == "PR #3074" for item in ledger))
+        self.assertTrue(all(item["reason"].strip() for item in ledger))
+
+    def test_parent_exception_ledger_accepts_only_listed_deltas(self):
+        ledger_path = Path(__file__).resolve().parents[1] / "parent-exceptions.json"
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        for root in (self.base, self.candidate):
+            about = root / "about" / "index.html"
+            about.parent.mkdir(parents=True)
+            about.write_text(
+                HTML.replace("</body>", '<a href="/about">About</a></body>')
+            )
+        (self.candidate / "about" / "index.html").write_text(
+            HTML.replace(
+                "</body>",
+                '<a href="/about">About</a><img src="/avatar.png" alt=""></body>',
+            )
+        )
+        self.edit(
+            "</a></div>\n<article",
+            '</a><p class="p-note">Creator based in Chicago</p></div>\n<article',
+        )
+        index = self.candidate / "index.html"
+        index.write_text(
+            index.read_text().replace(
+                "</body>",
+                '<picture><source srcset="/assets/images/redesign/masthead.avif">'
+                '<img src="/assets/images/redesign/masthead.jpg" alt=""></picture>'
+                '<a href="https://unsplash.com/photos/example">Photo credit</a></body>',
+            )
+        )
+        for root in (self.base, self.candidate):
+            css = root / "assets" / "css" / "custom" / "components.css"
+            css.parent.mkdir(parents=True)
+            css.write_text(".profile-masthead { width: 100%; }\n")
+        (self.candidate / "assets" / "css" / "custom" / "components.css").write_text(
+            ".profile-masthead { width: min(100%, 80rem); }\n"
+        )
+
+        hash_overrides = {}
+        for item in ledger:
+            baseline_value = inspect_file(
+                self.base / item["path"], item["path"]
+            )[item["check"]]
+            candidate_value = inspect_file(
+                self.candidate / item["path"], item["path"]
+            )[item["check"]]
+            hash_overrides[canonical(baseline_value)] = item["before"]
+            hash_overrides[canonical(candidate_value)] = item["after"]
+
+        def digest_with_parent_hashes(value):
+            return hash_overrides.get(canonical(value), original_digest(value))
+
+        with patch("compare.digest", side_effect=digest_with_parent_hashes):
+            report = compare(self.base, self.candidate, ledger)
+            self.assertEqual(report["status"], "PASS")
+            self.assertEqual(len(report["approved_differences"]), 5)
+
+            about = self.candidate / "about" / "index.html"
+            about.write_text(
+                about.read_text().replace(
+                    "</body>",
+                    '<a href="/unexpected">Unexpected link</a></body>',
+                )
+            )
+            report = compare(self.base, self.candidate, ledger)
+
+        self.assertEqual(report["status"], "FAIL")
+        self.assertIn(
+            ("about/index.html", "references"),
+            [(item["path"], item["check"]) for item in report["failures"]],
+        )
+
     def test_new_path_reported(self):
         (self.candidate / "design.html").write_text(HTML)
         self.assertEqual(self.run_compare()["new_paths"], ["design.html"])
@@ -262,7 +386,6 @@ class CompareTests(unittest.TestCase):
             )
         )
         self.assertEqual(self.run_compare()["status"], "FAIL")
-
 
 if __name__ == "__main__":
     unittest.main()
