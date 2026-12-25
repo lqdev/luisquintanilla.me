@@ -154,6 +154,7 @@
       .attr('height', height)
       .attr('viewBox', [0, 0, width, height])
       .attr('role', 'group')
+      .attr('aria-hidden', 'true')
       .attr('aria-label', 'Interactive graph nodes');
 
     var graphLayer = svg.append('g');
@@ -188,7 +189,7 @@
       .attr('class', 'memex-graph-node')
       .attr('data-node-id', function (item) { return item.id; })
       .attr('data-entry-type', function (item) { return item.entryType; })
-      .attr('tabindex', '0')
+      .attr('tabindex', '-1')
       .attr('role', 'button')
       .attr('aria-label', function (item) {
         return item.title + ', ' + item.entryType + ', ' + item.connectionCount + ' relationships. Press Enter to open.';
