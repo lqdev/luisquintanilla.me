@@ -70,7 +70,9 @@ Easy toggle between versions available on every page.
 
 ### CSS Approach
 
-Minimal stylesheet (`_public/text/style.css`) under 5KB:
+The source is `_src/css/text-only.css`; `Builders/Assets.fs` copies it to
+`_public/text/assets/text-only.css`.
+The minimal stylesheet stays under 5KB:
 - System fonts only (no web fonts)
 - High contrast for readability
 - Large tap targets (44px+) for mobile
