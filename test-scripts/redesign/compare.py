@@ -95,6 +95,21 @@ def json_ld(soup):
     return sorted_values(values)
 
 
+def script_records(soup):
+    records = []
+    for element in soup.select("script"):
+        script_type = element.get("type", "").strip().lower()
+        if script_type == "application/ld+json":
+            continue
+        records.append(
+            {
+                "attrs": clean_attributes(element),
+                "source": None if element.has_attr("src") else element.get_text(),
+            }
+        )
+    return records
+
+
 def inspect_html(raw, relative_path):
     soup = BeautifulSoup(raw, "html.parser")
     head = soup.head or soup
@@ -161,6 +176,7 @@ def inspect_html(raw, relative_path):
         ),
         "relations": sorted_values(relations),
         "json-ld": json_ld(soup),
+        "scripts": script_records(soup),
         "microformats": mf2,
         "forms": forms,
         "authored-body": [

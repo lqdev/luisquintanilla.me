@@ -107,6 +107,59 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_inline_script_changes_are_compared(self):
+        self.edit(
+            "</head>",
+            '<script>Reveal.initialize({ controls: true });</script></head>',
+        )
+
+        report = self.run_compare()
+
+        self.assertIn(
+            "scripts",
+            [failure["check"] for failure in report["failures"]],
+        )
+
+    def test_external_script_attributes_are_compared(self):
+        script = '<script src="/assets/reveal.js"></script>'
+        baseline = HTML.replace("</head>", script + "</head>")
+        candidate = HTML.replace(
+            "</head>",
+            '<script src="/assets/reveal.js" defer></script></head>',
+        )
+        (self.base / "index.html").write_text(baseline)
+        (self.candidate / "index.html").write_text(candidate)
+
+        report = self.run_compare()
+
+        self.assertIn(
+            "scripts",
+            [failure["check"] for failure in report["failures"]],
+        )
+
+    def test_external_script_order_is_compared(self):
+        baseline_scripts = (
+            '<script src="/assets/first.js"></script>'
+            '<script src="/assets/second.js"></script>'
+        )
+        candidate_scripts = (
+            '<script src="/assets/second.js"></script>'
+            '<script src="/assets/first.js"></script>'
+        )
+        (self.base / "index.html").write_text(
+            HTML.replace("</head>", baseline_scripts + "</head>")
+        )
+        (self.candidate / "index.html").write_text(
+            HTML.replace("</head>", candidate_scripts + "</head>")
+        )
+
+        report = self.run_compare()
+
+        self.assertIn(
+            "scripts",
+            [failure["check"] for failure in report["failures"]],
+        )
+
     def test_microformats(self):
         self.edit('datetime="2026-01-01"', 'datetime="2026-01-02"')
         self.assertIn(
