@@ -761,13 +761,13 @@ class CompareTests(unittest.TestCase):
             (
                 "assets/css/custom/specialized.css",
                 "bytes",
-                "a0bae6f20eb30153ad8e8aadcbb2a49b0a6bc38636c059d9a85635c84adb3699",
-                "d83d3b1b15d20211a80e750eab96a8142abedded178162a4c71d301b9636734b",
+                "93349d92505eaefa807b63a5494a3e622d85552ad0f77385d5736c8c05a6f929",
+                "6ae5e89d229f9aa5186398e573b39c41a9c1672475ce71486b7cd5ec6a995da5",
             ),
         )
         self.assertEqual(
             item["reason"],
-            "PR 11 adjusts travel-card coordinate-link borders and hover/focus colors for contrast and keeps disabled travel-card controls readable.",
+            "PR 11's measured day-palette travel coordinate-link border was below 3:1; this exact CSS fingerprint covers the scoped contrast correction.",
         )
         self.assertEqual(item["approved_by"], "lqdev")
         self.assertEqual(item["ticket"], "PR 11 travel coordinate-link accessibility")
