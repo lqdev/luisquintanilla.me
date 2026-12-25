@@ -81,7 +81,7 @@ module BlogArchiveBuilder
 
     let private buildArchiveLandingPage (downloads: ArchiveDownload list) =
         let archiveView =
-            div [ _class "content-wrapper" ] [
+            div [ _class "content-wrapper content-index content-index--archive" ] [
                 div [ _class "mr-auto" ] [
                     h2 [] [ Text "Blog Archive Format (.bar)" ]
                     p [] [

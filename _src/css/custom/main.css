@@ -23,6 +23,7 @@
 @import url('./ai-memex.css');
 @import url('./marketplace.css');
 @import url('./utilities.css');
+@import url('./content-details.css');
 
 /* Global body setup */
 body {
