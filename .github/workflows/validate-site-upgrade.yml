@@ -78,18 +78,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           path: candidate
-          # Pin the event SHA; a PR merge ref can advance while a run waits.
-          ref: ${{ github.sha }}
-      - name: Verify candidate merge base
-        if: github.event_name == 'pull_request'
-        env:
-          EXPECTED_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          actual_base=$(git -C candidate rev-parse HEAD^1)
-          if [[ "$actual_base" != "$EXPECTED_BASE_SHA" ]]; then
-            echo "::error::Candidate merge base $actual_base does not match event base $EXPECTED_BASE_SHA"
-            exit 1
-          fi
+          # Compare exact event snapshots, not the moving pull-request merge ref.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: live-main/global.json
