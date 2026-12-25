@@ -39,10 +39,11 @@ base and candidate generated from the same content snapshot.
 
 The B0 report uses `exceptions.json`. In `validate-site-upgrade.yml`, the strict live-parent
 comparison selects a dedicated ledger only for PR #3074 (`parent-exceptions.json`), PR #3076
-(`pr05-parent-exceptions.json`), PR #3077 (`pr06-parent-exceptions.json`), and PR #3079
-(`pr08-parent-exceptions.json`). Other pull requests compare against their live base without a
-parent ledger. Each entry applies to one exact path, check, and before/after hash pair. Unused
-entries and differences outside those pairs fail the comparison.
+(`pr05-parent-exceptions.json`), PR #3077 (`pr06-parent-exceptions.json`), PR #3079
+(`pr08-parent-exceptions.json`), and PR #3082 (`pr11-parent-exceptions.json`). Other pull requests
+compare against their live base without a parent ledger. Each entry applies to one exact path,
+check, and before/after hash pair. Unused entries and differences outside those pairs fail the
+comparison.
 
 `test-content-details.fsx` covers renderer edge cases that the real site does not currently
 contain, including reviews with and without covers, self-origin response targets, and separate

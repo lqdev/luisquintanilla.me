@@ -751,6 +751,27 @@ class CompareTests(unittest.TestCase):
             self.assertEqual(item["ticket"], "PR 09 specialized pages and utilities")
             self.assertTrue(item["reason"].strip())
 
+    def test_pr11_parent_exception_ledger_is_exactly_scoped(self):
+        ledger_path = Path(__file__).resolve().parents[1] / "pr11-parent-exceptions.json"
+        ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(ledger), 1)
+        item = ledger[0]
+        self.assertEqual(
+            (item["path"], item["check"], item["before"], item["after"]),
+            (
+                "assets/css/custom/specialized.css",
+                "bytes",
+                "a0bae6f20eb30153ad8e8aadcbb2a49b0a6bc38636c059d9a85635c84adb3699",
+                "d83d3b1b15d20211a80e750eab96a8142abedded178162a4c71d301b9636734b",
+            ),
+        )
+        self.assertEqual(
+            item["reason"],
+            "PR 11 adjusts travel-card coordinate-link borders and hover/focus colors for contrast and keeps disabled travel-card controls readable.",
+        )
+        self.assertEqual(item["approved_by"], "lqdev")
+        self.assertEqual(item["ticket"], "PR 11 travel coordinate-link accessibility")
+
     def test_pr08_parent_exception_ledger_is_exactly_scoped(self):
         ledger_path = Path(__file__).resolve().parents[1] / "pr08-parent-exceptions.json"
         ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
