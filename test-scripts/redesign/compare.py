@@ -4,8 +4,10 @@
 import argparse
 import hashlib
 import json
+import re
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -34,6 +36,8 @@ PROTECTED_RELATIONS = {
     "webmention",
     "youtuberoll",
 }
+
+MEMEX_INDEX_DATE = re.compile(r"(?:·|•)\s+([A-Za-z]{3} \d{1,2}, \d{4})\s*$")
 
 SHELL_SELECTORS = (
     ".skip-link",
@@ -297,6 +301,37 @@ def remove_action_chrome(soup):
             node.decompose()
 
 
+def normalize_memex_index_entry_order(body, relative_path):
+    if relative_path != "resources/ai-memex/index.html":
+        return
+
+    for entry_list in body.select("ul.ai-memex-list"):
+        items = entry_list.find_all("li", recursive=False)
+
+        def display_date(item):
+            time = item.select_one("time[datetime]")
+            if time:
+                date_text = time.get_text(" ", strip=True)
+            else:
+                match = MEMEX_INDEX_DATE.search(item.get_text(" ", strip=True))
+                if not match:
+                    return datetime.min.date()
+                date_text = match.group(1)
+            return datetime.strptime(date_text, "%b %d, %Y").date()
+
+        items.sort(
+            key=lambda item: (
+                item.select_one("a[href]").get("href", "")
+                if item.select_one("a[href]")
+                else ""
+            )
+        )
+        items.sort(key=display_date, reverse=True)
+        for item in items:
+            item.extract()
+            entry_list.append(item)
+
+
 def inspect_html(raw, relative_path):
     soup = BeautifulSoup(raw, "html.parser")
     mf2_source = BeautifulSoup(str(soup), "html.parser")
@@ -317,6 +352,8 @@ def inspect_html(raw, relative_path):
     for selector in SHELL_SELECTORS:
         for node in body_soup.select(selector):
             node.decompose()
+    visible_soup = BeautifulSoup(str(body_soup), "html.parser")
+    normalize_memex_index_entry_order(visible_soup, relative_path)
     relations = [
         relation_record(tag)
         for tag in body_soup.select("link[rel], a[rel], area[rel]")
@@ -395,7 +432,7 @@ def inspect_html(raw, relative_path):
             )
         ),
         "references": sorted_values(references),
-        "visible-text": (body_soup.body or body_soup).get_text(" ", strip=True),
+        "visible-text": (visible_soup.body or visible_soup).get_text(" ", strip=True),
     }
 
 

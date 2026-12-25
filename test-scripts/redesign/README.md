@@ -12,12 +12,13 @@ python -m pip install -r test-scripts\redesign\requirements.txt
 python -m unittest discover -s test-scripts\redesign\tests -v
 python test-scripts\redesign\inventory.py --public <baseline_public> --baseline-sha <40-char-sha> --input-snapshot-sha <input-hash> --out test-scripts\redesign\fixtures.json
 python test-scripts\redesign\compare.py --baseline <baseline_public_one> --candidate <baseline_public_two> --report <artifact_dir>\b0-self.json
-python test-scripts\redesign\compare.py --baseline <exact_parent_public> --candidate <candidate_public> --report <artifact_dir>\immediate-parent.json
+python test-scripts\redesign\compare.py --baseline <exact_parent_public> --candidate <candidate_public> --exceptions test-scripts\redesign\parent-exceptions.json --report <artifact_dir>\immediate-parent.json
 python test-scripts\redesign\compare.py --baseline <baseline_public> --candidate <candidate_public> --exceptions test-scripts\redesign\exceptions.json --report <artifact_dir>\cumulative.json
 dotnet fsi test-scripts\test-content-details.fsx
 python test-scripts\redesign\content_details.py --public <candidate_public> --fixtures test-scripts\redesign\fixtures.json --report <artifact_dir>\content-details.json
 python test-scripts\redesign\routing.py --public <baseline_public> --config staticwebapp.config.json --report <artifact_dir>\routing.json
 python test-scripts\redesign\timeline_checks.py --baseline <baseline_public> --candidate <candidate_public> --report <artifact_dir>\timeline.json
+python test-scripts\redesign\memex_contract.py --baseline <baseline_public> --candidate <candidate_public> --report <artifact_dir>\memex-contract.json
 npm ci
 npx playwright install chromium firefox webkit
 node test-scripts\redesign\browser-checks.mjs --baseline <baseline_public> --candidate <candidate_public> --fixtures test-scripts\redesign\fixtures.json --out <artifact_dir>\browser
@@ -35,11 +36,12 @@ the B0-to-candidate comparison as a report of drift. That report preserves failu
 but does not decide whether the candidate regressed. The gate for regressions compares the live PR
 base and candidate generated from the same content snapshot.
 
-The B0 report uses `exceptions.json`. In `validate-site-upgrade.yml`, the strict live-main control
-uses `parent-exceptions.json` only for PR #3074, `pr05-parent-exceptions.json` only for PR #3076,
-and `pr06-parent-exceptions.json` only for PR #3077. Other pull requests compare against their
-live base without a parent ledger. Each entry applies to one exact path, check, and before/after
-hash pair. Unused entries and differences outside those pairs fail the comparison.
+The B0 report uses `exceptions.json`. In `validate-site-upgrade.yml`, the strict live-parent
+comparison selects a dedicated ledger only for PR #3074 (`parent-exceptions.json`), PR #3076
+(`pr05-parent-exceptions.json`), PR #3077 (`pr06-parent-exceptions.json`), and PR #3079
+(`pr08-parent-exceptions.json`). Other pull requests compare against their live base without a
+parent ledger. Each entry applies to one exact path, check, and before/after hash pair. Unused
+entries and differences outside those pairs fail the comparison.
 
 `test-content-details.fsx` covers renderer edge cases that the real site does not currently
 contain, including reviews with and without covers, self-origin response targets, and separate
@@ -51,11 +53,18 @@ one Respond action/target and one Webmention form on album and playlist details,
 grids, multi-asset media galleries, authored code, tables, and custom media blocks.
 
 The workflow builds the exact PR parent once and compares it with the candidate separately from
-the exception-free B0 self-check and the cumulative B0 comparison. Do not pass the cumulative
-`exceptions.json` to the parent comparison. Review raw parent differences first, then add only
-exact, reviewed parent-to-candidate exceptions when they are needed. The workflow records the
-baseline, parent, candidate checkout and source-tree hashes, generated-output hashes, and tool
-versions in the redesign evidence artifact.
+the exception-free B0 self-check and the cumulative B0 comparison. The parent comparison uses only
+the ledger selected for that PR; the cumulative B0 comparison uses `exceptions.json`. Keep these
+ledgers separate because their fingerprints come from different baselines, and include only exact,
+reviewed changes from the current PR in its parent ledger. CI allowances document implementation
+scope; they do not replace Luis's final exception review. The workflow records the baseline, parent,
+candidate checkout and source-tree hashes, generated-output hashes, and tool versions in the
+redesign evidence artifact.
+
+`memex_contract.py` compares the normalized graph JSON bytes and semantics, graph Turtle/JSON-LD,
+entry routes and types, authored entry content, provenance, backlinks, entities, and schemas. It
+also checks newest-first index ordering with an ordinal route tie-break, generated index filters,
+and ordinal node ID ordering in the graph's no-JavaScript list.
 
 `browser-checks.mjs` blocks external and mutating requests, serves generated roots locally, and
 reports Chromium, Firefox, and WebKit independently. It checks the shared toolbar on each content
@@ -69,7 +78,9 @@ evidence set. The home and each filter's first static page contain 20 cards; old
 pages contain up to 100 cards to stay within the file limit without dropping timeline routes. The
 pager fetches each static HTML page and appends its cards. The browser check compares loaded item
 IDs with the IDs in that page. The timeline guard checks that the generated site stays below
-15,000 files, and CI stops at the Static Web Apps limit.
-Azure route headers/content negotiation, physical QR scans, screen-reader behavior, performance,
-and offline PWA behavior remain separate staged release gates. The candidate also runs at 200%
-zoom and uses Tab and Enter to open and close the detail-page QR disclosure.
+15,000 files, and CI stops at the Static Web Apps limit. AI Memex checks cover search, filters,
+graph selection, D3 controls, drag, pan, keyboard navigation, node routes, and the no-JavaScript
+list. A missing browser is `NOT RUN`, never a pass.
+The candidate also runs at 200% zoom and uses Tab and Enter to open and close the detail-page QR
+disclosure. Azure route headers/content negotiation, physical QR scans, screen-reader behavior,
+performance, and offline PWA behavior remain separate staged release gates.
