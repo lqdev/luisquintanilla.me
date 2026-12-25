@@ -34,16 +34,16 @@ const stylesheetFailure = (site, port = 1234) =>
     ],
   });
 
-test("matching allowlisted baseline and candidate failures remain visible but non-blocking", () => {
+test("matching allowlisted failures remain classified as pre-existing but block the gate", () => {
   const summary = summarizeBrowserResults(
     [stylesheetFailure("baseline", 1111), stylesheetFailure("candidate", 2222)],
     knownDefects,
   );
 
-  assert.equal(summary.status, "PASS");
+  assert.equal(summary.status, "FAIL");
   assert.equal(summary.pre_existing_failures.length, 2);
   assert.equal(summary.counts.FAIL, 2);
-  assert.equal(summary.blocking_results.length, 0);
+  assert.equal(summary.blocking_results.length, 1);
   assert.equal(summary.new_failures.length, 0);
 });
 

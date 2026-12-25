@@ -87,9 +87,7 @@ export function summarizeBrowserResults(results, knownBaselineDefects = []) {
   const blockingResults = results.filter(
     (result) =>
       result.status === "NOT RUN" ||
-      (result.site === "candidate" &&
-        result.status === "FAIL" &&
-        !knownCandidateFailures.has(result)),
+      (result.site === "candidate" && result.status === "FAIL"),
   );
   const preExistingFailures = knownFailurePairs.flatMap(
     ({ baseline, candidate, signature }) => [
@@ -118,7 +116,10 @@ export function summarizeBrowserResults(results, knownBaselineDefects = []) {
       candidate: byStatus(results.filter((result) => result.site === "candidate")),
     },
     blocking_results: blockingResults,
-    new_failures: blockingResults.filter((result) => result.status === "FAIL"),
+    new_failures: blockingResults.filter(
+      (result) =>
+        result.status === "FAIL" && !knownCandidateFailures.has(result),
+    ),
     fixed_in_candidate: fixedInCandidate,
     pre_existing_failures: preExistingFailures,
     known_baseline_defects: knownBaselineDefects,
