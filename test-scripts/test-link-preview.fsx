@@ -116,7 +116,9 @@ let fixtureItem (url: string) (contentType: string) (content: string) : UnifiedF
       RsvpStatus = None
       ReviewData = None
       MediaData = None
-      BodyHtml = lazy "" }
+      BodyHtml = lazy ""
+      AuthoredDescription = None
+      SourceMarkdown = None }
 
 let tempOutput =
     Path.Combine(Path.GetTempPath(), "link-preview-test-" + Guid.NewGuid().ToString("N"))

@@ -11,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from compare import (
+    APPROVED_RELEASE_ASSET_CHANGES,
     canonical,
     compare,
     digest,
@@ -65,6 +66,59 @@ class CompareTests(unittest.TestCase):
 
     def test_equal(self):
         self.assertEqual(self.run_compare()["status"], "PASS")
+
+    def test_release_accessibility_asset_changes_are_exactly_scoped(self):
+        self.assertEqual(
+            APPROVED_RELEASE_ASSET_CHANGES,
+            {
+                (
+                    "assets/css/custom/ai-memex.css",
+                    "fe2c28c26049c05ab74572ff027d30789abe7f78adff2fa5a5f586068e27f402",
+                    "6fc12b212e8c47f2a2fde58db05e6a21feec5e2cc46072d088fa9e1adadae452",
+                ),
+                (
+                    "assets/css/custom/specialized.css",
+                    "93349d92505eaefa807b63a5494a3e622d85552ad0f77385d5736c8c05a6f929",
+                    "d2018ad17005f9e0083d77ff7be14432bc678e0d9b3edba01461b2bfef38ba94",
+                ),
+                (
+                    "assets/css/search.css",
+                    "aa4c3ee6ae023f8a6f56a83e1ec2ba801bfee80153d2d22c4f485c6fb20baf46",
+                    "68ed9d161fc761353686e937a9c5c6b2cfc413b6208bc0cea3bb241103e1478e",
+                ),
+                (
+                    "assets/css/custom/components.css",
+                    "c245d6f4c234184c2d707a8abb59fdd532afd50aee6daa7d6635254e2b48655e",
+                    "3c4925243fde16cda5acbcb5b1327c1123ba3a917cda6c1ca239abaa6e93f40a",
+                ),
+            },
+        )
+
+    def test_release_accessibility_asset_change_is_approved_exactly(self):
+        relative = Path("assets/css/custom/components.css")
+        baseline = self.base / relative
+        candidate = self.candidate / relative
+        baseline.parent.mkdir(parents=True)
+        candidate.parent.mkdir(parents=True)
+        baseline.write_bytes(b"before")
+        candidate.write_bytes(b"after")
+
+        def inspect(path, path_name):
+            if path == baseline:
+                return {"bytes": "08cec26c331bcb23a3ff0612db22b6374760d75cee74e6505855cfd0a0370373"}
+            if path == candidate:
+                return {"bytes": "921277c6f2ced5920f8fb83d3cc936227e9cbfa467c56cd7b7f3972febb363f4"}
+            return inspect_file(path, path_name)
+
+        with patch("compare.inspect_file", side_effect=inspect):
+            report = self.run_compare()
+
+        self.assertEqual(report["status"], "PASS")
+        self.assertEqual(len(report["approved_differences"]), 1)
+        self.assertEqual(
+            report["approved_differences"][0]["approval"],
+            "PR 12 focused night-theme accessibility repair",
+        )
 
     def test_missing_route(self):
         (self.candidate / "avatar.png").unlink()
@@ -123,10 +177,9 @@ class CompareTests(unittest.TestCase):
 
     def test_json_ld(self):
         self.edit('"@type":"Person"', '"@type":"Organization"')
-        self.assertIn(
-            "json-ld",
-            [failure["check"] for failure in self.run_compare()["failures"]],
-        )
+        checks = [failure["check"] for failure in self.run_compare()["failures"]]
+        self.assertIn("json-ld", checks)
+        self.assertNotIn("visible-text", checks)
 
     def test_microformats(self):
         self.edit('datetime="2026-01-01"', 'datetime="2026-01-02"')

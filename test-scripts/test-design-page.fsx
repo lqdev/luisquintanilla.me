@@ -175,6 +175,11 @@ check "contrast matrix is a named, keyboard-focusable region"
         html,
         "<div\\b(?=[^>]*\\bclass=\"[^\"]*\\bdesign-table-scroll\\b[^\"]*\")(?=[^>]*\\brole=\"region\")(?=[^>]*\\baria-label=\"Design contrast matrix\")(?=[^>]*\\btabindex=\"0\")[^>]*>",
         RegexOptions.IgnoreCase))
+check "contrast example is keyboard-focusable after syntax highlighting"
+    (Regex.IsMatch(
+        html,
+        "<code\\b(?=[^>]*\\btabindex=\"0\")(?=[^>]*\\baria-label=\"Contrast calculation example\")[^>]*>contrast",
+        RegexOptions.IgnoreCase))
 check "page makes the ochre owner decision explicit"
     (html.Contains("Pending owner approval")
      && html.Contains("deep functional ochre")

@@ -64,6 +64,29 @@ SHARED_SHELL_ASSETS = {
     "assets/js/link-preview.js",
 }
 
+APPROVED_RELEASE_ASSET_CHANGES = {
+    (
+        "assets/css/custom/ai-memex.css",
+        "fe2c28c26049c05ab74572ff027d30789abe7f78adff2fa5a5f586068e27f402",
+        "6fc12b212e8c47f2a2fde58db05e6a21feec5e2cc46072d088fa9e1adadae452",
+    ),
+    (
+        "assets/css/custom/specialized.css",
+        "93349d92505eaefa807b63a5494a3e622d85552ad0f77385d5736c8c05a6f929",
+        "d2018ad17005f9e0083d77ff7be14432bc678e0d9b3edba01461b2bfef38ba94",
+    ),
+    (
+        "assets/css/search.css",
+        "aa4c3ee6ae023f8a6f56a83e1ec2ba801bfee80153d2d22c4f485c6fb20baf46",
+        "68ed9d161fc761353686e937a9c5c6b2cfc413b6208bc0cea3bb241103e1478e",
+    ),
+    (
+        "assets/css/custom/components.css",
+        "c245d6f4c234184c2d707a8abb59fdd532afd50aee6daa7d6635254e2b48655e",
+        "3c4925243fde16cda5acbcb5b1327c1123ba3a917cda6c1ca239abaa6e93f40a",
+    ),
+}
+
 PROFILE_PRESENTATION_ASSETS = {
     "assets/css/custom/components.css",
 }
@@ -411,6 +434,8 @@ def inspect_html(raw, relative_path):
         for node in body_soup.select(selector):
             node.decompose()
     visible_soup = BeautifulSoup(str(body_soup), "html.parser")
+    for script in visible_soup.select('script[type="application/ld+json"]'):
+        script.decompose()
     normalize_memex_index_entry_order(visible_soup, relative_path)
     relations = [
         relation_record(tag)
@@ -694,6 +719,18 @@ def compare(base, candidate, exceptions):
                 }
             )
             coverage["approved-shared-shell-asset"] += 1
+            return
+        release_asset_key = (path, old_hash, new_hash)
+        if (
+            check == "bytes"
+            and old_hash != new_hash
+            and release_asset_key in APPROVED_RELEASE_ASSET_CHANGES
+        ):
+            difference["approval"] = (
+                "PR 12 focused night-theme accessibility repair"
+            )
+            allowed.append(difference)
+            coverage["approved-release-asset-change"] += 1
             return
         key = (path, check, old_hash, new_hash)
         if not force and key in accepted:
