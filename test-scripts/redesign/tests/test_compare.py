@@ -35,7 +35,8 @@ HTML = """<!doctype html><html lang="en"><head><title>Test</title>
 </div></div></article>
 <a rel="me" href="https://example.test/profile">Profile</a>
 <form action="https://example.test/inbox"><input name="source"><input name="target"></form>
-<textarea data-template># Slide</textarea></body></html>"""
+<textarea data-template># Slide
+<img src="/slides/diagram.svg"></textarea></body></html>"""
 RSS = "<rss><channel><item><guid>one</guid><description><![CDATA[<p>full</p>]]></description></item></channel></rss>"
 RDF = "@prefix schema: <https://schema.org/> . <https://lqdev.me/> a schema:WebSite .\n"
 
@@ -528,6 +529,36 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_raw_slide_markup(self):
+        self.edit("/slides/diagram.svg", "/slides/changed.svg")
+        self.assertIn(
+            "raw-slide-source",
+            [failure["check"] for failure in self.run_compare()["failures"]],
+        )
+
+    def test_removed_reveal_assets_are_reported_by_all_comparison_checks(self):
+        (self.base / "index.html").write_text(
+            HTML.replace(
+                "</head>",
+                '<link rel="stylesheet" href="/lib/revealjs/dist/reveal.css"></head>',
+            )
+        )
+        report = self.run_compare()
+        failures = {failure["check"] for failure in report["failures"]}
+        self.assertTrue(
+            {"head-links", "microformats", "references", "relations"} <= failures,
+            report["failures"],
+        )
+
+    def test_presentation_toolbar_is_allowed_chrome_only(self):
+        (self.candidate / "index.html").write_text(
+            HTML.replace(
+                "</body>",
+                '<div class="presentation-toolbar"><a href="#/">Open presentation</a></div></body>',
+            )
+        )
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
     def test_rss_full_content(self):
         (self.candidate / "blog.rss").write_text(
             RSS.replace("<p>full</p>", "excerpt")
@@ -768,6 +799,21 @@ class CompareTests(unittest.TestCase):
         self.assertTrue(all(item["approved_by"] == "lqdev" for item in ledger))
         self.assertTrue(all(item["ticket"] == "PR #3076" for item in ledger))
         self.assertTrue(all("browse-preview" in item["reason"] for item in ledger))
+
+    def test_duplicate_exact_exceptions_are_rejected(self):
+        (self.candidate / "avatar.png").write_bytes(b"new")
+        report = self.run_compare()
+        failure = next(
+            item for item in report["failures"] if item["path"] == "avatar.png"
+        )
+        exception = {
+            key: failure[key] for key in ("path", "check", "before", "after")
+        }
+        exception.update(
+            reason="approved bytes", approved_by="test owner", ticket="test"
+        )
+        with self.assertRaisesRegex(ValueError, "Duplicate exception"):
+            self.run_compare([exception, exception])
 
     def test_new_path_reported(self):
         (self.candidate / "design.html").write_text(HTML)

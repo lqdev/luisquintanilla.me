@@ -3,6 +3,7 @@
 
 import argparse
 import hashlib
+import html as html_stdlib
 import json
 import re
 import sys
@@ -288,6 +289,7 @@ def remove_action_chrome(soup):
         ".content-actions-toolbar--passive",
         ".content-actions-toolbar",
         ".permalink-section",
+        ".presentation-toolbar",
     ):
         for node in soup.select(selector):
             if not node.select_one("form"):
@@ -330,6 +332,24 @@ def normalize_memex_index_entry_order(body, relative_path):
         for item in items:
             item.extract()
             entry_list.append(item)
+
+
+def raw_slide_sources(raw):
+    text = raw.decode("utf-8")
+    textarea_sources = [
+        html_stdlib.unescape(source)
+        for source in re.findall(
+            r"<textarea[^>]*\bdata-template\b[^>]*>(.*?)</textarea>",
+            text,
+            re.IGNORECASE | re.DOTALL,
+        )
+    ]
+    script_sources = re.findall(
+        r"<script[^>]*type=[\"']text/template[\"'][^>]*>(.*?)</script>",
+        text,
+        re.IGNORECASE | re.DOTALL,
+    )
+    return textarea_sources + script_sources
 
 
 def inspect_html(raw, relative_path):
@@ -416,12 +436,7 @@ def inspect_html(raw, relative_path):
         "authored-body": [
             semantic_tree(tag) for tag in authored_body_soup.select(".e-content")
         ],
-        "raw-slide-source": [
-            tag.get_text()
-            for tag in soup.select(
-                'textarea[data-template], script[type="text/template"]'
-            )
-        ],
+        "raw-slide-source": raw_slide_sources(raw),
         "microdata-rdfa": sorted_values(
             [
                 tag.name,
@@ -709,7 +724,7 @@ def compare(base, candidate, exceptions):
                 )
                 coverage["normalized-volatility"] += 1
                 continue
-            record(relative, check, old_value, new_value)
+            record(relative, check, old_normalized, new_normalized)
 
     for key in sorted(set(accepted) - used):
         failures.append(

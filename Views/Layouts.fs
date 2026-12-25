@@ -148,7 +148,8 @@ module Layouts
     // Core site layout. `includeReveal` adds the Reveal.js presentation assets (CSS in head,
     // scripts + init in body); everything else is shared. Both variants emit the same
     // `<meta name="robots" content="nosnippet">` — nosnippet permits indexing but suppresses
-    // search-result snippets; the only real difference between the two is the Reveal.js bundle.
+    // search-result snippets. Keep Reveal.js asset scope site-wide to match the pinned B0 output;
+    // narrowing it changes references and rel metadata across many non-presentation pages.
     let private layoutCore (includeReveal: bool) (extraHead: XmlNode list) (metadata: PageMetadata) (pageTitle:string) (content:string) =
         html [_lang "en"] [
             head [] [
@@ -270,7 +271,8 @@ module Layouts
     let defaultLayoutWithHeadAt (extraHead: XmlNode list) (metadata: PageMetadata) (pageTitle:string) (content:string) =
         layoutCore false extraHead metadata pageTitle content
 
-    // Same as defaultLayout plus the Reveal.js presentation assets (see layoutCore note).
+    // Kept as the indexed-site layout for callers that share the historic key.
+    // B0 includes the Reveal.js bundle on indexed pages too; preserve that scope.
     let defaultIndexedLayout (pageTitle:string) (content:string) =
         layoutCore true [] (defaultPageMetadata pageTitle) pageTitle content
 
@@ -335,94 +337,11 @@ module Layouts
             ]
         ]
 
+    let presentationLayoutAt
+        (metadata: PageMetadata)
+        (pageTitle:string)
+        (content:string) =
+        layoutCore true [] metadata pageTitle content
+
     let presentationLayout (pageTitle:string) (content:string) =
-        html [_lang "en"] [
-            head [] [
-                meta [_charset "UTF-8"]    
-                meta [_name "viewport"; _content "width=device-width, initial-scale=1, shrink-to-fit=no"]
-
-                // Stylesheets
-                for sheet in styleSheets do
-                    sheet
-
-                link [_rel "stylesheet"; _href "/assets/lib/revealjs/dist/reveal.css"]
-                link [_rel "stylesheet"; _href "/assets/lib/revealjs/dist/theme/black.css"]
-                link [_rel "stylesheet"; _href "/assets/css/presentation-layouts.css"]
-
-                // Opengraph
-                let ogElements = buildOpenGraphElements pageTitle (defaultPageMetadata pageTitle)
-
-                for el in ogElements do
-                    el
-                                
-                // RSS Feeds
-                for feed in rssFeeds do
-                    feed
-
-                // Webmentions
-                webmentionLink
-
-                // Rolls
-                for roll in rollLinks do
-                    roll
-                
-                // PWA Manifest
-                link [_rel "manifest"; _href "/manifest.json"]
-                meta [_name "theme-color"; _content Constants.Theme.color]
-                meta [_name "apple-mobile-web-app-capable"; _content "yes"]
-                meta [_name "apple-mobile-web-app-status-bar-style"; _content "black-translucent"]
-                meta [_name "apple-mobile-web-app-title"; _content Constants.Author.name]
-
-                // Robots                
-                meta [_name "robots"; _content "nosnippet"]
-                
-                title [] [Text pageTitle]
-
-                // Site-wide schema.org identity graph (WebSite + Person).
-                script [ _type "application/ld+json" ] [ rawText (StructuredData.siteIdentityGraphJson ()) ]
-            ]
-            body [] [
-                // Desert theme navigation (consistent with other content types)
-                for navElement in desertNavigation do
-                    navElement
-
-                main [attr "role" "main"; _class "main-content"; _id "main-content"] [
-                    div [_class "content-wrapper"] [
-                        rawText content
-                    ]
-                ]
-
-                for scr in scripts do
-                    scr
-
-                // Revealjs (As of 10/20/2021)
-                script [_src "/assets/lib/revealjs/dist/reveal.js"] []
-                script [_src "/assets/lib/revealjs/plugin/markdown/markdown.js"] []
-                script [_src "/assets/lib/revealjs/plugin/notes/notes.js"] []
-                script [_type "application/javascript"] [
-                    rawText """
-                    Reveal.initialize({
-                        plugins: [ RevealMarkdown, RevealNotes ],
-                        embedded: true,
-                        width: 800,
-                        height: 600,
-                        minScale: 0.5,
-                        maxScale: 1.0,
-                        margin: 0.1,
-                        controls: true,
-                        progress: true,
-                        center: true,
-                        touch: true,
-                        loop: false,
-                        rtl: false,
-                        fragments: true,
-                        autoSlide: 0,
-                        keyboard: true,
-                        overview: true,
-                        disableLayout: false
-                    });
-                    """
-                ]   
-            ]
-            footerContent
-        ]
+        presentationLayoutAt (defaultPageMetadata pageTitle) pageTitle content
