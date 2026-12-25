@@ -78,6 +78,7 @@ let enhancedSubscriptionHubView = CollectionViews.enhancedSubscriptionHubView
 let homeView = LayoutViews.homeView
 let contentView = LayoutViews.contentView
 let contentViewWithTitle = LayoutViews.contentViewWithTitle
+let specializedContentView = LayoutViews.specializedContentView
 let mediaPageView = LayoutViews.mediaPageView
 let marketplaceListingView = LayoutViews.marketplaceListingView
 let snippetPageView = LayoutViews.snippetPageView
