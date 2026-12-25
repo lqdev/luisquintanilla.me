@@ -22,19 +22,13 @@ dotnet fsi test-scripts/test-atproto-media.fsx        # AT Protocol media
 dotnet fsi test-scripts/test-follow-yaml.fsx          # Follow workflow YAML
 dotnet fsi test-scripts/test-browse-excerpts.fsx      # Deterministic authored browse previews
 dotnet fsi test-scripts/test-docs-integrity.fsx       # Links, file paths, and voice in README and docs
-dotnet fsi test-scripts/test-profile-pages.fsx       # Homepage, About, and Contact presentation
+dotnet fsi test-scripts/test-redesign-site.fsx       # Missing files, dead links, contrast, and homepage identity
 dotnet fsi test-scripts/test-docs-integrity.fsx --self-test # Docs integrity checks against planted problems in fixtures/docs-integrity
 
 # Parser checks
 dotnet fsi test-scripts/test-ast-parsing.fsx          # AST parsing functionality
 dotnet fsi test-scripts/test-context-validation.fsx   # Custom blocks in different contexts
 ```
-
-## Redesign regression guardrails
-
-The PR 00 redesign harness is in `redesign/`. It inventories a real generated site, compares two
-clean outputs, validates static hosting routes, and runs baseline/candidate browser smoke checks.
-Follow `redesign/README.md`; the reference prototype is not a site baseline.
 
 ## RSS Semantics Compatibility
 

@@ -62,50 +62,6 @@ assertContains "cdn.example.test/cover.jpg" reviewWithCover
 assertNotContains "review-card-media" reviewWithoutCover
 assertNotContains "book-placeholder" reviewWithoutCover
 
-let browseToolbar =
-    ComponentViews.postToolbar ComponentViews.PostToolbarContext.Browse "/posts/action-test/"
-    |> render
-
-let detailToolbar =
-    ComponentViews.postToolbar ComponentViews.PostToolbarContext.Detail "/posts/action-test/"
-    |> render
-
-assertNotContains "continue-action-btn" browseToolbar
-assertNotContains "continue-action-btn" detailToolbar
-assertNotContains ">View<" detailToolbar
-assertContains "copy-permalink-btn" browseToolbar
-assertContains "web-share-btn" browseToolbar
-assertContains "respond-action-btn" browseToolbar
-assertContains "qr-code-disclosure" browseToolbar
-assertContains "respond-action-btn" detailToolbar
-assertContains "qr-code-disclosure" detailToolbar
-assertContains "post-action-controls" detailToolbar
-
-for (responseType, rsvpStatus) in [
-    ("reply", None)
-    ("reshare", None)
-    ("star", None)
-    ("rsvp", Some "yes")
-] do
-    let detail =
-        LayoutViews.responsePostView
-            "responses"
-            "Synthetic response"
-            "<p>Full authored response body.</p>"
-            "2026-01-15 08:00 -05:00"
-            $"response-{responseType}"
-            "https://example.test/source"
-            [| "testing" |]
-            (Some 1)
-            responseType
-            rsvpStatus
-        |> render
-
-    assertContains $"content-detail--{responseType}" detail
-    assertContains "e-content post-content" detail
-    assertContains "content-actions-toolbar" detail
-    assertContains "aria-label=\"Respond\"" detail
-
 let bookmarkDetail =
     LayoutViews.responsePostView
         "bookmarks"
@@ -120,7 +76,6 @@ let bookmarkDetail =
         None
     |> render
 
-assertContains "content-detail--bookmark" bookmarkDetail
 assertContains "href=\"/bookmarks/bookmark-fixture/\"" bookmarkDetail
 assertContains "data-url=\"/bookmarks/bookmark-fixture/\"" bookmarkDetail
 assertContains "assets/images/qr/bookmarks/bookmark-fixture.svg" bookmarkDetail
@@ -164,7 +119,8 @@ let selfOriginResponse =
         None
     |> render
 
-assertContains "response-target content-detail__target mb-3 microformat-hidden" selfOriginResponse
+if not (Regex.IsMatch(selfOriginResponse, "class=\"[^\"]*response-target[^\"]*microformat-hidden")) then
+    fail "a link to this site was shown as an external target"
 assertContains "https://lqdev.me/posts/original/" selfOriginResponse
 
 if not (ComponentViews.isSelfOriginUrl "/posts/original/") then

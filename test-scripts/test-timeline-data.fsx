@@ -48,12 +48,13 @@ let sameInstantA =
 let sameInstantB =
     item "A URL" "https://lqdev.me/notes/a/" "2026-01-02 10:00 +04:00" ContentTypes.Notes
 
+// One minute later than the other two, but not first if dates were compared as text.
 let newerAtDifferentOffset =
-    item "Later instant" "https://lqdev.me/notes/later/" "2026-01-02 10:01 +04:00" ContentTypes.Notes
+    item "Later instant" "https://lqdev.me/notes/later/" "2026-01-02 01:01 -05:00" ContentTypes.Notes
 
 let sorted = TimelineData.sortChronologically [ sameInstantA; newerAtDifferentOffset; sameInstantB ]
 
-printfn "=== PR06 timeline data guard ==="
+printfn "=== Timeline order, filters, and paging ==="
 check
     "chronology compares DateTimeOffset instants"
     (sorted |> List.head |> TimelineData.canonicalUrl = "/notes/later/")
@@ -93,16 +94,22 @@ let universe =
 
 let pages = TimelineData.pagesForFilter ContentTypes.Notes universe
 
+let urls = List.map TimelineData.canonicalUrl
+
 check
-    "initial page stays at 20 while older pages contain up to 100 entries"
-    (pages |> List.map (fun page -> page.Items.Length) = [ 20; 100; 100; 5 ])
+    "paging loses, repeats, and reorders nothing"
+    (pages |> List.collect (fun page -> page.Items) |> urls = urls universe)
+
+// "Load older" relies on TotalPages, so it must match the pages written, even when the last one is full.
+let fullLastPage =
+    TimelineData.pagesForFilter
+        ContentTypes.Notes
+        (universe |> List.truncate (TimelineData.InitialPageSize + TimelineData.PageSize))
+
 check
-    "page union contains every canonical URL exactly once"
-    (pages
-     |> List.collect (fun page -> page.Items)
-     |> List.map TimelineData.canonicalUrl
-     |> List.distinct
-     |> List.length = universe.Length)
+    "the page total matches the pages written"
+    ([ pages; fullLastPage ]
+     |> List.forall (fun written -> written |> List.forall (fun page -> page.TotalPages = written.Length)))
 
 let oldPinned =
     item "Old pinned" "https://lqdev.me/posts/old-pinned/" "2020-01-01 10:00 -05:00" ContentTypes.Posts

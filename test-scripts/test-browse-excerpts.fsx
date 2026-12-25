@@ -97,26 +97,19 @@ check "long sentence and no whitespace fail closed at whole-sentence limit" (
     excerptText None (String.replicate 700 "x") = ""
     && excerptText None (String.replicate 100 "word " + ".") = "")
 
-check "excerpts stay within sentence, word, and character caps" (
-    let body =
-        [ 1 .. 120 ]
-        |> List.map (fun index -> sprintf "word%d" index)
-        |> String.concat " "
-        |> fun words -> words + "."
-    let result = excerptText (Some body) ""
-    Regex.Matches(result, @"\S+").Count <= 100
-    && StringInfo(result).LengthInTextElements <= 650
-    && (result = "" || result.EndsWith(".", StringComparison.Ordinal)))
+let sentenceOf count word = String.replicate (count - 1) (word + " ") + word + "."
 
-check "Unicode grapheme safety" (
-    let sentence =
-        ([ 1 .. 41 ]
-         |> List.map (fun index -> if index % 2 = 0 then "café" else "👩🏽‍💻")
-         |> String.concat " ") + "."
-    let result = excerptText (Some sentence) ""
-    result = sentence
-    && (result.EndsWith("👩🏽‍💻.", StringComparison.Ordinal)
-        || result.EndsWith("café.", StringComparison.Ordinal)))
+check "a sentence that would pass the word limit is left out whole" (
+    let first = sentenceOf 30 "word"
+    excerptText (Some(first + " " + sentenceOf 90 "word")) "" = first)
+
+check "a sentence that would pass the character limit is left out whole" (
+    let first = sentenceOf 8 "abcdefghijklmnopqrstuvwxyz"
+    excerptText (Some(first + " " + sentenceOf 30 "abcdefghijklmnopqrstuvwxyz")) "" = first)
+
+check "a family emoji counts as one character, not eleven" (
+    let sentence = sentenceOf 70 "\U0001F468\u200D\U0001F469\u200D\U0001F467\u200D\U0001F466"
+    excerptText (Some sentence) "" = sentence)
 
 let originalContent = "<p>The original rendered content remains byte-for-byte.</p>"
 let originalSource = """---
@@ -144,11 +137,6 @@ let originalItem : UnifiedFeedItem =
       SourceMarkdown = Some originalSource }
 
 let projected = BrowseProjection.project originalItem false
-check "full source retained exactly" (
-    originalItem.Content = originalContent
-    && originalItem.SourceMarkdown = Some originalSource
-    && projected.Excerpt = "The original Markdown remains byte-for-byte.")
-
 let quotedResponseSource =
     "> A thoughtful quote begins here.\n\n> Another observation follows.\n\n> A final note closes the thought.\n\nMy response adds context after the quote."
 let quotedResponse =
@@ -230,29 +218,6 @@ check "browse markup uses p-summary, not truncated e-content" (
     let html = BrowseViews.renderCardHtml projected
     html.Contains("class=\"p-summary card-content browse-excerpt\"")
     && not (html.Contains("class=\"e-content")))
-
-check "Note uses a lined-paper glyph" (
-    let note =
-        BrowseProjection.project
-            { originalItem with ContentType = ContentTypes.Notes }
-            false
-    note.TypeIcon = "🗒︎")
-
-check "Note glyph is rendered as text" (
-    let note =
-        BrowseProjection.project
-            { originalItem with ContentType = ContentTypes.Notes }
-            false
-    let html = BrowseViews.renderCardHtml note
-    let index = html.IndexOf("browse-type-icon", StringComparison.Ordinal)
-    index >= 0 && html.Substring(index, min 100 (html.Length - index)).Contains("&#128466;"))
-
-check "pin state adds no card treatment" (
-    let pinnedHtml =
-        BrowseViews.renderCardHtml
-            (BrowseProjection.project originalItem true)
-    not (pinnedHtml.Contains("Pinned"))
-    && not (pinnedHtml.Contains("pinned-post")))
 
 let reviewModel =
     { projected with

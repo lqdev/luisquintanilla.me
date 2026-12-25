@@ -70,10 +70,7 @@ why the hashes differ.
 - `test-qr-styled.fsx`
 - `test-browse-excerpts.fsx`
 - `test-timeline-data.fsx`
-- `test-redesign-assets.fsx`
-- `test-redesign-navigation.fsx`
-- `test-profile-pages.fsx`
-- `test-design-page.fsx`
+- `test-redesign-site.fsx`
 - `test-content-details.fsx`
 - `test-docs-integrity.fsx`
 - `test-follow-choice.js` and `test-follow-processing.js`, run with Node

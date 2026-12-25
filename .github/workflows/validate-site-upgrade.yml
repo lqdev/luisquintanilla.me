@@ -52,10 +52,7 @@ jobs:
             test-qr-styled \
             test-browse-excerpts \
             test-timeline-data \
-            test-redesign-assets \
-            test-redesign-navigation \
-            test-profile-pages \
-            test-design-page \
+            test-redesign-site \
             test-content-details \
             test-docs-integrity; do
             dotnet fsi "test-scripts/$script.fsx"
