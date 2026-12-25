@@ -59,7 +59,10 @@ module AssetsBuilder
         let assetDirectories = [
             ("css", "assets/css")
             ("js", "assets/js")
-            ("lib", "assets/lib")
+            ("lib/boostrap", "assets/lib/boostrap")
+            ("lib/d3", "assets/lib/d3")
+            ("lib/highlight", "assets/lib/highlight")
+            ("lib/jquery", "assets/lib/jquery")
             ("assets/design", "assets/design")
             ("assets/fonts", "assets/fonts")
             ("assets/identity", "assets/identity")
@@ -96,7 +99,7 @@ module AssetsBuilder
         let staticDirectories = [
             "assets/images"
             ".well-known"
-            "lib"
+            "lib/revealjs"
         ]
 
         staticDirectories

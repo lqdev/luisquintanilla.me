@@ -174,10 +174,18 @@
 }
 
 .events-timezone-note,
-.collection-detail .text-muted,
+.collection-detail .text-muted {
+  color: color-mix(in srgb, var(--text-color) 72%, transparent);
+}
+
 .travel-collection-page .collection-meta,
 .travel-collection-page .download-help {
-  color: color-mix(in srgb, var(--text-color) 72%, transparent);
+  color: var(--muted);
+  opacity: 1;
+}
+
+.travel-collection-page .download-help .text-muted {
+  color: var(--muted) !important;
 }
 
 .events-table-scroll {
@@ -312,6 +320,30 @@
   margin-top: var(--spacing-sm);
 }
 
+.travel-place-card .coordinate-links .btn {
+  color: var(--text-color);
+  border-color: var(--text-color);
+  text-decoration: none;
+}
+
+.travel-place-card .coordinate-links .btn:hover,
+.travel-place-card .coordinate-links .btn:focus-visible {
+  color: var(--button-text);
+  border-color: var(--accent-color);
+  background: var(--accent-color);
+}
+
+.travel-place-card .btn:disabled {
+  opacity: 1;
+}
+
+.travel-place-card .personal-note {
+  padding: var(--spacing-md);
+  border-left: 0.25rem solid var(--accent-color);
+  border-radius: var(--border-radius-sm);
+  background: color-mix(in srgb, var(--accent-color) 8%, var(--card-background));
+}
+
 .travel-place-card,
 .travel-map-fallback {
   color: var(--text-color);
@@ -333,12 +365,6 @@
 .travel-downloads .btn-primary {
   color: var(--on-accent);
   text-decoration: none;
-}
-.travel-place-card .personal-note {
-  padding: var(--spacing-md);
-  border-left: 0.25rem solid var(--accent-color);
-  border-radius: var(--border-radius-sm);
-  background: color-mix(in srgb, var(--accent-color) 8%, var(--card-background));
 }
 
 .leaflet-map-container {

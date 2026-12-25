@@ -251,42 +251,6 @@ details.avatar-flip .avatar-flip-image:hover {
   object-fit: cover;
 }
 
-.profile-masthead-banner picture {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.profile-masthead-caption {
-  position: absolute;
-  right: var(--spacing-sm);
-  bottom: var(--spacing-sm);
-  max-width: calc(100% - 1rem);
-  margin: 0;
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--border-radius-sm);
-  background: rgba(17, 24, 39, 0.78);
-  color: #ffffff;
-  font-size: 0.75rem;
-  line-height: 1.3;
-}
-
-.profile-masthead-credit {
-  color: #ffffff;
-  text-underline-offset: 0.15em;
-}
-
-.profile-masthead-credit:hover,
-.profile-masthead-credit:focus {
-  color: #ffffff;
-  border-bottom-color: #ffffff;
-}
-
-.profile-masthead-credit:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-}
-
 .profile-masthead-identity {
   display: flex;
   width: 100%;
