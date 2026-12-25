@@ -1,0 +1,423 @@
+/* Specialized collections and utility pages.
+ * These rules change presentation only; the existing routes, controls,
+ * downloads, data records, and authored content remain unchanged. */
+
+.subscription-hub,
+.specialized-content,
+.roll-page,
+.collection-index-page,
+.collection-detail,
+.tag-index-page,
+.tag-page,
+.events-page,
+.travel-collection-page {
+  min-width: 0;
+}
+
+.marketplace-index,
+.resume-container {
+  width: min(100%, 76rem);
+  max-width: none;
+}
+
+.subscription-hub > .mr-auto,
+.roll-page,
+.collection-index-page,
+.collection-detail,
+.tag-index-page,
+.tag-page,
+.events-page,
+.travel-collection-page {
+  width: min(100%, 76rem);
+  margin-inline: auto;
+}
+
+.subscription-hub h2,
+.roll-page h2,
+.specialized-content h1,
+.collection-index-page h2,
+.collection-detail h1,
+.tag-index-page h2,
+.tag-page h2,
+.events-page h2,
+.travel-collection-page h2 {
+  margin-bottom: var(--spacing-md);
+  text-wrap: balance;
+}
+
+.subscription-hub h2:not(:first-child),
+.roll-page h2:not(:first-child) {
+  margin-top: var(--spacing-xxl);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid color-mix(in srgb, var(--card-border) 42%, transparent);
+}
+
+.subscription-primary-actions,
+.subscription-hub h3 + p,
+.travel-downloads,
+.roll-page > p,
+.specialized-content > * {
+  overflow-wrap: anywhere;
+}
+
+.subscription-primary-actions,
+.download-buttons,
+.roll-list > li > strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.subscription-primary-actions a,
+.download-buttons a {
+  min-height: 2.75rem;
+}
+
+.subscription-recent-list,
+.specialized-list,
+.roll-list,
+.tag-index-page > ul,
+.tag-page > ul {
+  display: grid;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-lg) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subscription-recent-list li,
+.specialized-list li,
+.roll-list li,
+.tag-index-page > ul li,
+.tag-page > ul li {
+  min-width: 0;
+  padding: var(--spacing-md);
+  border: 1px solid color-mix(in srgb, var(--card-border) 42%, transparent);
+  border-radius: var(--border-radius-md);
+  background: var(--card-background);
+  box-shadow: var(--shadow-sm);
+  overflow-wrap: anywhere;
+}
+
+.subscription-recent-list a,
+.specialized-list a,
+.roll-list a {
+  text-underline-offset: 0.18em;
+}
+
+.roll-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--spacing-sm);
+}
+
+.roll-list li strong {
+  flex: 1 0 100%;
+}
+
+.roll-page details,
+.subscription-hub details,
+.specialized-content details {
+  padding: var(--spacing-md);
+  border: 1px solid color-mix(in srgb, var(--card-border) 42%, transparent);
+  border-radius: var(--border-radius-md);
+  background: var(--card-background);
+}
+
+.specialized-content > h1 + p {
+  color: color-mix(in srgb, var(--text-color) 82%, transparent);
+  font-size: 1.08rem;
+}
+
+.specialized-content h2 {
+  margin-top: var(--spacing-xxl);
+}
+
+.specialized-content pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.specialized-content table,
+.events-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.specialized-content th,
+.specialized-content td,
+.events-table th,
+.events-table td {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-bottom: 1px solid color-mix(in srgb, var(--card-border) 38%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.specialized-content th,
+.events-table th {
+  color: var(--text-color);
+  background: color-mix(in srgb, var(--accent-color) 8%, var(--card-background));
+}
+
+.specialized-content-radio table {
+  font-variant-numeric: tabular-nums;
+}
+
+.specialized-content-radio p:last-child,
+.specialized-content-tools h2,
+.specialized-content-uses h2,
+.specialized-content-colophon h2 {
+  scroll-margin-top: var(--spacing-xl);
+}
+
+.events-timezone-note,
+.collection-detail .text-muted,
+.travel-collection-page .collection-meta,
+.travel-collection-page .download-help {
+  color: color-mix(in srgb, var(--text-color) 72%, transparent);
+}
+
+.events-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid color-mix(in srgb, var(--card-border) 42%, transparent);
+  border-radius: var(--border-radius-md);
+  background: var(--card-background);
+}
+
+.events-table-scroll:focus-visible {
+  outline: 3px solid var(--accent-color);
+  outline-offset: 3px;
+}
+
+.tag-index-page > ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.tag-index-page > ul li,
+.tag-page > ul li {
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.collection-detail .lead {
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+}
+
+.collection-detail .tags,
+.album-content,
+.playlist-content {
+  min-width: 0;
+}
+
+.album-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--spacing-md);
+}
+
+.album-tile {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--card-border) 42%, transparent);
+  border-radius: var(--border-radius-md);
+  background: var(--card-background);
+  box-shadow: var(--shadow-sm);
+}
+
+.album-tile a {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.album-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.album-tile figcaption {
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: color-mix(in srgb, var(--text-color) 82%, transparent);
+}
+
+.travel-collection-page .travel-header {
+  padding-bottom: var(--spacing-lg);
+  border-bottom: 1px solid color-mix(in srgb, var(--card-border) 42%, transparent);
+}
+
+.travel-downloads {
+  padding: var(--spacing-lg);
+  border: 1px solid color-mix(in srgb, var(--card-border) 55%, transparent);
+  border-radius: var(--border-radius-lg);
+  background: color-mix(in srgb, var(--accent-color) 5%, var(--card-background));
+}
+
+.travel-downloads h3 {
+  margin-top: 0;
+}
+
+.travel-downloads .download-help {
+  display: grid;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+}
+
+.travel-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: var(--spacing-lg);
+}
+
+.travel-place-card {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--card-border) 48%, transparent);
+  border-radius: var(--border-radius-lg);
+  background: var(--card-background);
+  box-shadow: var(--shadow-sm);
+}
+
+.travel-place-card .card-body {
+  height: 100%;
+  padding: var(--spacing-lg);
+}
+
+.travel-place-card .place-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+}
+
+.travel-place-card .coordinates {
+  padding: var(--spacing-sm) 0;
+  border-block: 1px solid color-mix(in srgb, var(--card-border) 25%, transparent);
+}
+
+.travel-place-card .coord-display {
+  font-family: var(--font-family-mono);
+  overflow-wrap: anywhere;
+}
+
+.travel-place-card .coordinate-links,
+.travel-place-card .info-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-sm);
+}
+
+.travel-place-card .personal-note {
+  padding: var(--spacing-md);
+  border-left: 0.25rem solid var(--accent-color);
+  border-radius: var(--border-radius-sm);
+  background: color-mix(in srgb, var(--accent-color) 8%, var(--card-background));
+}
+
+.leaflet-map-container {
+  height: 25rem;
+  min-height: 18rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--card-border) 55%, transparent);
+  border-radius: var(--border-radius-lg);
+  background: color-mix(in srgb, var(--accent-color) 5%, var(--card-background));
+}
+
+.travel-map-fallback {
+  display: flex;
+  min-height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-lg);
+  text-align: center;
+}
+
+.directory-page,
+.specialized-content,
+.subscription-hub,
+.roll-page,
+.travel-collection-page,
+.events-page,
+.collection-index-page,
+.collection-detail {
+  font-size: clamp(1rem, 0.45vw + 0.9rem, 1.08rem);
+}
+
+.marketplace-index .marketplace-grid {
+  gap: var(--spacing-lg);
+}
+
+.marketplace-index .marketplace-card,
+.resume-container .resume-header,
+.resume-container .resume-section {
+  border-color: color-mix(in srgb, var(--card-border) 48%, transparent);
+  box-shadow: var(--shadow-sm);
+}
+
+.resume-container .resume-header,
+.resume-container .resume-section {
+  padding: clamp(var(--spacing-lg), 4vw, var(--spacing-xxl));
+}
+
+.resume-container .contact-links a {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.resume-container,
+.resume-container li,
+.resume-container a {
+  overflow-wrap: anywhere;
+}
+
+.resume-container .experience-item,
+.resume-container .experience-list {
+  min-width: 0;
+}
+
+@media (min-width: 68rem) {
+  .subscription-recent-list,
+  .specialized-list,
+  .roll-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .subscription-primary-actions,
+  .download-buttons {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .subscription-primary-actions a,
+  .download-buttons a {
+    justify-content: center;
+  }
+
+  .leaflet-map-container {
+    height: 18rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subscription-recent-list li,
+  .specialized-list li,
+  .roll-list li,
+  .travel-place-card {
+    scroll-behavior: auto;
+  }
+}
+
+[data-theme="dark"] .travel-downloads,
+[data-theme="dark"] .roll-page details,
+[data-theme="dark"] .subscription-hub details,
+[data-theme="dark"] .specialized-content details {
+  border-color: color-mix(in srgb, var(--card-border) 35%, transparent);
+}
