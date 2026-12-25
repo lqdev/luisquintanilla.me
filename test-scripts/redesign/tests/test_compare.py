@@ -347,7 +347,20 @@ class CompareTests(unittest.TestCase):
         candidate["stats"]["generatedAt"] = "2026-01-02T00:00:00Z"
         candidate_path.write_text(json.dumps(candidate))
 
-        self.assertEqual(self.run_compare([exception])["status"], "PASS")
+        approved_report = self.run_compare([exception])
+        self.assertEqual(approved_report["status"], "PASS")
+        self.assertEqual(len(approved_report["normalized_volatility"]), 1)
+        self.assertEqual(
+            approved_report["normalized_volatility"][0]["before"],
+            ["2026-01-01T00:00:00Z"],
+        )
+        self.assertEqual(
+            approved_report["normalized_volatility"][0]["after"],
+            ["2026-01-02T00:00:00Z"],
+        )
+        self.assertFalse(
+            approved_report["normalized_volatility"][0]["normalized_equal"]
+        )
 
     def test_new_path_reported(self):
         (self.candidate / "design.html").write_text(HTML)

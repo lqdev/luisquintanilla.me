@@ -421,23 +421,25 @@ def compare(base, candidate, exceptions):
             new_normalized, new_volatile = normalize_volatile(
                 relative, check, new_value
             )
-            if (
+            volatile_changed = (
                 old_volatile
                 and new_volatile
                 and digest(old_value) != digest(new_value)
-                and digest(old_normalized) == digest(new_normalized)
-            ):
+            )
+            normalized_equal = digest(old_normalized) == digest(new_normalized)
+            if volatile_changed:
                 volatility.append(
                     {
                         "path": relative,
                         "check": check,
                         "before": old_volatile,
                         "after": new_volatile,
-                        "normalized_equal": True,
+                        "normalized_equal": normalized_equal,
                     }
                 )
                 coverage["normalized-volatility"] += 1
-                continue
+                if normalized_equal:
+                    continue
             record(relative, check, old_normalized, new_normalized)
 
     for key in sorted(set(accepted) - used):
