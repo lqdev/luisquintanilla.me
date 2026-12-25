@@ -421,7 +421,14 @@ let private renderTypography (tokens: JsonElement) fontAssets =
             ]
             article [_class "design-type-role design-type-mono"] [
                 p [_class "design-role-label"] [Text "Code and proof"]
-                pre [] [code [attr "tabindex" "0"] [Text "contrast(\"#303332\", \"#F4EFE5\") == 11.14"]]
+                pre [] [
+                    code [
+                        attr "tabindex" "0"
+                        attr "aria-label" "Contrast calculation example"
+                    ] [
+                        Text "contrast(\"#303332\", \"#F4EFE5\") == 11.14"
+                    ]
+                ]
                 code [] [Text (typographyValue tokens "mono" "ui-monospace, monospace")]
             ]
         ]

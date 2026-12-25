@@ -58,7 +58,7 @@ module AssetsBuilder
         // Asset directories to copy to /assets/
         let assetDirectories = [
             ("css", "assets/css")
-            ("js", "assets/js") 
+            ("js", "assets/js")
             ("lib", "assets/lib")
             ("assets/design", "assets/design")
             ("assets/fonts", "assets/fonts")

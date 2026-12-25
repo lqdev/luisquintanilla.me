@@ -522,7 +522,7 @@ textarea.form-control {
   border-radius: var(--border-radius-sm);
   color: var(--text-color);
   transition: all var(--transition-fast);
-  opacity: 0.7;
+  opacity: 1;
   vertical-align: middle;
 }
 

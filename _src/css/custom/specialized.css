@@ -312,6 +312,28 @@
   margin-top: var(--spacing-sm);
 }
 
+.travel-place-card,
+.travel-map-fallback {
+  color: var(--text-color);
+}
+
+.travel-collection-page .text-muted {
+  color: var(--text-color);
+  opacity: 1;
+}
+
+.travel-place-card a,
+.travel-map-fallback a,
+.travel-downloads a {
+  color: var(--text-color);
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.travel-downloads .btn-primary {
+  color: var(--on-accent);
+  text-decoration: none;
+}
 .travel-place-card .personal-note {
   padding: var(--spacing-md);
   border-left: 0.25rem solid var(--accent-color);
