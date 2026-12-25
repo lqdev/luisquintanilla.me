@@ -20,7 +20,7 @@ module ViewGenerator
             match layout with
             | "default" -> defaultLayoutWithHeadAt extraHead metadata
             | "defaultindex" -> defaultIndexedLayoutWithHeadAt extraHead metadata
-            | "presentation" -> presentationLayout
+            | "presentation" -> presentationLayoutAt metadata
             | _ -> defaultLayoutWithHeadAt extraHead metadata
 
         partialView
