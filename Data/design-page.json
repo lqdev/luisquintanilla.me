@@ -1,0 +1,90 @@
+{
+  "route": "/design/",
+  "assetGroups": [
+    {
+      "id": "logos",
+      "label": "Approved LQ9A logo suite",
+      "paths": [
+        "/assets/identity/lq9a-rounded.svg",
+        "/assets/identity/lq9a-day.svg",
+        "/assets/identity/lq9a-day-512.png",
+        "/assets/identity/lq9a-night.svg",
+        "/assets/identity/lq9a-night-512.png",
+        "/assets/identity/lq9a-mono.svg",
+        "/assets/identity/lq9a-mono-512.png"
+      ]
+    },
+    {
+      "id": "avatars",
+      "label": "Original visible and historical machine avatars",
+      "paths": [
+        "/avatar.png",
+        "/avatar-doom.png"
+      ]
+    },
+    {
+      "id": "fonts",
+      "label": "Self-hosted Alegreya and Alegreya Sans",
+      "paths": [
+        "/assets/fonts/Alegreya.woff2",
+        "/assets/fonts/Alegreya-Italic.woff2",
+        "/assets/fonts/AlegreyaSans-Regular.woff2",
+        "/assets/fonts/AlegreyaSans-Italic.woff2",
+        "/assets/fonts/AlegreyaSans-Medium.woff2",
+        "/assets/fonts/AlegreyaSans-MediumItalic.woff2",
+        "/assets/fonts/AlegreyaSans-Bold.woff2",
+        "/assets/fonts/AlegreyaSans-BoldItalic.woff2",
+        "/assets/fonts/licenses/OFL-Alegreya.txt",
+        "/assets/fonts/licenses/OFL-Alegreya-Sans.txt"
+      ]
+    },
+    {
+      "id": "tokens",
+      "label": "Approved token references",
+      "paths": [
+        "/assets/design/tokens.json",
+        "/assets/design/contrast.json",
+        "/assets/css/custom/desert-observatory-tokens.css",
+        "/assets/css/custom/alegreya.css"
+      ]
+    },
+    {
+      "id": "photo",
+      "label": "Joseph Corl Monument Valley photo sample",
+      "paths": [
+        "/assets/images/redesign/monument-valley-desktop-960.avif",
+        "/assets/images/redesign/monument-valley-desktop-960.webp",
+        "/assets/images/redesign/monument-valley-desktop-960.jpg",
+        "/assets/images/redesign/monument-valley-mobile-960.avif",
+        "/assets/images/redesign/monument-valley-mobile-960.webp",
+        "/assets/images/redesign/monument-valley-mobile-960.jpg"
+      ]
+    }
+  ],
+  "qrCodes": [
+    {
+      "id": "design-page",
+      "label": "Design page",
+      "payload": "https://lqdev.me/design/",
+      "svgPath": "/design/assets/qr/design-page.svg",
+      "pngPath": "/design/assets/qr/design-page.png",
+      "decodeSizes": [
+        160,
+        240,
+        320
+      ]
+    },
+    {
+      "id": "design-manifest",
+      "label": "Public design manifest",
+      "payload": "https://lqdev.me/design/manifest.json",
+      "svgPath": "/design/assets/qr/design-manifest.svg",
+      "pngPath": "/design/assets/qr/design-manifest.png",
+      "decodeSizes": [
+        160,
+        240,
+        320
+      ]
+    }
+  ]
+}

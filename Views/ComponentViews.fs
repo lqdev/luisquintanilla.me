@@ -188,6 +188,7 @@ let postToolbar (context: PostToolbarContext) (relativeUrl: string) =
         a [
             _href respondUrl
             _class "respond-action-btn permalink-action-btn"
+            attr "aria-label" "Respond"
         ] [
             tag "span" [ _class "button-icon"; attr "aria-hidden" "true" ] [ str "↩" ]
             tag "span" [ _class "button-label" ] [ Text "Respond" ]
