@@ -13,6 +13,7 @@ from compare import (
     canonical,
     compare,
     digest as original_digest,
+    first_difference,
     inspect_file,
     main,
 )
@@ -137,12 +138,82 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
-    def test_authored_body_preserves_preformatted_content(self):
-        self.edit("Full authored article", "Short")
+    def test_post_action_chrome_is_allowed(self):
+        toolbar = (
+            '<div class="post-actions-toolbar"><button class="copy-permalink-btn" '
+            'data-url="/post/">Copy</button><a href="/post/#respond">Respond</a></div>'
+        )
+        self.edit("</article>", toolbar + "</article>")
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+    def test_homepage_qr_toolbar_does_not_hide_malformed_note_changes(self):
+        baseline = """<!doctype html><html><body>
+<article class="h-entry"><div class="e-content"><img src="/review.png" alt="review"></div>
+<footer class="card-footer"></footer></article>
+<article class="h-entry"><div class="e-content"><p>Question?</p>
+<img width="394" height="425" alt="note" src="/note.png" />
+<p>Answer</p></div></article></body></html>"""
+        toolbar = """<div class="post-actions-toolbar"><details class="qr-code-disclosure">
+<summary aria-label="Show QR code" class="qr-code-btn permalink-action-btn">QR Code</summary>
+<div class="qr-code-panel"><img alt="QR code" class="qr-code-img" src="/qr.svg" />
+<a class="qr-code-download" download="page-qr.svg" href="/qr.svg">Download QR</a>
+</div></details></div>"""
+        (self.base / "index.html").write_text(baseline)
+        (self.candidate / "index.html").write_text(
+            baseline.replace(
+                '<footer class="card-footer"></footer>',
+                f'<footer class="card-footer">{toolbar}</footer>',
+            )
+        )
+
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+        candidate_page = self.candidate / "index.html"
+        candidate_page.write_text(
+            candidate_page.read_text().replace("<p>Answer</p>", "<p>Changed</p>")
+        )
+        report = self.run_compare()
         self.assertIn(
-            "authored-body",
+            ("index.html", "authored-body"),
+            [(failure["path"], failure["check"]) for failure in report["failures"]],
+        )
+
+    def test_non_action_toolbar_content_still_fails(self):
+        self.edit("</article>", "<p>Unexpected visible content</p></article>")
+        self.assertIn(
+            "visible-text",
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
+
+    def test_valid_per_page_qr_bytes_are_allowed(self):
+        for directory in (self.base, self.candidate):
+            qr = directory / "assets/images/qr/posts/example.svg"
+            qr.parent.mkdir(parents=True, exist_ok=True)
+            qr.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><path d="M0 0h1v1H0z"/></svg>'
+            )
+        (self.candidate / "assets/images/qr/posts/example.svg").write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37"><path d="M4 4h1v1H4z"/></svg>'
+        )
+        self.assertEqual(self.run_compare()["status"], "PASS")
+
+    def test_authored_body_preserves_preformatted_content(self):
+        self.edit("Full authored article", "Short")
+        report = self.run_compare()
+        failure = next(
+            item
+            for item in report["failures"]
+            if item["check"] == "authored-body"
+        )
+        self.assertEqual(failure["first_difference"]["path"], "$[0][2][0][2][0]")
+        self.assertEqual(failure["first_difference"]["before"], '"Full authored article"')
+        self.assertEqual(failure["first_difference"]["after"], '"Short"')
+
+    def test_first_difference_reports_missing_semantic_node(self):
+        difference = first_difference([["pre", {}, ["body"]]], [])
+        self.assertEqual(difference["path"], "$[0]")
+        self.assertEqual(difference["before"], '["pre",{},["body"]]')
+        self.assertEqual(difference["after"], "<missing>")
 
     def test_raw_slide_markdown(self):
         self.edit("# Slide", "# Changed slide")

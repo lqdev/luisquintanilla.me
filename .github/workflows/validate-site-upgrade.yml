@@ -38,6 +38,7 @@ jobs:
             test-atproto-response-mapping \
             test-atproto-media \
             test-follow-yaml \
+            test-qr-styled \
             test-docs-integrity \
             test-redesign-assets \
             test-redesign-navigation \
@@ -142,9 +143,14 @@ jobs:
         working-directory: candidate
         env:
           REPORT_DIR: ${{ runner.temp }}/redesign-reports
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number || 0 }}
         run: |
           set -euo pipefail
           mkdir -p "$REPORT_DIR"
+          parent_exception_args=()
+          if [[ "$PULL_REQUEST_NUMBER" == "3074" ]]; then
+            parent_exception_args=(--exceptions test-scripts/redesign/parent-exceptions.json)
+          fi
           python test-scripts/redesign/inventory.py \
             --public "$RUNNER_TEMP/redesign-b0-one" \
             --baseline-sha 8f3b310e8f861fe9e8d33b09521c1baa603d9499 \
@@ -167,7 +173,7 @@ jobs:
           python test-scripts/redesign/compare.py \
             --baseline ../live-main/_public \
             --candidate _public \
-            --exceptions test-scripts/redesign/parent-exceptions.json \
+            "${parent_exception_args[@]}" \
             --report "$REPORT_DIR/live-main-control.json"
           node test-scripts/redesign/browser-checks.mjs \
             --baseline "$RUNNER_TEMP/redesign-b0-one" \

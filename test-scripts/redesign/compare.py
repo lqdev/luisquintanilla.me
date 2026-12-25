@@ -69,6 +69,57 @@ def digest(value):
     return hashlib.sha256(canonical(value).encode("utf-8")).hexdigest()
 
 
+def first_difference(before, after, path="$"):
+    def preview(value):
+        serialized = canonical(value)
+        return serialized if len(serialized) <= 240 else serialized[:237] + "..."
+
+    if type(before) is not type(after):
+        return {
+            "path": path,
+            "before": preview(before),
+            "after": preview(after),
+        }
+    if isinstance(before, dict):
+        for key in sorted(before.keys() | after.keys()):
+            if key not in before:
+                return {
+                    "path": f"{path}.{key}",
+                    "before": "<missing>",
+                    "after": preview(after[key]),
+                }
+            if key not in after:
+                return {
+                    "path": f"{path}.{key}",
+                    "before": preview(before[key]),
+                    "after": "<missing>",
+                }
+            difference = first_difference(before[key], after[key], f"{path}.{key}")
+            if difference:
+                return difference
+    elif isinstance(before, list):
+        for index, (old_item, new_item) in enumerate(zip(before, after)):
+            difference = first_difference(old_item, new_item, f"{path}[{index}]")
+            if difference:
+                return difference
+        if len(before) != len(after):
+            index = min(len(before), len(after))
+            return {
+                "path": f"{path}[{index}]",
+                "before": preview(before[index]) if index < len(before) else "<missing>",
+                "after": preview(after[index]) if index < len(after) else "<missing>",
+                "before_length": len(before),
+                "after_length": len(after),
+            }
+    elif before != after:
+        return {
+            "path": path,
+            "before": preview(before),
+            "after": preview(after),
+        }
+    return None
+
+
 def sha256_bytes(value):
     return hashlib.sha256(value).hexdigest()
 
@@ -109,8 +160,31 @@ def json_ld(soup):
     return sorted_values(values)
 
 
+def remove_action_chrome(soup):
+    for selector in (
+        ".post-actions-added",
+        ".post-actions-toolbar",
+        ".copy-permalink-btn, .web-share-btn, .qr-code-disclosure",
+        ".permalink-section > a.u-url, .permalink-info > a.u-url, "
+        "a.u-url.text-decoration-none",
+    ):
+        for node in soup.select(selector):
+            node.decompose()
+
+
 def inspect_html(raw, relative_path):
     soup = BeautifulSoup(raw, "html.parser")
+    mf2_source = BeautifulSoup(str(soup), "html.parser")
+    for selector in SHELL_SELECTORS:
+        for node in mf2_source.select(selector):
+            node.decompose()
+    base_url = "https://lqdev.me/" + relative_path.removesuffix("index.html")
+    mf2 = mf2py.Parser(doc=str(mf2_source), url=base_url).to_dict()
+    remove_action_chrome(soup)
+    authored_body_soup = soup
+    if relative_path == "index.html":
+        authored_body_soup = BeautifulSoup(raw, "html5lib")
+        remove_action_chrome(authored_body_soup)
     head = soup.head or soup
     html = soup.html
     shell = [str(node) for selector in SHELL_SELECTORS for node in soup.select(selector)]
@@ -118,8 +192,6 @@ def inspect_html(raw, relative_path):
     for selector in SHELL_SELECTORS:
         for node in body_soup.select(selector):
             node.decompose()
-    base_url = "https://lqdev.me/" + relative_path.removesuffix("index.html")
-    mf2 = mf2py.Parser(doc=str(body_soup), url=base_url).to_dict()
     relations = [
         relation_record(tag)
         for tag in body_soup.select("link[rel], a[rel], area[rel]")
@@ -180,7 +252,7 @@ def inspect_html(raw, relative_path):
         "microformats": mf2,
         "forms": forms,
         "authored-body": [
-            semantic_tree(tag) for tag in soup.select(".e-content")
+            semantic_tree(tag) for tag in authored_body_soup.select(".e-content")
         ],
         "raw-slide-source": [
             tag.get_text()
@@ -230,6 +302,22 @@ def inspect_file(path, relative_path):
     suffix = path.suffix.lower()
     if suffix in (".html", ".htm"):
         return inspect_html(raw, relative_path)
+    if relative_path in (
+        "assets/css/custom/permalink-buttons.css",
+        "assets/css/custom/qrcode.css",
+        "assets/js/main.js",
+        "assets/js/share.js",
+        "assets/js/timeline.js",
+    ):
+        return {"action-chrome-asset": True}
+    if suffix == ".svg" and relative_path.startswith("assets/images/qr/"):
+        root = ElementTree.fromstring(raw)
+        return {
+            "qr-svg": [
+                root.tag.rsplit("}", 1)[-1] == "svg",
+                root.attrib.get("viewBox") is not None,
+            ]
+        }
     if suffix == ".json":
         if path.name in ("graph.jsonld",):
             return {"rdf": rdf_semantics(raw, ".jsonld")}
@@ -325,6 +413,8 @@ def compare(base, candidate, exceptions):
             "before_sample": canonical(old)[:600],
             "after_sample": canonical(new)[:600],
         }
+        if path == "index.html" and check == "authored-body":
+            difference["first_difference"] = first_difference(old, new)
         if check == "shared-shell" and old_hash != new_hash:
             if len(approved_shell_changes) < 10:
                 approved_shell_changes.append(
