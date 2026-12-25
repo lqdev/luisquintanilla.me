@@ -317,6 +317,17 @@ class CompareTests(unittest.TestCase):
         (self.candidate / "design.html").write_text(HTML)
         self.assertEqual(self.run_compare()["new_paths"], ["design.html"])
 
+    def test_candidate_only_malformed_json_fails(self):
+        (self.candidate / "broken.json").write_text("{")
+
+        report = self.run_compare()
+
+        self.assertEqual(report["status"], "FAIL")
+        self.assertIn(
+            ("broken.json", "parse-error"),
+            [(failure["path"], failure["check"]) for failure in report["failures"]],
+        )
+
     def test_report_only_keeps_failures_and_new_paths_in_report(self):
         (self.candidate / "avatar.png").unlink()
         (self.candidate / "design.html").write_text(HTML)

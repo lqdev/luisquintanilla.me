@@ -350,8 +350,22 @@ def compare(base, candidate, exceptions):
         else:
             failures.append(difference)
 
+    new_paths = sorted(after.keys() - before.keys())
     for relative in sorted(before.keys() - after.keys()):
         record(relative, "missing", True, False, True)
+
+    for relative in new_paths:
+        try:
+            inspect_file(after[relative], relative)
+            coverage["candidate-only-files-inspected"] += 1
+        except Exception as error:  # report the path and retain the original cause
+            record(
+                relative,
+                "parse-error",
+                "parse expected",
+                f"{type(error).__name__}: {error}",
+                True,
+            )
 
     for relative in sorted(before.keys() & after.keys()):
         try:
@@ -439,7 +453,7 @@ def compare(base, candidate, exceptions):
     return {
         "baseline_files": len(before),
         "candidate_files": len(after),
-        "new_paths": sorted(after.keys() - before.keys()),
+        "new_paths": new_paths,
         "failures": failures,
         "approved_differences": allowed,
         "normalized_volatility": volatility,
