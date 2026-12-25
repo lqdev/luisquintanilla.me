@@ -11,7 +11,7 @@ python -m venv $env:TEMP\lqdev-redesign-venv
 python -m pip install -r test-scripts\redesign\requirements.txt
 python -m unittest discover -s test-scripts\redesign\tests -v
 python test-scripts\redesign\inventory.py --public <baseline_public> --baseline-sha <40-char-sha> --input-snapshot-sha <input-hash> --out test-scripts\redesign\fixtures.json
-python test-scripts\redesign\compare.py --baseline <baseline_public_one> --candidate <baseline_public_two> --exceptions test-scripts\redesign\exceptions.json --report <artifact_dir>\b0-self.json
+python test-scripts\redesign\compare.py --baseline <baseline_public_one> --candidate <baseline_public_two> --report <artifact_dir>\b0-self.json
 python test-scripts\redesign\routing.py --public <baseline_public> --config staticwebapp.config.json --report <artifact_dir>\routing.json
 npm ci
 npx playwright install chromium firefox webkit
@@ -22,6 +22,9 @@ node test-scripts\redesign\browser-checks.mjs --baseline <baseline_public> --can
 feeds/OPML/GPX, JSON, forms, authored `e-content`, raw presentation Markdown, and binary hashes.
 It fails missing files, parse failures, protected relation loss, and unused exceptions. It is not
 proof of browser interaction or host response behavior.
+
+Do not pass `exceptions.json` to the B0 self-comparison. It is for candidate-specific approved
+differences and will be unused when comparing equivalent B0 builds.
 
 CI keeps B0 and its input snapshot fixed, gates its self-comparison and route checks, and retains
 the B0-to-candidate comparison as a report of drift. That report preserves failures and new paths
