@@ -11,7 +11,7 @@ from xml.etree import ElementTree
 
 import mf2py
 from bs4 import BeautifulSoup, Tag
-from rdflib import Graph
+from rdflib import BNode, Graph, Literal, URIRef
 
 
 PROTECTED_RELATIONS = {
@@ -221,8 +221,27 @@ def rdf_semantics(raw, suffix):
     graph = Graph()
     graph.parse(data=raw.decode("utf-8"), format="turtle" if suffix == ".ttl" else "json-ld")
     return sorted(
-        [str(subject), str(predicate), str(obj)] for subject, predicate, obj in graph
+        [
+            [rdf_term(subject), rdf_term(predicate), rdf_term(obj)]
+            for subject, predicate, obj in graph
+        ],
+        key=canonical,
     )
+
+
+def rdf_term(term):
+    if isinstance(term, URIRef):
+        return ["uri", str(term)]
+    if isinstance(term, BNode):
+        return ["bnode", str(term)]
+    if isinstance(term, Literal):
+        return [
+            "literal",
+            str(term),
+            term.language,
+            str(term.datatype) if term.datatype is not None else None,
+        ]
+    raise TypeError(f"Unsupported RDF term: {type(term).__name__}")
 
 
 def inspect_file(path, relative_path):

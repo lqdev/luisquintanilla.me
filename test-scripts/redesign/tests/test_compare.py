@@ -228,6 +228,57 @@ class CompareTests(unittest.TestCase):
             [failure["check"] for failure in self.run_compare()["failures"]],
         )
 
+    def test_rdf_literal_language_is_compared(self):
+        prefix = "@prefix schema: <https://schema.org/> . "
+        subject = "<https://lqdev.me/> schema:name "
+        (self.base / "graph.ttl").write_text(prefix + subject + '"Hello"@en .')
+        (self.candidate / "graph.ttl").write_text(
+            prefix + subject + '"Hello"@fr .'
+        )
+
+        report = self.run_compare()
+
+        self.assertIn(
+            "rdf",
+            [failure["check"] for failure in report["failures"]],
+        )
+
+    def test_rdf_literal_datatype_is_compared(self):
+        prefix = (
+            "@prefix schema: <https://schema.org/> . "
+            "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> . "
+        )
+        subject = "<https://lqdev.me/> schema:value "
+        (self.base / "graph.ttl").write_text(
+            prefix + subject + '"1"^^xsd:integer .'
+        )
+        (self.candidate / "graph.ttl").write_text(
+            prefix + subject + '"1"^^xsd:string .'
+        )
+
+        report = self.run_compare()
+
+        self.assertIn(
+            "rdf",
+            [failure["check"] for failure in report["failures"]],
+        )
+
+    def test_rdf_literal_and_uri_terms_are_distinct(self):
+        prefix = "@prefix schema: <https://schema.org/> . "
+        subject = "<https://lqdev.me/> schema:value "
+        value = "https://example.test/value"
+        (self.base / "graph.ttl").write_text(prefix + subject + f'"{value}" .')
+        (self.candidate / "graph.ttl").write_text(
+            prefix + subject + f"<{value}> ."
+        )
+
+        report = self.run_compare()
+
+        self.assertIn(
+            "rdf",
+            [failure["check"] for failure in report["failures"]],
+        )
+
     def test_exact_exception(self):
         (self.candidate / "avatar.png").write_bytes(b"new")
         report = self.run_compare()
