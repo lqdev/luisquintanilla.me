@@ -13,7 +13,7 @@ An ADR is a short document capturing an important architectural decision along w
 | [0001](0001-unified-content-processing.md) | Unified Content Processing with GenericBuilder | Accepted |
 | [0002](0002-indieweb-microformats.md) | IndieWeb Microformats2 Compliance | Accepted |
 | [0003](0003-static-site-architecture.md) | Static Site Generation Architecture | Accepted |
-| [0004](0004-progressive-loading.md) | Progressive Loading for Large Content Sets | Accepted |
+| [0004](0004-progressive-loading.md) | Progressive Loading for Large Content Sets | Superseded by 0012 |
 | [0005](0005-desert-theme-design-system.md) | Desert Theme Design System | Accepted |
 | [0006](0006-generic-build-driver.md) | Generic Build Driver for Content-Type Page Generation | Accepted |
 | [0007](0007-content-type-roster-registry.md) | Content-Type Roster Registry for Unified-Feed Membership | Accepted |
@@ -21,6 +21,7 @@ An ADR is a short document capturing an important architectural decision along w
 | [0009](0009-at-protocol-integration.md) | AT Protocol Integration Architecture | Proposed |
 | [0010](0010-websub-publisher-and-hub.md) | WebSub — Publisher Support and a Self-Hosted Forgetful Hub | Proposed |
 | [0011](0011-follows-as-blogroll-state.md) | Follows as Blogroll State — Issue-Driven Entries, `u-follow-of`, and Follow Webmentions | Accepted |
+| [0012](0012-static-html-timeline-pagination.md) | Static HTML Timeline Pagination | Accepted |
 
 ## Creating a New ADR
 
