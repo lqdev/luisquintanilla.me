@@ -157,6 +157,8 @@ tileEvents.tileerror();
 assert.match(result.status.textContent, /tiles could not be loaded/);
 tileEvents.tileload();
 assert.match(result.status.textContent, /tiles loaded/);
+tileEvents.tileerror();
+assert.match(result.status.textContent, /tiles could not be loaded/);
 
 const emptyResult = runMap([{ id: 'invalid', lat: 91, lon: 181 }], leaflet);
 assert.equal(emptyResult.mapContainer.innerHTML, 'fallback');

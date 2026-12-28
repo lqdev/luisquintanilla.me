@@ -89,10 +89,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 setStatus('Map tiles loaded. Select a marker to see place details.');
             });
             tileLayer.on('tileerror', () => {
-                if (tileStatus !== 'loaded') {
-                    tileStatus = 'failed';
-                    setStatus('Map tiles could not be loaded. Use the recommendations below.');
-                }
+                tileStatus = 'failed';
+                setStatus('Map tiles could not be loaded. Use the recommendations below.');
             });
             tileLayer.addTo(map);
 
