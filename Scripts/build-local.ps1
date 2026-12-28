@@ -28,6 +28,7 @@ function Write-NativeOutput($output) {
 }
 
 function Invoke-Restore([bool] $ignoreFailedSources) {
+    $PSNativeCommandUseErrorActionPreference = $false
     $arguments = @(
         'restore',
         $projectPath,
@@ -80,9 +81,9 @@ try {
         $localVersions = Get-ResolvedPackageVersions $localLockPath
         $versionChanges = @(
             foreach ($package in @($committedVersions.Keys) + @($localVersions.Keys) | Sort-Object -Unique) {
-                if (!$committedVersions.ContainsKey($package)
-                    || !$localVersions.ContainsKey($package)
-                    || $committedVersions[$package] -ne $localVersions[$package]) {
+                if (!$committedVersions.ContainsKey($package) -or
+                    !$localVersions.ContainsKey($package) -or
+                    $committedVersions[$package] -ne $localVersions[$package]) {
                     $package
                 }
             }
