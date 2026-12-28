@@ -33,5 +33,10 @@
     "url": "https://www.thepodosphere.com/blog/podcasting-pioneers",
     "title": "Podcasting Pioneers: The 97 Independents Who Built It",
     "dateAdded": "2026-12-25T17:04:58Z"
+  },
+  {
+    "url": "https://alexwlchan.net/2026/static-git/",
+    "title": "Publishing Git repos with a static site generator",
+    "dateAdded": "2026-12-28T02:46:15Z"
   }
 ]
