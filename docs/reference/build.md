@@ -50,6 +50,12 @@ Check that the package versions in your copy match the committed file, and don't
 [lock hash drift pattern](../../_src/resources/ai-memex/pattern-nuget-lock-hash-drift.md) explains
 why the hashes differ.
 
+On Windows, `Scripts/build-local.ps1` restores to a temporary lock copy, checks that the resolved
+package versions match the committed lock file, builds, and generates the site in strict mode. It
+selects the installed SDK from the temporary directory without changing `global.json` or proxy
+settings. If a network error blocks restore, it retries with failed sources ignored and reports
+packages missing from the local cache separately.
+
 ## What CI checks
 
 `.github/workflows/validate-site-upgrade.yml` runs on pull requests, except ones that only change
