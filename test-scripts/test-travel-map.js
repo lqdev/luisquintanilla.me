@@ -153,12 +153,18 @@ assert.equal(popups[0].options.maxHeight, 240);
 assert.equal(result.mapContainer.innerHTML, '');
 assert.match(result.status.textContent, /Map loaded/);
 
-tileEvents.tileerror();
+const failedTile = {};
+const otherTile = {};
+tileEvents.tileerror({ tile: failedTile });
 assert.match(result.status.textContent, /tiles could not be loaded/);
-tileEvents.tileload();
+tileEvents.tileload({ tile: otherTile });
+assert.match(result.status.textContent, /tiles could not be loaded/);
+tileEvents.tileload({ tile: failedTile });
 assert.match(result.status.textContent, /tiles loaded/);
-tileEvents.tileerror();
+tileEvents.tileerror({ tile: failedTile });
 assert.match(result.status.textContent, /tiles could not be loaded/);
+tileEvents.tileunload({ tile: failedTile });
+assert.match(result.status.textContent, /tiles loaded/);
 
 const emptyResult = runMap([{ id: 'invalid', lat: 91, lon: 181 }], leaflet);
 assert.equal(emptyResult.mapContainer.innerHTML, 'fallback');

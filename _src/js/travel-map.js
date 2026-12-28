@@ -83,14 +83,29 @@ document.addEventListener('DOMContentLoaded', function() {
                     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 }
             );
-            let tileStatus = 'loading';
-            tileLayer.on('tileload', () => {
-                tileStatus = 'loaded';
-                setStatus('Map tiles loaded. Select a marker to see place details.');
+            let hasLoadedTile = false;
+            const failedTiles = new Set();
+            const updateTileStatus = () => {
+                if (failedTiles.size > 0) {
+                    setStatus('Map tiles could not be loaded. Use the recommendations below.');
+                } else if (hasLoadedTile) {
+                    setStatus('Map tiles loaded. Select a marker to see place details.');
+                } else {
+                    setStatus('Map loaded. Map tiles are loading; select a marker for place details.');
+                }
+            };
+            tileLayer.on('tileload', event => {
+                hasLoadedTile = true;
+                failedTiles.delete(event.tile);
+                updateTileStatus();
             });
-            tileLayer.on('tileerror', () => {
-                tileStatus = 'failed';
-                setStatus('Map tiles could not be loaded. Use the recommendations below.');
+            tileLayer.on('tileerror', event => {
+                failedTiles.add(event.tile);
+                updateTileStatus();
+            });
+            tileLayer.on('tileunload', event => {
+                failedTiles.delete(event.tile);
+                updateTileStatus();
             });
             tileLayer.addTo(map);
 
@@ -112,7 +127,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 map.setView(markerCoordinates[0], 14);
             }
 
-            if (tileStatus === 'loading') {
+            if (failedTiles.size === 0 && !hasLoadedTile) {
                 setStatus('Map loaded. Map tiles are loading; select a marker for place details.');
             }
         } catch (error) {
