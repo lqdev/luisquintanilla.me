@@ -52,10 +52,10 @@ why the hashes differ.
 
 ## What CI checks
 
-`.github/workflows/validate-site-upgrade.yml` runs on pull requests, except ones that only change
-`_src/` or `projects/archive/`. Its site job restores with `--locked-mode`, builds, generates with
-`--strict`, fails if `_public/` has 15,000 files or more, and then runs these scripts from
-`test-scripts/`:
+`.github/workflows/validate-site-upgrade.yml` runs on pull requests unless they only change files
+under `projects/archive/` or under `_src/` outside `_src/css/` and `_src/js/`. Its site job restores
+with `--locked-mode`, builds, generates with `--strict`, fails if `_public/` has 15,000 files or
+more, and then runs these scripts from `test-scripts/`:
 
 - `test-rss-generated-output.fsx`
 - `test-rss-correctness.fsx`
@@ -69,11 +69,13 @@ why the hashes differ.
 - `test-text-only-assets.fsx`
 - `test-qr-styled.fsx`
 - `test-browse-excerpts.fsx`
+- `test-scripts/test-travel-guide-rendering.fsx`
 - `test-timeline-data.fsx`
 - `test-redesign-site.fsx`
 - `test-content-details.fsx`
 - `test-docs-integrity.fsx`
 - `test-follow-choice.js` and `test-follow-processing.js`, run with Node
+- `test-scripts/test-travel-map.js`, run with Node
 
 Its api job runs `npm ci`, `npm audit`, and `npm test` in `api/`.
 

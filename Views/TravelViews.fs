@@ -49,7 +49,11 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
     let placeCards = 
         div [ _class "travel-places" ] [
             for place in travelData.Places do
-                article [ _class "travel-place-card card mb-4" ] [
+                article [
+                    _id place.Id
+                    _class "travel-place-card card mb-4"
+                    attr "tabindex" "-1"
+                ] [
                     div [ _class "card-body" ] [
                         // Place header with category icon
                         div [ _class "place-header d-flex align-items-center mb-3" ] [
@@ -166,6 +170,8 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
             div [ 
                 _id "travel-map"
                 _class "leaflet-map-container"
+                attr "role" "region"
+                attr "aria-label" "Map of recommended places"
                 attr "data-gpx-url" $"{collection.Id}.gpx"
                 attr "data-places" (System.Text.Json.JsonSerializer.Serialize(travelData.Places))
             ] [
@@ -179,6 +185,14 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
                         small [] [ Text "Use GPX download or coordinate links below" ]
                     ]
                 ]
+            ]
+            p [
+                _id "travel-map-status"
+                _class "travel-map-status"
+                attr "role" "status"
+                attr "aria-live" "polite"
+            ] [
+                Text "The interactive map is loading. If it does not appear, use the recommendations below."
             ]
         ]
         

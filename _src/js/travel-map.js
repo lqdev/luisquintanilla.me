@@ -1,162 +1,240 @@
-// Travel Map Initialization Script
-// Uses real Leaflet.js library for interactive maps
+'use strict';
 
 document.addEventListener('DOMContentLoaded', function() {
     const mapContainer = document.getElementById('travel-map');
-    
     if (!mapContainer) {
-        return; // No map container
+        return;
     }
 
-    // Load Leaflet CSS and JS if not already loaded
+    const status = document.getElementById('travel-map-status');
+    const setStatus = message => {
+        if (status) {
+            status.textContent = message;
+        }
+    };
+
     if (!window.L) {
-        // Load Leaflet CSS
         const linkElement = document.createElement('link');
         linkElement.rel = 'stylesheet';
         linkElement.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
         document.head.appendChild(linkElement);
-        
-        // Load Leaflet JS
+
         const scriptElement = document.createElement('script');
         scriptElement.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-        scriptElement.onload = () => {
-            console.log('Leaflet loaded, initializing map...');
-            initializeMap();
+        scriptElement.onload = initializeMap;
+        scriptElement.onerror = () => {
+            setStatus('The map library could not be loaded. Use the recommendations below.');
         };
         document.head.appendChild(scriptElement);
     } else {
-        // Leaflet already loaded
         initializeMap();
     }
 
     function initializeMap() {
+        const leaflet = window.L;
+        if (!leaflet) {
+            setStatus('The map library could not be loaded. Use the recommendations below.');
+            return;
+        }
+
+        let places;
         try {
-            // Get places data from the container's data attribute
-            const placesData = mapContainer.getAttribute('data-places');
-            if (!placesData) {
-                showMapError('No location data found');
-                return;
+            places = JSON.parse(mapContainer.getAttribute('data-places') || '[]');
+        } catch (error) {
+            console.error('Travel map data is invalid:', error);
+            setStatus('Place data could not be read. Use the recommendations below.');
+            return;
+        }
+
+        if (!Array.isArray(places) || places.length === 0) {
+            setStatus('No places are available to map. Use the recommendations below.');
+            return;
+        }
+
+        const validPlaces = places.flatMap(place => {
+            if (!place || typeof place !== 'object') {
+                return [];
             }
 
-            const places = JSON.parse(placesData);
-            if (!places || places.length === 0) {
-                showMapError('No places to display');
-                return;
+            const lat = coordinate(place.lat);
+            const lon = coordinate(place.lon);
+            if (lat === null || lat < -90 || lat > 90
+                || lon === null || lon < -180 || lon > 180) {
+                return [];
             }
 
-            // Clear any fallback content
+            return [{ ...place, lat, lon }];
+        });
+
+        if (validPlaces.length === 0) {
+            setStatus('No places have valid coordinates. Use the recommendations below.');
+            return;
+        }
+
+        try {
             mapContainer.innerHTML = '';
-
-            // Create real Leaflet map
-            const map = L.map('travel-map').setView([41.8781, -87.6298], 12);
-
-            // Add OpenStreetMap tiles
-            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            }).addTo(map);
-
-            // Calculate bounds for all places
-            const bounds = [];
-            const markers = [];
-
-            places.forEach(place => {
-                const lat = parseFloat(place.lat);
-                const lng = parseFloat(place.lon);
-
-                if (isNaN(lat) || isNaN(lng)) {
-                    console.warn('Invalid coordinates for place:', place.name);
-                    return;
+            const map = leaflet.map(mapContainer)
+                .setView([validPlaces[0].lat, validPlaces[0].lon], 13);
+            const tileLayer = leaflet.tileLayer(
+                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                {
+                    maxZoom: 19,
+                    referrerPolicy: 'strict-origin-when-cross-origin',
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                 }
+            );
+            let tileStatus = 'loading';
+            tileLayer.on('tileload', () => {
+                tileStatus = 'loaded';
+                setStatus('Map tiles loaded. Select a marker to see place details.');
+            });
+            tileLayer.on('tileerror', () => {
+                if (tileStatus !== 'loaded') {
+                    tileStatus = 'failed';
+                    setStatus('Map tiles could not be loaded. Use the recommendations below.');
+                }
+            });
+            tileLayer.addTo(map);
 
-                bounds.push([lat, lng]);
-
-                // Create popup content
-                const popupContent = createPopupContent(place);
-
-                // Create marker with proper Leaflet API
-                const marker = L.marker([lat, lng]).addTo(map);
-                marker.bindPopup(popupContent);
-                
-                markers.push(marker);
+            const markerCoordinates = [];
+            validPlaces.forEach(place => {
+                const marker = leaflet.marker([place.lat, place.lon]).addTo(map);
+                marker.bindPopup(createPopupContent(place), {
+                    closeButton: true,
+                    maxWidth: 280,
+                    maxHeight: 240,
+                    autoPanPadding: [16, 16]
+                });
+                markerCoordinates.push([place.lat, place.lon]);
             });
 
-            // Fit map to show all markers
-            if (bounds.length > 0) {
-                map.fitBounds(bounds, { padding: [20, 20] });
+            if (markerCoordinates.length > 1) {
+                map.fitBounds(markerCoordinates, { padding: [20, 20], maxZoom: 16 });
+            } else {
+                map.setView(markerCoordinates[0], 14);
             }
 
-            console.log(`Initialized travel map with ${markers.length} places using real Leaflet`);
-
+            if (tileStatus === 'loading') {
+                setStatus('Map loaded. Map tiles are loading; select a marker for place details.');
+            }
         } catch (error) {
             console.error('Error initializing travel map:', error);
-            showMapError('Error loading map');
+            setStatus('The interactive map could not be initialized. Use the recommendations below.');
         }
     }
 
     function createPopupContent(place) {
-        // Create consistent popup HTML that matches the card design
-        let content = `<h5>${escapeHtml(place.name)}</h5>`;
-        
-        if (place.category) {
-            content += `<p class="small text-muted">${escapeHtml(place.category)}</p>`;
+        const content = [
+            '<div class="travel-map-popup">',
+            `<h3>${escapeHtml(boundedText(place.name, 100) || 'Unnamed place')}</h3>`
+        ];
+
+        const category = boundedText(place.category, 48);
+        const description = boundedText(place.description, 180);
+        const personalNote = boundedText(place.personalNote, 140);
+        if (category) {
+            content.push(`<p class="travel-map-category">${escapeHtml(category)}</p>`);
         }
-        
-        if (place.description) {
-            content += `<p>${escapeHtml(place.description)}</p>`;
+        if (description) {
+            content.push(`<p>${escapeHtml(description)}</p>`);
         }
-        
-        if (place.personalNote) {
-            content += `
-                <div class="alert alert-info" style="margin: 0.5rem 0; padding: 0.5rem; border-radius: 0.25rem; background-color: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460;">
-                    <strong>💡 Personal tip:</strong> ${escapeHtml(place.personalNote)}
-                </div>
-            `;
+        if (personalNote) {
+            content.push(`<p class="travel-map-tip"><strong>Personal tip:</strong> ${escapeHtml(personalNote)}</p>`);
         }
-        
-        // Add practical info if available
-        if (place.practicalInfo) {
-            const info = place.practicalInfo;
+
+        const info = place.practicalInfo;
+        if (info && typeof info === 'object') {
             const details = [];
-            
-            if (info.price) details.push(`💰 ${escapeHtml(info.price)}`);
-            if (info.hours) details.push(`🕒 ${escapeHtml(info.hours)}`);
-            if (info.phone) details.push(`📞 <a href="tel:${escapeHtml(info.phone)}">${escapeHtml(info.phone)}</a>`);
-            if (info.website) details.push(`🌐 <a href="${escapeHtml(info.website)}" target="_blank">Website</a>`);
-            
+            const price = boundedText(info.price, 56);
+            const hours = boundedText(info.hours, 72);
+            const phone = safePhoneNumber(info.phone);
+            const website = safeHttpUrl(info.website);
+            if (price) {
+                details.push(`<span>${escapeHtml(price)}</span>`);
+            }
+            if (hours) {
+                details.push(`<span>${escapeHtml(hours)}</span>`);
+            }
+            if (phone) {
+                details.push(`<a href="tel:${escapeHtml(phone)}">${escapeHtml(phone)}</a>`);
+            }
+            if (website) {
+                details.push(`<a href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer">Website</a>`);
+            }
             if (details.length > 0) {
-                content += `<div class="mt-2">${details.map(d => `<span class="badge bg-secondary me-2">${d}</span>`).join('')}</div>`;
+                content.push(`<p class="travel-map-practical">${details.join(' · ')}</p>`);
             }
         }
-        
-        // Add coordinate links
-        content += `
-            <div class="mt-2">
-                <a href="geo:${place.lat},${place.lon}" class="btn btn-sm btn-primary me-1 d-none-desktop">📱 Open in App</a>
-                <a href="https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lon}&zoom=18" target="_blank" class="btn btn-sm btn-outline-secondary">🗺️ Map</a>
-            </div>
-        `;
-        
-        return content;
-    }
 
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-
-    function showMapError(message) {
-        if (mapContainer) {
-            mapContainer.innerHTML = `
-                <div class="text-center text-muted d-flex align-items-center justify-content-center h-100">
-                    <div>
-                        <i class="bi bi-exclamation-triangle display-4 mb-2 text-warning"></i><br>
-                        ${escapeHtml(message)}<br>
-                        <small>Please try refreshing the page</small>
-                    </div>
-                </div>
-            `;
+        const placeId = typeof place.id === 'string' ? place.id.trim() : '';
+        if (placeId) {
+            content.push(
+                `<p><a class="travel-map-place-link" href="#${escapeHtml(encodeURIComponent(placeId))}">View recommendation details</a></p>`
+            );
         }
+
+        const mapUrl = new URL('https://www.openstreetmap.org/');
+        mapUrl.searchParams.set('mlat', String(place.lat));
+        mapUrl.searchParams.set('mlon', String(place.lon));
+        mapUrl.searchParams.set('zoom', '18');
+        content.push(
+            `<p><a href="${escapeHtml(mapUrl.href)}" target="_blank" rel="noopener noreferrer">Open in OpenStreetMap</a></p>`,
+            '</div>'
+        );
+        return content.join('');
+    }
+
+    function boundedText(value, maxLength) {
+        if (typeof value !== 'string') {
+            return '';
+        }
+        const text = value.replace(/\s+/g, ' ').trim();
+        return text.length <= maxLength
+            ? text
+            : `${text.slice(0, maxLength - 1).trimEnd()}…`;
+    }
+
+    function coordinate(value) {
+        if (typeof value === 'number') {
+            return Number.isFinite(value) ? value : null;
+        }
+        if (typeof value === 'string' && value.trim() !== '') {
+            const parsed = Number(value);
+            return Number.isFinite(parsed) ? parsed : null;
+        }
+        return null;
+    }
+
+    function safeHttpUrl(value) {
+        if (typeof value !== 'string' || value.length > 2048) {
+            return null;
+        }
+        try {
+            const url = new URL(value);
+            return (url.protocol === 'http:' || url.protocol === 'https:')
+                && !url.username
+                && !url.password
+                ? url.href
+                : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function safePhoneNumber(value) {
+        if (typeof value !== 'string' || !/^\+?[0-9(). -]{3,30}$/.test(value.trim())) {
+            return null;
+        }
+        return value.trim().replace(/[(). -]/g, '');
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        })[character]);
     }
 });
