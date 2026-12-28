@@ -376,6 +376,56 @@
   background: color-mix(in srgb, var(--accent-color) 5%, var(--card-background));
 }
 
+.travel-map-status {
+  margin: var(--spacing-sm) 0 var(--spacing-lg);
+  color: var(--muted);
+}
+
+.travel-collection-page .leaflet-popup-content-wrapper,
+.travel-collection-page .leaflet-popup-tip {
+  color: var(--text-color);
+  background: var(--card-background);
+}
+
+.travel-collection-page .leaflet-popup-content {
+  width: min(17rem, calc(100vw - 5rem));
+  max-height: min(15rem, 55vh);
+  overflow: auto;
+  color: var(--text-color);
+  font: inherit;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.travel-collection-page .leaflet-popup-content h3 {
+  margin: 0 1.5rem var(--spacing-xs) 0;
+  color: var(--text-color);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.travel-collection-page .leaflet-popup-content p {
+  margin: var(--spacing-xs) 0;
+}
+
+.travel-collection-page .leaflet-popup-content .travel-map-category {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.travel-collection-page .leaflet-popup-content .travel-map-tip {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-inline-start: 0.2rem solid var(--accent-color);
+  background: color-mix(in srgb, var(--accent-color) 8%, var(--card-background));
+}
+
+.travel-collection-page .leaflet-popup-content a,
+.travel-collection-page .leaflet-container a.leaflet-popup-close-button {
+  color: var(--text-color);
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
 .travel-map-fallback {
   display: flex;
   min-height: 100%;

@@ -2,9 +2,12 @@ name: Validate site and API
 
 on:
   pull_request:
-    paths-ignore:
-      - '_src/**'
-      - 'projects/archive/**'
+    paths:
+      - '**'
+      - '!_src/**'
+      - '_src/css/**'
+      - '_src/js/**'
+      - '!projects/archive/**'
   workflow_dispatch:
 
 permissions:
@@ -51,6 +54,7 @@ jobs:
             test-text-only-assets \
             test-qr-styled \
             test-browse-excerpts \
+            test-travel-guide-rendering \
             test-timeline-data \
             test-redesign-site \
             test-content-details \
@@ -59,6 +63,7 @@ jobs:
           done
           node test-scripts/test-follow-choice.js
           node test-scripts/test-follow-processing.js
+          node test-scripts/test-travel-map.js
 
   api:
     runs-on: ubuntu-latest
