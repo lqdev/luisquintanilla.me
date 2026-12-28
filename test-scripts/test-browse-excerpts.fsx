@@ -137,6 +137,24 @@ let originalItem : UnifiedFeedItem =
       SourceMarkdown = Some originalSource }
 
 let projected = BrowseProjection.project originalItem false
+check "a complete short post does not receive a continuation" (
+    projected.Continuation.IsNone)
+
+let longPostSource =
+    sentenceOf 40 "postfirst"
+    + " "
+    + sentenceOf 40 "postsecond"
+let longPost =
+    BrowseProjection.project
+        { originalItem with
+            Content = longPostSource
+            SourceMarkdown = Some longPostSource }
+        false
+check "a post with additional authored prose receives a continuation" (
+    longPost.Continuation.IsSome
+    && longPost.Excerpt.Contains("postfirst")
+    && not (longPost.Excerpt.Contains("postsecond")))
+
 let quotedResponseSource =
     "> A thoughtful quote begins here.\n\n> Another observation follows.\n\n> A final note closes the thought.\n\nMy response adds context after the quote."
 let quotedResponse =
@@ -170,6 +188,9 @@ check "response excerpt retains blockquotes and the author's context in order" (
         |> Option.exists (List.exists (function PreviewQuote _ -> true | _ -> false)))
     && Regex.Matches(quotedResponse.Excerpt, @"\S+").Count <= 120
     && StringInfo(quotedResponse.Excerpt).LengthInTextElements <= 800)
+
+check "a complete short response has no continuation" (
+    quotedResponse.Continuation.IsNone)
 
 let oversizedQuote =
     let quote =
@@ -232,6 +253,23 @@ let reviewModel =
                   CoverUrl = Some "https://images.example.test/shelter.jpg"
                   Author = Some "Reviewer" } }
 let reviewHtml = BrowseViews.renderCardHtml reviewModel
+let completeReview =
+    BrowseProjection.project
+        { originalItem with
+            ContentType = ContentTypes.Reviews
+            Content = "A complete review summary."
+            SourceMarkdown = Some "A complete review summary." }
+        false
+let reviewWithAdditionalProse =
+    BrowseProjection.project
+        { originalItem with
+            ContentType = ContentTypes.Reviews
+            Content = longPostSource
+            SourceMarkdown = Some longPostSource }
+        false
+check "review continuation appears only when the review has additional prose" (
+    completeReview.Continuation.IsNone
+    && reviewWithAdditionalProse.Continuation = Some ReadFullReview)
 
 check "review cover, title, rating and excerpt share the metadata layout" (
     let imageIndex = reviewHtml.IndexOf("browse-review-cover", StringComparison.Ordinal)
@@ -291,6 +329,51 @@ check "authored YouTube thumbnail is upgraded and kept on its target link" (
     && not (youtubeHtml.Contains("&amp;amp;"))
     && not (youtubeHtml.Contains("<video")))
 
+check "a complete thumbnail-only response has no continuation" (
+    youtubeProjected.Continuation.IsNone
+    && not (youtubeHtml.Contains("browse-continuation")))
+
+let youtubeBookmark =
+    BrowseProjection.project
+        { youtubeItem with
+            ContentType = ContentTypes.Bookmarks
+            ResponseType = Some ContentTypes.Bookmark }
+        false
+check "a complete thumbnail-only bookmark has no continuation" (
+    youtubeBookmark.YouTubeThumbnail.IsSome
+    && youtubeBookmark.Continuation.IsNone)
+
+let completeYoutubeProse =
+    BrowseProjection.project
+        { youtubeItem with
+            SourceMarkdown =
+                Some(youtubeMarkdown + "\nThe author adds two complete paragraphs.\n\nA second thought follows.")
+            Content =
+                youtubeMarkdown + "\nThe author adds two complete paragraphs.\n\nA second thought follows." }
+        false
+let completeYoutubeProseHtml = BrowseViews.renderCardHtml completeYoutubeProse
+check "a valid thumbnail does not hide complete authored paragraphs" (
+    completeYoutubeProse.Excerpt.Contains("The author adds two complete paragraphs.")
+    && completeYoutubeProse.Excerpt.Contains("A second thought follows.")
+    && completeYoutubeProse.Continuation.IsNone
+    && not (completeYoutubeProseHtml.Contains("browse-continuation")))
+
+let longYoutubeProse =
+    [ 1 .. 130 ]
+    |> List.map (fun index -> sprintf "authored%d" index)
+    |> String.concat " "
+let youtubeWithLongProse =
+    BrowseProjection.project
+        { youtubeItem with
+            SourceMarkdown = Some(youtubeMarkdown + "\n" + longYoutubeProse)
+            Content = youtubeMarkdown + "\n" + longYoutubeProse }
+        false
+let youtubeWithLongProseHtml = BrowseViews.renderCardHtml youtubeWithLongProse
+check "a valid thumbnail does not suppress continuation for truncated authored prose" (
+    youtubeWithLongProse.Excerpt.Contains("authored1")
+    && youtubeWithLongProse.Continuation.IsSome
+    && youtubeWithLongProseHtml.Contains("browse-continuation"))
+
 check "bare YouTube target remains a link without a generated preview" (
     let bare =
         { youtubeItem with
@@ -312,9 +395,10 @@ check "thumbnail is rejected when its video id does not match" (
             youtubeThumbnail,
             "https://img.youtube.com/vi/AAAAAAAAAAA/0.jpg"
         )
-    (BrowseProjection.project { youtubeItem with SourceMarkdown = Some mismatched } false)
-        .YouTubeThumbnail
-        .IsNone)
+    let projectedMismatch =
+        BrowseProjection.project { youtubeItem with SourceMarkdown = Some mismatched } false
+    projectedMismatch.YouTubeThumbnail.IsNone
+    && projectedMismatch.Continuation.IsSome)
 
 check "thumbnail is rejected from an untrusted image host" (
     let untrusted =
@@ -322,9 +406,10 @@ check "thumbnail is rejected from an untrusted image host" (
             youtubeThumbnail,
             "https://evil.example/vi/MYyyhAhHgT8/0.jpg"
         )
-    (BrowseProjection.project { youtubeItem with SourceMarkdown = Some untrusted } false)
-        .YouTubeThumbnail
-        .IsNone)
+    let projectedUntrusted =
+        BrowseProjection.project { youtubeItem with SourceMarkdown = Some untrusted } false
+    projectedUntrusted.YouTubeThumbnail.IsNone
+    && projectedUntrusted.Continuation.IsSome)
 
 check "playlist and duplicate video-id targets never receive thumbnails" (
     let playlist =
@@ -377,7 +462,8 @@ let videoHtml = BrowseViews.renderCardHtml videoProjected
 
 check "video feed summary uses the authored prose rather than its filename caption" (
     videoProjected.Excerpt = "I'd been wanting to create this video for a long time."
-    && videoProjected.ExcerptOrigin = BrowseExcerptOrigin.OpeningProse)
+    && videoProjected.ExcerptOrigin = BrowseExcerptOrigin.OpeningProse
+    && videoProjected.Continuation.IsNone)
 
 let noteItem =
     { originalItem with

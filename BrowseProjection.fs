@@ -897,7 +897,7 @@ let private thumbnailUrlForVideo (videoId: string) (value: string) =
         | _ -> None
     | _ -> None
 
-let private authoredYouTubeThumbnail
+let private authoredYouTubeThumbnailAndPreviewSource
     (targetUrl: string option)
     (sourceMarkdown: string option)
     (isResponse: bool)
@@ -907,7 +907,8 @@ let private authoredYouTubeThumbnail
         match videoIdFromTargetUrl target with
         | None -> None
         | Some videoId ->
-            let document = ASTParsing.parseMarkdownAst (ASTParsing.stripFrontMatter source)
+            let body = ASTParsing.stripFrontMatter source
+            let document = ASTParsing.parseMarkdownAst body
             let links : seq<LinkInline> =
                 Markdig.Syntax.MarkdownObjectExtensions.Descendants<LinkInline>(
                     document :> MarkdownObject
@@ -922,6 +923,15 @@ let private authoredYouTubeThumbnail
                         match videoIdFromTargetUrl targetLink.Url with
                         | Some linkedVideoId when linkedVideoId = videoId ->
                             thumbnailUrlForVideo videoId imageLink.Url
+                            |> Option.bind (fun thumbnailUrl ->
+                                let start = targetLink.Span.Start
+                                let endExclusive = targetLink.Span.End + 1
+                                if start >= 0
+                                   && endExclusive > start
+                                   && endExclusive <= body.Length then
+                                    Some(thumbnailUrl, body.Remove(start, endExclusive - start))
+                                else
+                                    None)
                         | _ -> None
                     | _ -> None)
     | _ -> None
@@ -935,7 +945,16 @@ let private displayDate (value: string) =
     | false, _ -> value
 
 let project (item: UnifiedFeedItem) (isPinned: bool) =
-    let source = item.SourceMarkdown |> Option.defaultValue item.Content
+    let contentSource = item.SourceMarkdown |> Option.defaultValue item.Content
+    let youTubeThumbnail, source =
+        match
+            authoredYouTubeThumbnailAndPreviewSource
+                item.TargetUrl
+                item.SourceMarkdown
+                (item.ResponseType.IsSome || item.ContentType = ContentTypes.Bookmarks)
+        with
+        | Some(thumbnail, previewSource) -> Some thumbnail, previewSource
+        | None -> None, contentSource
     let excerptDescription =
         match item.ContentType, item.MediaData, item.AuthoredDescription with
         | contentType, Some media, Some description
@@ -991,11 +1010,6 @@ let project (item: UnifiedFeedItem) (isPinned: bool) =
               ObjectType = value.ObjectType
               AltText = value.AltText
               Caption = value.Caption })
-    let youTubeThumbnail =
-        authoredYouTubeThumbnail
-            item.TargetUrl
-            item.SourceMarkdown
-            (item.ResponseType.IsSome || item.ContentType = ContentTypes.Bookmarks)
 
     { Title = item.Title
       ContentType = item.ContentType
