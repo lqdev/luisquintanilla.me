@@ -343,6 +343,30 @@ check "a complete thumbnail-only bookmark has no continuation" (
     youtubeBookmark.YouTubeThumbnail.IsSome
     && youtubeBookmark.Continuation.IsNone)
 
+let youtubeMarkdownWithAuthoredLinkText =
+    sprintf
+        """---
+targeturl: "%s"
+---
+
+[My explanation. ![Metro](%s)](%s "Metro")
+"""
+        youtubeTarget
+        youtubeThumbnail
+        youtubeTarget
+let youtubeWithAuthoredLinkText =
+    BrowseProjection.project
+        { youtubeItem with
+            SourceMarkdown = Some youtubeMarkdownWithAuthoredLinkText
+            Content = youtubeMarkdownWithAuthoredLinkText }
+        false
+let youtubeWithAuthoredLinkTextHtml = BrowseViews.renderCardHtml youtubeWithAuthoredLinkText
+check "mixed text and thumbnail links retain authored text and continuation" (
+    youtubeWithAuthoredLinkText.YouTubeThumbnail.IsSome
+    && youtubeWithAuthoredLinkText.Excerpt.Contains("My explanation.")
+    && youtubeWithAuthoredLinkText.Continuation.IsSome
+    && youtubeWithAuthoredLinkTextHtml.Contains("browse-continuation"))
+
 let completeYoutubeProse =
     BrowseProjection.project
         { youtubeItem with

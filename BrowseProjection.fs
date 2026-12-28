@@ -924,12 +924,36 @@ let private authoredYouTubeThumbnailAndPreviewSource
                         | Some linkedVideoId when linkedVideoId = videoId ->
                             thumbnailUrlForVideo videoId imageLink.Url
                             |> Option.bind (fun thumbnailUrl ->
+                                let imageIsOnlyLinkContent =
+                                    Object.ReferenceEquals(targetLink.FirstChild, imageLink)
+                                    && isNull imageLink.NextSibling
+                                let hasAuthoredLinkText =
+                                    targetLink
+                                    |> Seq.cast<Inline>
+                                    |> Seq.map inlineText
+                                    |> String.concat ""
+                                    |> normalizeWhitespace
+                                    |> String.IsNullOrWhiteSpace
+                                    |> not
+                                let imageStart = imageLink.Span.Start
+                                let imageEndExclusive = imageLink.Span.End + 1
                                 let start = targetLink.Span.Start
                                 let endExclusive = targetLink.Span.End + 1
-                                if start >= 0
-                                   && endExclusive > start
-                                   && endExclusive <= body.Length then
-                                    Some(thumbnailUrl, body.Remove(start, endExclusive - start))
+                                if not imageIsOnlyLinkContent then
+                                    if imageStart >= 0
+                                       && imageEndExclusive > imageStart
+                                       && imageEndExclusive <= body.Length then
+                                        Some(
+                                            thumbnailUrl,
+                                            body.Remove(imageStart, imageEndExclusive - imageStart),
+                                            hasAuthoredLinkText
+                                        )
+                                    else
+                                        Some(thumbnailUrl, body, hasAuthoredLinkText)
+                                elif start >= 0
+                                     && endExclusive > start
+                                     && endExclusive <= body.Length then
+                                    Some(thumbnailUrl, body.Remove(start, endExclusive - start), false)
                                 else
                                     None)
                         | _ -> None
@@ -946,15 +970,16 @@ let private displayDate (value: string) =
 
 let project (item: UnifiedFeedItem) (isPinned: bool) =
     let contentSource = item.SourceMarkdown |> Option.defaultValue item.Content
-    let youTubeThumbnail, source =
+    let youTubeThumbnail, source, thumbnailContinuation =
         match
             authoredYouTubeThumbnailAndPreviewSource
                 item.TargetUrl
                 item.SourceMarkdown
                 (item.ResponseType.IsSome || item.ContentType = ContentTypes.Bookmarks)
         with
-        | Some(thumbnail, previewSource) -> Some thumbnail, previewSource
-        | None -> None, contentSource
+        | Some(thumbnail, previewSource, preserveContinuation) ->
+            Some thumbnail, previewSource, preserveContinuation
+        | None -> None, contentSource, false
     let excerptDescription =
         match item.ContentType, item.MediaData, item.AuthoredDescription with
         | contentType, Some media, Some description
@@ -1026,7 +1051,7 @@ let project (item: UnifiedFeedItem) (isPinned: bool) =
       Excerpt = excerptText
       ExcerptOrigin = origin
       PreviewBlocks = previewBlocks
-      Continuation = continuationFor item hasMore
+      Continuation = continuationFor item (hasMore || thumbnailContinuation)
       Tags = if isNull item.Tags then [||] else item.Tags
       IsPinned = isPinned
       ResponseType = item.ResponseType
