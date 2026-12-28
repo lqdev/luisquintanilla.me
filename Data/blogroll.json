@@ -173,5 +173,12 @@
         "HtmlUrl": "https://huggingface.co/",
         "XmlUrl": "https://huggingface.co/blog/feed.xml",
         "Added": "2026-12-16"
+    },
+    {
+        "Title": "JustintheStacks",
+        "Type": "rss",
+        "HtmlUrl": "https://www.justinthestacks.com/",
+        "XmlUrl": "https://www.justinthestacks.com/feed/",
+        "Added": "2026-12-27"
     }
 ]
