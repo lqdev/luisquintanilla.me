@@ -489,6 +489,7 @@ let readLaterView (links: ReadLaterLink array) =
     div [ _class "d-grid gap-3 content-index content-index--read-later collection-index-page read-later-page" ] [
         h2[] [Text "Read Later"]
         p [] [Text "Links saved for later reading, displayed chronologically"]
+        p [] [a [ _href "/resources/read-later/index.rss"; _type "application/rss+xml" ] [Text "Subscribe to the Read Later RSS feed"]]
         ul [ _class "content-index__list specialized-list" ] [
             // Display in chronological order (oldest first)
             for link in links do

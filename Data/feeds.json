@@ -40,5 +40,11 @@
         "Type": "rss",
         "HtmlUrl": "https://lqdev.me/youtube",
         "XmlUrl": "https://lqdev.me/youtube.rss"
+    },
+    {
+        "Title": "Read Later",
+        "Type": "rss",
+        "HtmlUrl": "https://lqdev.me/resources/read-later/",
+        "XmlUrl": "https://lqdev.me/resources/read-later/index.rss"
     }
 ]
