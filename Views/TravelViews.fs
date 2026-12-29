@@ -17,11 +17,11 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
             div [ _class "download-options" ] [
                 div [ _class "download-buttons" ] [
                     a [ _href $"{collection.Id}.gpx"; _class "btn btn-primary"; _download $"{collection.Id}.gpx" ] [
-                        i [ _class "bi bi-download me-1" ] []
+                        Icons.renderWithClass Icons.Icon.Download "me-1"
                         Text "Download GPX"
                     ]
                     a [ _href $"{collection.Id}-garmin.gpx"; _class "btn btn-primary"; _download $"{collection.Id}-garmin.gpx" ] [
-                        i [ _class "bi bi-smartwatch me-1" ] []
+                        Icons.renderWithClass Icons.Icon.Watch "me-1"
                         Text "Download for Garmin"
                     ]
                 ]
@@ -72,7 +72,7 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
                         // GPS coordinates with clickable links
                         div [ _class "coordinates mb-3" ] [
                             span [ _class "coord-display text-primary" ] [
-                                i [ _class "bi bi-geo-alt me-1" ] []
+                                Icons.renderWithClass Icons.Icon.Location "me-1"
                                 Text $"%.6f{place.Latitude}, %.6f{place.Longitude}"
                             ]
                             
@@ -97,7 +97,7 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
                         | Some note when not (String.IsNullOrWhiteSpace(note)) ->
                             div [ _class "personal-note mt-3 p-3 bg-light rounded" ] [
                                 div [ _class "personal-note-header mb-2" ] [
-                                    i [ _class "bi bi-lightbulb text-warning me-1" ] []
+                                    Icons.renderWithClass Icons.Icon.Lightbulb "text-warning me-1"
                                     strong [] [ Text "Personal tip:" ]
                                 ]
                                 Text note
@@ -112,7 +112,7 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
                                     match info.Price with
                                     | Some price -> 
                                         span [ _class "info-item me-4 mb-1" ] [
-                                            i [ _class "bi bi-currency-euro me-1" ] []
+                                            Icons.renderWithClass Icons.Icon.Euro "me-1"
                                             Text price
                                         ]
                                     | None -> ()
@@ -120,7 +120,7 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
                                     match info.Hours with
                                     | Some hours ->
                                         span [ _class "info-item me-4 mb-1" ] [
-                                            i [ _class "bi bi-clock me-1" ] []
+                                            Icons.renderWithClass Icons.Icon.Clock "me-1"
                                             Text hours
                                         ]
                                     | None -> ()
@@ -128,7 +128,7 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
                                     match info.Phone with
                                     | Some phone ->
                                         span [ _class "info-item me-4 mb-1" ] [
-                                            i [ _class "bi bi-telephone me-1" ] []
+                                            Icons.renderWithClass Icons.Icon.Telephone "me-1"
                                             a [ _href $"tel:{phone}" ] [ Text phone ]
                                         ]
                                     | None -> ()
@@ -136,7 +136,7 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
                                     match info.Website with
                                     | Some website ->
                                         span [ _class "info-item me-4 mb-1" ] [
-                                            i [ _class "bi bi-globe me-1" ] []
+                                            Icons.renderWithClass Icons.Icon.Globe "me-1"
                                             a [ _href website; _target "_blank"; _rel "noopener noreferrer" ] [ Text "Website" ]
                                         ]
                                     | None -> ()
@@ -178,7 +178,7 @@ let generateTravelCollectionPage (data: CollectionData) (travelData: TravelRecom
                 // Fallback content shown when JavaScript is disabled
                 div [ _class "travel-map-fallback text-center text-muted d-flex align-items-center justify-content-center h-100" ] [
                     div [] [
-                        i [ _class "bi bi-map display-4 mb-2" ] []
+                        Icons.renderWithClass Icons.Icon.Map "display-4 mb-2"
                         br []
                         Text "Interactive map requires JavaScript"
                         br []

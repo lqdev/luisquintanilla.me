@@ -177,12 +177,12 @@ let wikisView (wikis: Wiki array) =
 
 let private aiMemexEntryTypeIcon entryType =
     match entryType with
-    | "project-report" -> "bi bi-clipboard-check"
-    | "research" -> "bi bi-search"
-    | "reference" -> "bi bi-book"
-    | "pattern" -> "bi bi-lightbulb"
-    | "blog-post" -> "bi bi-pen"
-    | _ -> "bi bi-robot"
+    | "project-report" -> Icons.Icon.Project
+    | "research" -> Icons.Icon.Search
+    | "reference" -> Icons.Icon.Book
+    | "pattern" -> Icons.Icon.Lightbulb
+    | "blog-post" -> Icons.Icon.Pen
+    | _ -> Icons.Icon.Robot
 
 let private aiMemexEntryTypeLabel entryType =
     match entryType with
@@ -296,7 +296,7 @@ let aiMemexView (entries: AiMemex array) (collectionJsonLd: string) =
                                     _class $"ai-memex-type-mark ai-memex-shape-{aiMemexEntryTypeShape entry.Metadata.EntryType}"
                                     attr "aria-hidden" "true"
                                 ] []
-                                span [ _class (aiMemexEntryTypeIcon entry.Metadata.EntryType); attr "aria-hidden" "true" ] []
+                                Icons.render (aiMemexEntryTypeIcon entry.Metadata.EntryType)
                                 Text (aiMemexEntryTypeLabel entry.Metadata.EntryType)
                             ]
                             if not (String.IsNullOrEmpty(entry.Metadata.PublishedDate)) then
@@ -324,7 +324,7 @@ let aiMemexView (entries: AiMemex array) (collectionJsonLd: string) =
 
         div [ _class "ai-memex-index-actions" ] [
             a [ _href "/resources/ai-memex/graph/"; _class "ai-memex-graph-link" ] [
-                span [ _class "bi bi-diagram-3"; attr "aria-hidden" "true" ] []
+                Icons.render Icons.Icon.Relationships
                 Text "Explore the knowledge graph"
             ]
         ]

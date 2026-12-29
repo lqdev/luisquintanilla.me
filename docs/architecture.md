@@ -146,3 +146,23 @@ build. New content types get a processor in `Processors/` instead.
 file names (blog.rss, microblog.rss, responses.rss, all.rss). `staticwebapp.config.json` already
 redirects those same paths to the current feeds, so new feed aliases belong in the config file, not
 here.
+# Generated output and Azure deployment
+
+The F# generator writes the complete site to `_public/`. That directory also
+contains temporary AT Protocol staging records consumed by downstream GitHub
+Actions artifact and synchronization jobs. The generated staging directory is
+`_public/api/data/atproto/`.
+
+`Scripts/prepare-swa-deployment.sh` creates `_tmp/swa-app/`, preserving the
+generated public site while excluding the AT Protocol staging directory. The Azure Static
+Web Apps workflow deploys this prepared directory. Artifact uploads continue to
+read their original inputs from `_public/`.
+
+`Scripts/check-site-sizes.sh` measures the prepared application and enforces
+Azure's 15,000-file limit. The warning threshold defaults to 12,000 and can be
+configured with `SWA_FILE_WARNING_THRESHOLD`.
+
+Frontend icons are authored in `_src/assets/images/icons.svg` and rendered
+through the typed helpers in `Views/Icons.fs`. Adding an icon requires a new
+sprite symbol, a matching F# case and identifier mapping, and an updated icon
+contract test.

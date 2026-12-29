@@ -6,6 +6,8 @@ graph.json
 api/data/activities/
 # Build output: ActivityPubBuilder.fs writes it; the publish workflow copies it into api/.
 api/data/outbox/index.json
+# Build output: AtProtoBuilder.fs writes staging records for artifact uploads; not tracked.
+api/data/atproto/
 # Portable skill examples and user-local files that are not checked by this repository.
 import-sources.json
 research-caching-strategies.md

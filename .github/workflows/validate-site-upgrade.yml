@@ -7,6 +7,7 @@ on:
       - '!_src/**'
       - '_src/css/**'
       - '_src/js/**'
+      - '_src/assets/images/icons.svg'
       - '!projects/archive/**'
   workflow_dispatch:
 
@@ -30,13 +31,16 @@ jobs:
           GITHUB_TOKEN: ''
           ACTIVITYPUB_STORAGE_CONNECTION: ''
         run: dotnet run --no-build -- --strict
-      - name: Check the 15,000-file hosting limit
-        shell: bash
-        run: |
-          set -euo pipefail
-          count=$(find _public -type f | wc -l)
-          echo "Generated files: $count"
-          test "$count" -lt 15000
+      - name: Prepare SWA deployment
+        run: bash Scripts/prepare-swa-deployment.sh
+      - name: Validate SWA deployment contents
+        run: bash Scripts/test-swa-deployment.sh _public _tmp/swa-app
+      - name: Test SWA file-count boundaries
+        run: bash test-scripts/test-swa-file-budget.sh
+      - name: Check SWA deployment capacity
+        env:
+          SWA_FILE_WARNING_THRESHOLD: ${{ vars.SWA_FILE_WARNING_THRESHOLD || '12000' }}
+        run: bash Scripts/check-site-sizes.sh _tmp/swa-app
       - name: Run offline regression tests
         shell: bash
         run: |
@@ -52,12 +56,14 @@ jobs:
             test-atproto-media \
             test-follow-yaml \
             test-text-only-assets \
+            test-rsvp-icon-regressions \
             test-qr-styled \
             test-browse-excerpts \
             test-travel-guide-rendering \
             test-timeline-data \
             test-redesign-site \
             test-content-details \
+            test-site-icons \
             test-docs-integrity; do
             dotnet fsi "test-scripts/$script.fsx"
           done
@@ -81,3 +87,4 @@ jobs:
       - run: npm audit
       - name: Run offline SDK compatibility tests
         run: npm test
+
