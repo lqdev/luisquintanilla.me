@@ -2,6 +2,7 @@
 #r "../bin/Debug/net11.0/Giraffe.ViewEngine.dll"
 
 open System
+open System.IO
 open Domain
 open Giraffe.ViewEngine
 open Storytelling
@@ -71,6 +72,11 @@ assertContains "class=\"presentation-embed\"" embedHtml
 assertContains "/resources/presentations/2026-in-review/?embed=1" embedHtml
 assertContains "</iframe>" embedHtml
 assertContains "Open My Review" embedHtml
+
+let storyCss = File.ReadAllText "_src/css/presentation-story.css"
+assertContains "aspect-ratio: 9 / 16" storyCss
+assertContains "aspect-ratio: 16 / 9" storyCss
+assertContains "prefers-reduced-motion: reduce" storyCss
 
 let invalidEmbedHtml = convertMdToHtml ":::presentation\nslug: ../private\ntitle: Unsafe\n:::"
 assertContains "presentation-embed-error" invalidEmbedHtml

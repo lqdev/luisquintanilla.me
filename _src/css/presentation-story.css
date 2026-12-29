@@ -61,11 +61,19 @@
 
 .presentation-embed iframe {
   display: block;
-  width: 100%;
+  width: min(100%, 28rem);
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 9 / 16;
   border: 0;
   background: #111;
+  margin-inline: auto;
+}
+
+@media (min-width: 52rem) {
+  .presentation-embed iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
 }
 
 .presentation-embed figcaption {
@@ -92,6 +100,13 @@ html.presentation-embedded .presentation-story-player {
   width: 100%;
   height: 100svh;
   min-height: 20rem;
+}
+
+html.presentation-embedded .presentation-content > hr,
+html.presentation-embedded .presentation-content > h3,
+html.presentation-embedded .presentation-content > ul,
+html.presentation-embedded .presentation-story-reading {
+  display: none;
 }
 
 .presentation-detail--story .presentation-story-player .reveal {
