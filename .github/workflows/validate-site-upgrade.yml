@@ -26,6 +26,8 @@ jobs:
         run: dotnet restore --locked-mode
       - name: Build generator
         run: dotnet build --no-restore
+      - name: Validate post statistics script
+        run: dotnet fsi Scripts/stats.fsx
       - name: Generate site without optional live services
         env:
           GITHUB_TOKEN: ''
