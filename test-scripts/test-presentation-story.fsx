@@ -31,6 +31,8 @@ match processor.Parse fixturePath with
         |> RenderView.AsString.xmlNode
     assertContains "presentation-detail--story" html
     assertContains "presentation-story-controls" html
+    assertContains "presentation-story-progress" html
+    assertContains "data-story-play" html
     assertContains "presentation-story-reading" html
     assertContains "First chapter" html
     assertContains "Second chapter" html

@@ -21,6 +21,36 @@
   color: Canvas;
 }
 
+.presentation-detail--story .presentation-story-progress {
+  display: flex;
+  gap: .25rem;
+  width: min(100%, 75rem);
+  margin: 0 auto .75rem;
+}
+
+.presentation-detail--story .presentation-story-progress button {
+  flex: 1;
+  min-width: 0;
+  min-height: 1.25rem;
+  padding: .45rem 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.presentation-detail--story .presentation-story-progress button::before {
+  display: block;
+  height: .2rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 24%, transparent);
+  content: "";
+}
+
+.presentation-detail--story .presentation-story-progress button[aria-current="step"]::before,
+.presentation-detail--story .presentation-story-progress button[data-complete="true"]::before {
+  background: currentColor;
+}
+
 .presentation-detail--story .presentation-story-player {
   width: min(100%, 75rem);
   height: min(78svh, 56rem);

@@ -240,7 +240,10 @@ module Layouts
                                 disableLayout: presentationContainer.classList.contains('presentation-story-player')
                             }).then(function() {
                                 const story = document.querySelector('.presentation-detail--story');
-                                if (story) story.classList.add('presentation-story--ready');
+                                if (story) {
+                                    story.classList.add('presentation-story--ready');
+                                    story.dispatchEvent(new CustomEvent('presentationstoryready', { detail: { reveal: Reveal } }));
+                                }
                             });
                         }
                     });

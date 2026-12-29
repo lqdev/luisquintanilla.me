@@ -26,8 +26,8 @@ Add interactive, data-driven presentations to lqdev.me using the existing F# sta
 | Package | Deliverable | Status |
 | --- | --- | --- |
 | 00 | Baseline and umbrella worktree | Complete. Baseline strict build succeeded at `origin/main` 799230c0. |
-| 01 | Story metadata, readable view and initial generic SVG renderer | Implemented locally. Build and targeted regressions pass. |
-| 02 | Responsive story navigation and visual review | In progress. Browser review remains. |
+| 01 | Story metadata, readable view and initial generic SVG renderer | Integrated into the local umbrella. Build and targeted regressions pass. |
+| 02 | Responsive story navigation | Segmented scene controls and opt-in playback implemented. Browser review remains. |
 | 03 | First-class presentation integration | Partial. Existing presentation path has opt-in story mode. |
 | 04 | Post and note embeds, previews and figure references | Not started. |
 | 05 | Annual aggregation and explicit snapshot export | Not started. |

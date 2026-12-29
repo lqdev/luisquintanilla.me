@@ -571,7 +571,9 @@ let presentationPageView (presentation:Presentation) =
                     div [ _class "presentation-story-controls"; attr "role" "group"; attr "aria-label" "Presentation view" ] [
                         button [ _type "button"; _class "presentation-story-mode"; attr "data-view" "slides"; attr "aria-pressed" "true" ] [ Text "Present" ]
                         button [ _type "button"; _class "presentation-story-mode"; attr "data-view" "reading"; attr "aria-pressed" "false" ] [ Text "Read" ]
+                        button [ _type "button"; _class "presentation-story-play"; attr "data-story-play" "true"; attr "aria-pressed" "false" ] [ Text "Play" ]
                     ]
+                    div [ _class "presentation-story-progress"; attr "data-story-progress" "true"; attr "role" "group"; attr "aria-label" "Presentation scenes" ] []
                     script [ _src "/assets/js/presentation-story.js"; flag "defer" ] []
                 // Embed Reveal.js presentation in the post content
                 div [ _class (if isStory then "presentation-container presentation-story-player" else "presentation-container") ] [
