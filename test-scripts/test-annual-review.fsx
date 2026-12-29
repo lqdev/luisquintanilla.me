@@ -62,9 +62,18 @@ match aggregate { Year = 2026; EndExclusive = DateOnly(2027, 1, 1) } (String.rep
 | Ok snapshot -> fail $"final empty year had {snapshot.ByDay.Length} days"
 | Error errors -> fail (String.concat "; " errors)
 
+match aggregate { Year = 9999; EndExclusive = DateOnly(9999, 1, 1) } "" [] with
+| Error _ -> ()
+| Ok _ -> fail "year 9999 must be rejected because its exclusive next-year cutoff cannot be represented"
+
 match exportFromArgs [| "--annual-review-export"; "C:\\Dev\\annual-review-test.json" |] [] with
 | Error message when message.Contains("--review-year") -> ()
 | Error message -> fail $"missing CLI options were not identified: {message}"
 | Ok _ -> fail "export unexpectedly proceeded without explicit year, cutoff, and source commit"
+
+match exportFromArgs [| "--annual-review-export"; "C:\\Dev\\annual-review-test.json"; "--review-year"; "26"; "--review-end-exclusive"; "2026-12-29"; "--review-source-commit"; String.replicate 40 "a" |] [] with
+| Error message when message.Contains("four-digit") -> ()
+| Error message -> fail $"invalid year format was not identified: {message}"
+| Ok _ -> fail "export unexpectedly accepted a non-four-digit year"
 
 printfn "Annual review aggregation checks passed."

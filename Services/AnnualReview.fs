@@ -104,10 +104,12 @@ let private countBy key items =
 
 /// Aggregates public unified feed projections for a single explicit reporting window.
 let aggregate (window: ReviewWindow) (sourceCommit: string) (source: UnifiedFeedItem list) : Result<Snapshot, string list> =
-    let startDate = DateOnly(window.Year, 1, 1)
-    if window.EndExclusive <= startDate || window.EndExclusive > DateOnly(window.Year + 1, 1, 1) then
+    if window.Year < 1 || window.Year > 9998 then
+        Error [ "The review year must be between 0001 and 9998." ]
+    elif window.EndExclusive <= DateOnly(window.Year, 1, 1) || window.EndExclusive > DateOnly(window.Year + 1, 1, 1) then
         Error [ "The exclusive cutoff must be after January 1 and no later than the next January 1." ]
     else
+        let startDate = DateOnly(window.Year, 1, 1)
         let excluded =
             [ "unsupported-type", source |> List.filter (fun item -> not (includedKinds.Contains(item.ContentType))) |> List.length
               "generated-weekly-summary", source |> List.filter isGeneratedNote |> List.length
@@ -232,7 +234,7 @@ let exportFromArgs (args: string array) (items: UnifiedFeedItem list) =
     | Some outputArg, Some yearText, Some endText, Some sourceCommit ->
         let mutable year = 0
         let mutable endExclusive = DateOnly.MinValue
-        if not (Int32.TryParse(yearText, NumberStyles.None, CultureInfo.InvariantCulture, &year)) then
+        if not (Regex.IsMatch(yearText, "^[0-9]{4}$") && Int32.TryParse(yearText, NumberStyles.None, CultureInfo.InvariantCulture, &year)) then
             Error "--review-year must be a four-digit calendar year."
         elif not (DateOnly.TryParseExact(endText, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, &endExclusive)) then
             Error "--review-end-exclusive must use YYYY-MM-DD."
