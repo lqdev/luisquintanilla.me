@@ -249,12 +249,12 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
     let publishDate = DateTimeOffset.Parse(publishedDate)
     let entryTypeIcon = 
         match entryType with
-        | "project-report" -> "bi bi-clipboard-check"
-        | "research" -> "bi bi-search"
-        | "reference" -> "bi bi-book"
-        | "pattern" -> "bi bi-lightbulb"
-        | "blog-post" -> "bi bi-pen"
-        | _ -> "bi bi-robot"
+        | "project-report" -> Icons.Icon.Project
+        | "research" -> Icons.Icon.Search
+        | "reference" -> Icons.Icon.Book
+        | "pattern" -> Icons.Icon.Lightbulb
+        | "blog-post" -> Icons.Icon.Pen
+        | _ -> Icons.Icon.Robot
     let entryTypeLabel =
         match entryType with
         | "project-report" -> "Project Report"
@@ -271,7 +271,7 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
         ] [
             header [ _class "post-header content-detail__header" ] [
                 div [ _class $"ai-memex-type-badge ai-memex-type-{entryType}" ] [
-                    span [ _class entryTypeIcon ] []
+                    Icons.render entryTypeIcon
                     Text $" {entryTypeLabel}"
                 ]
                 h1 [ _class "p-name post-title" ] [ Text title ]
@@ -291,7 +291,7 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
                 ]
                 // Visible AI author card
                 div [ _class "p-author h-card ai-memex-author" ] [
-                    span [ _class "bi bi-robot" ] []
+                    Icons.render Icons.Icon.Robot
                     Text " Written by "
                     a [ _href "/resources/ai-memex/"; _class "u-url p-name" ] [ Text "Copilot" ]
                     Text " · AI coding assistant"
@@ -300,13 +300,13 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
                     div [ _class "ai-memex-provenance" ] [
                         if not (String.IsNullOrEmpty(relatedSkill)) then
                             span [ _class "ai-memex-skill" ] [
-                                span [ _class "bi bi-tools" ] []
+                                Icons.render Icons.Icon.Tools
                                 Text " Skill: "
                                 code [] [ Text relatedSkill ]
                             ]
                         if not (String.IsNullOrEmpty(sourceProject)) then
                             span [ _class "ai-memex-project" ] [
-                                span [ _class "bi bi-folder" ] []
+                                Icons.render Icons.Icon.Folder
                                 Text $" Project: {sourceProject}"
                             ]
                     ]
@@ -324,21 +324,21 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
                 if relatedEntries.Length > 0 then
                     div [ _class "ai-memex-related" ] [
                         h3 [] [ 
-                            span [ _class "bi bi-diagram-3" ] []
+                            Icons.render Icons.Icon.Relationships
                             Text " Related Entries" 
                         ]
                         ul [] [
                             for rel in (relatedEntries: KnowledgeGraph.RelatedEntryData array) do
                                 let typeIcon = 
                                     match rel.EntryType with
-                                    | "pattern" -> "bi bi-lightbulb"
-                                    | "research" -> "bi bi-search"
-                                    | "reference" -> "bi bi-book"
-                                    | "project-report" -> "bi bi-clipboard-check"
-                                    | "blog-post" -> "bi bi-pen"
-                                    | _ -> "bi bi-robot"
+                                    | "pattern" -> Icons.Icon.Lightbulb
+                                    | "research" -> Icons.Icon.Search
+                                    | "reference" -> Icons.Icon.Book
+                                    | "project-report" -> Icons.Icon.Project
+                                    | "blog-post" -> Icons.Icon.Pen
+                                    | _ -> Icons.Icon.Robot
                                 li [] [
-                                    span [ _class typeIcon ] []
+                                    Icons.render typeIcon
                                     Text " "
                                     a [ _href $"/resources/ai-memex/{rel.Slug}/" ] [ Text rel.Title ]
                                     span [ _class "ai-memex-edge-reason" ] [ Text $" — {rel.Reason}" ]
@@ -349,7 +349,7 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
                 if backlinks.Length > 0 then
                     div [ _class "ai-memex-backlinks" ] [
                         h3 [] [ 
-                            span [ _class "bi bi-link-45deg" ] []
+                            Icons.render Icons.Icon.Link
                             Text " Linked From" 
                         ]
                         ul [] [
@@ -364,22 +364,22 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
                 if crossContent.Length > 0 then
                     div [ _class "ai-memex-cross-content" ] [
                         h3 [] [
-                            span [ _class "bi bi-journal-text" ] []
+                            Icons.render Icons.Icon.Journal
                             Text " Related on this site"
                         ]
                         ul [] [
                             for item in (crossContent: KnowledgeGraph.CrossContentItem array) do
                                 let typeIcon =
                                     match item.ContentType with
-                                    | "posts" -> "bi bi-file-earmark-text"
-                                    | "wiki" -> "bi bi-wikipedia"
-                                    | "snippets" -> "bi bi-code-slash"
-                                    | "notes" -> "bi bi-chat-left-text"
-                                    | "responses" | "bookmarks" -> "bi bi-reply"
-                                    | "presentations" -> "bi bi-easel"
-                                    | _ -> "bi bi-file-earmark"
+                                    | "posts" -> Icons.Icon.Post
+                                    | "wiki" -> Icons.Icon.Wiki
+                                    | "snippets" -> Icons.Icon.Code
+                                    | "notes" -> Icons.Icon.Note
+                                    | "responses" | "bookmarks" -> Icons.Icon.Reply
+                                    | "presentations" -> Icons.Icon.Presentation
+                                    | _ -> Icons.Icon.File
                                 li [] [
-                                    span [ _class typeIcon ] []
+                                    Icons.render typeIcon
                                     Text " "
                                     a [ _href item.Url ] [ Text item.Title ]
                                     span [ _class "ai-memex-edge-reason" ] [ Text $" — {item.OverlapReason}" ]
@@ -390,28 +390,28 @@ let aiMemexPageView (title:string) (content:string) (publishedDate:string) (last
                 if entityNodes.Length > 0 then
                     div [ _class "ai-memex-entities" ] [
                         h3 [] [
-                            span [ _class "bi bi-diagram-2" ] []
+                            Icons.render Icons.Icon.Relationship
                             Text " Entities Mentioned"
                         ]
                         div [ _class "entity-chips" ] [
                             for entity in entityNodes do
                                 let iconClass =
                                     match entity.EntityType with
-                                    | "SoftwareApplication" | "SoftwareSourceCode" -> "bi bi-code-slash"
-                                    | "Person" -> "bi bi-person"
-                                    | "Organization" | "Corporation" -> "bi bi-building"
-                                    | "WebAPI" | "WebApplication" -> "bi bi-globe"
-                                    | "ProgrammingLanguage" | "ComputerLanguage" -> "bi bi-braces"
-                                    | "CreativeWork" | "Article" | "ScholarlyArticle" -> "bi bi-journal-text"
-                                    | _ -> "bi bi-tag"
+                                    | "SoftwareApplication" | "SoftwareSourceCode" -> Icons.Icon.Code
+                                    | "Person" -> Icons.Icon.Person
+                                    | "Organization" | "Corporation" -> Icons.Icon.Building
+                                    | "WebAPI" | "WebApplication" -> Icons.Icon.Globe
+                                    | "ProgrammingLanguage" | "ComputerLanguage" -> Icons.Icon.Braces
+                                    | "CreativeWork" | "Article" | "ScholarlyArticle" -> Icons.Icon.Journal
+                                    | _ -> Icons.Icon.Tag
                                 if entity.SameAs.Length > 0 then
                                     a [ _href entity.SameAs.[0]; _class "entity-chip"; _target "_blank"; attr "rel" "noopener"; _title entity.EntityType ] [
-                                        span [ _class iconClass ] []
+                                        Icons.render iconClass
                                         Text $" {entity.Label}"
                                     ]
                                 else
                                     span [ _class "entity-chip"; _title entity.EntityType ] [
-                                        span [ _class iconClass ] []
+                                        Icons.render iconClass
                                         Text $" {entity.Label}"
                                     ]
                         ]
@@ -500,7 +500,7 @@ let reviewPageView (review: Review) =
                     match readingTime with
                     | Some minutes when minutes >= 1 ->
                         span [ _class "reading-time" ] [
-                            span [ _class "bi bi-clock" ] []
+                            Icons.render Icons.Icon.Clock
                             Text $"{minutes} min read"
                         ]
                     | _ -> ()
@@ -633,7 +633,7 @@ let blogPostView (title:string) (content:string) (date:string) (fileName:string)
                     match readingTimeMinutes with
                     | Some minutes when minutes >= 1 ->
                         span [ _class "reading-time" ] [
-                            span [ _class "bi bi-clock" ] []
+                            Icons.render Icons.Icon.Clock
                             Text $"{minutes} min read"
                         ]
                     | _ -> ()
@@ -678,7 +678,7 @@ let notePostView (title:string) (content:string) (date:string) (fileName:string)
                     match readingTimeMinutes with
                     | Some minutes when minutes >= 1 ->
                         span [ _class "reading-time" ] [
-                            span [ _class "bi bi-clock" ] []
+                            Icons.render Icons.Icon.Clock
                             Text $"{minutes} min read"
                         ]
                     | _ -> ()
@@ -718,22 +718,22 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
     let microformatUrl = $"{collectionPath}{Path.GetFileNameWithoutExtension(fileName)}/"
     
     // Phase 6A: Choose appropriate icon and microformat class based on response type
-    let (iconClass, iconColor, targetClass) =
+    let (iconType, iconColor, targetClass) =
         match responseType with
         | "rsvp" ->
             let (icon, color) =
                 match rsvpStatus with
-                | Some "yes" -> ("bi bi-check-circle-fill", "#28a745")
-                | Some "no" -> ("bi bi-x-circle-fill", "#dc3545")
-                | Some "maybe" -> ("bi bi-question-circle-fill", "#ffc107")
-                | Some "interested" -> ("bi bi-calendar-check-fill", "#6c757d")
-                | _ -> ("bi bi-calendar-event-fill", "#4a60b6")
+                | Some "yes" -> (Icons.Icon.Accepted, "#28a745")
+                | Some "no" -> (Icons.Icon.Declined, "#dc3545")
+                | Some "maybe" -> (Icons.Icon.Tentative, "#ffc107")
+                | Some "interested" -> (Icons.Icon.Interested, "#6c757d")
+                | _ -> (Icons.Icon.Calendar, "#4a60b6")
             (icon, color, "u-in-reply-to")
-        | "reply" -> ("bi bi-reply-fill", "#3F5576", "u-in-reply-to")
-        | "reshare" | "share" -> ("bi bi-share-fill", "#C0587E", "u-repost-of")
-        | "star" -> ("bi bi-star-fill", "#ff7518", "u-like-of")
-        | "bookmark" -> ("bi bi-journal-bookmark-fill", "#4a60b6", "u-bookmark-of")
-        | _ -> ("bi bi-link-45deg", "#6c757d", "u-bookmark-of")
+        | "reply" -> (Icons.Icon.Reply, "#3F5576", "u-in-reply-to")
+        | "reshare" | "share" -> (Icons.Icon.Reshare, "#C0587E", "u-repost-of")
+        | "star" -> (Icons.Icon.Star, "#ff7518", "u-like-of")
+        | "bookmark" -> (Icons.Icon.Bookmark, "#4a60b6", "u-bookmark-of")
+        | _ -> (Icons.Icon.Link, "#6c757d", "u-bookmark-of")
     
     div [ _class "mr-auto content-detail-shell" ] [
         article [ _class (sprintf "h-entry individual-post content-detail content-detail--response content-detail--%s" responseType) ] [
@@ -746,7 +746,7 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
                     match readingTimeMinutes with
                     | Some minutes when minutes >= 1 ->
                         span [ _class "reading-time" ] [
-                            span [ _class "bi bi-clock" ] []
+                            Icons.render Icons.Icon.Clock
                             Text $"{minutes} min read"
                         ]
                     | _ -> ()
@@ -761,7 +761,7 @@ let responsePostView (contentType: string) (title:string) (content:string) (date
             // Target URL display for responses with type-specific microformats
             div [ _class (targetDisplayClass "response-target content-detail__target mb-3" targetUrl) ] [
                 p [] [
-                    span [ _class iconClass; _style $"margin-right:5px;color:{iconColor};" ] []
+                    Icons.colored iconType iconColor
                     // Phase 6A: Include p-rsvp microformat for RSVP responses
                     match responseType, rsvpStatus with
                     | "rsvp", Some status ->

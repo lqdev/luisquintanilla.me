@@ -31,7 +31,6 @@ module Layouts
         link [_rel "stylesheet";_href "/assets/css/custom/resume.css"]    // Resume page styles
         
         // Keep essential external stylesheets
-        link [_rel "stylesheet";_href "/assets/css/bootstrap-icons-1.5.0/bootstrap-icons.css"]
         link [_rel "stylesheet";_href "/assets/css/highlight.github-dark-dimmed.min.css"] //11.8.0
         
         // Preserve existing custom styles during transition
@@ -97,7 +96,6 @@ module Layouts
 
     let scripts = [
         script [_src "/assets/lib/jquery/jquery.slim.min.js"] [] // 3.5.1
-        script [_src "/assets/lib/boostrap/bootstrap.min.js"] [] // 4.6.0
         script [_src "/assets/lib/highlight/highlight.min.js"] [] // 11.8.0
         script [_src "/assets/lib/highlight/highlight.fsharp.min.js"] [] // 11.8.0
         script [_src "/assets/lib/highlight/highlight.nix.min.js"] [] // 11.8.0

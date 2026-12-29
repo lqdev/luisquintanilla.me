@@ -67,6 +67,9 @@ jobs:
           dotnet fsi test-scripts/test-rss-cdata.fsx
           dotnet fsi test-scripts/test-rss-reply-threading.fsx
 
+      - name: Validate site icon output
+        run: dotnet fsi test-scripts/test-site-icons.fsx
+
       # AT Protocol POSSE (#2574 / ADR-0009). When AtProtoBuilder.useAtProtoSync / useAtProtoNotesSync
       # are off, no staging is produced and this reports staged/notes_staged=false → the matching sync
       # step is skipped and _public stays byte-identical to the pre-integration baseline. When a flag
@@ -172,12 +175,16 @@ jobs:
           echo "Total outbox size: $(du -sh api/data/outbox/ | cut -f1)"
           echo "Followers size: $(du -h api/data/followers.json | cut -f1)"
 
-      - name: Check website sizes
-        run: |
-          echo "🚀 TOTAL SITE SIZE: $(du -sh ./_public | cut -f1)"
-          echo "================================================"
-          chmod +x ./Scripts/check-site-sizes.sh
-          ./Scripts/check-site-sizes.sh
+      - name: Prepare SWA deployment
+        run: bash Scripts/prepare-swa-deployment.sh
+
+      - name: Validate SWA deployment contents
+        run: bash Scripts/test-swa-deployment.sh _public _tmp/swa-app
+
+      - name: Check SWA deployment capacity
+        env:
+          SWA_FILE_WARNING_THRESHOLD: ${{ vars.SWA_FILE_WARNING_THRESHOLD || '12000' }}
+        run: bash Scripts/check-site-sizes.sh _tmp/swa-app
       
       - name: Build And Deploy
         id: builddeploy
@@ -188,7 +195,7 @@ jobs:
           action: "upload"
           ###### Repository/Build Configurations - These values can be configured to match your app requirements. ######
           # For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
-          app_location: "./_public" # App source code path
+          app_location: "./_tmp/swa-app" # Prepared application payload
           api_location: "./api" # Api source code path for Azure Functions
           output_location: "." # Built app content directory - optional
           skip_app_build: true # Skip build since we already built with F#

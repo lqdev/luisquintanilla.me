@@ -324,3 +324,16 @@ record orphaned until deletion reconciliation is implemented.
   [Standard.site in the Bluesky timeline](https://atproto.com/blog/standard-site-bluesky-timeline)
 - [ActivityPub architecture](../activitypub/ARCHITECTURE-OVERVIEW.md) — the sibling static+dynamic
   hybrid this mirrors
+# Deployment packaging
+
+AT Protocol staging records are generated under the non-tracked
+`_public/api/data/atproto/` directory.
+GitHub Actions continues checking these directories, uploading their records
+as artifacts, and passing those artifacts to the existing synchronization
+steps.
+
+The Azure application uses a separate prepared copy of the generated site.
+That copy excludes this staging subtree. Public discovery resources, canonical
+content pages, media, and verification links remain in the application
+deployment. Record generation, artifact paths, cutoffs, record hashes, and
+synchronization behavior are unchanged.

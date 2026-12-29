@@ -172,8 +172,40 @@ video {
 }
 
 /* Response icon spacing (preserve existing functionality) */
-.bi.me-2 {
+.site-icon.me-2 {
   margin-right: var(--spacing-sm) !important;
+}
+
+.site-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.site-icon-response {
+  margin-right: 5px;
+}
+
+.site-icon.nav-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.site-icon.dropdown-arrow {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.site-icon.me-1 {
+  margin-inline-end: 0.25rem;
 }
 
 /* Print styles */

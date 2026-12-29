@@ -542,16 +542,6 @@ textarea.form-control {
   transition: all var(--transition-fast);
 }
 
-/* Success state (when copied) */
-.copy-permalink-btn .bi-check {
-  color: var(--saguaro-green);
-}
-
-/* Error state (when copy failed) */
-.copy-permalink-btn .bi-x {
-  color: #ff4444;
-}
-
 /* Permalink section layout improvements */
 .permalink-section,
 .permalink-info {

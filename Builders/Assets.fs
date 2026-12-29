@@ -59,7 +59,6 @@ module AssetsBuilder
         let assetDirectories = [
             ("css", "assets/css")
             ("js", "assets/js")
-            ("lib/boostrap", "assets/lib/boostrap")
             ("lib/d3", "assets/lib/d3")
             ("lib/highlight", "assets/lib/highlight")
             ("lib/jquery", "assets/lib/jquery")

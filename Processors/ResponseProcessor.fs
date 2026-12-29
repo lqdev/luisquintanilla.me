@@ -18,15 +18,15 @@ module ResponseProcessor
     open Markdig.Syntax
     open GenericBuilder
 
-    /// RSVP status → (Bootstrap icon class, colour). Mirrors LayoutViews.responsePostView
+    /// RSVP status icon and colour. Mirrors LayoutViews.responsePostView.
     /// so the timeline card matches the individual post page.
     let private rsvpIconAndColor (status: string) =
         match status.ToLowerInvariant() with
-        | "yes" -> ("bi bi-check-circle-fill", "#28a745")
-        | "no" -> ("bi bi-x-circle-fill", "#dc3545")
-        | "maybe" -> ("bi bi-question-circle-fill", "#ffc107")
-        | "interested" -> ("bi bi-calendar-check-fill", "#6c757d")
-        | _ -> ("bi bi-calendar-event-fill", "#4a60b6")
+        | "yes" -> (Icons.Icon.Accepted, "#28a745")
+        | "no" -> (Icons.Icon.Declined, "#dc3545")
+        | "maybe" -> (Icons.Icon.Tentative, "#ffc107")
+        | "interested" -> (Icons.Icon.Interested, "#6c757d")
+        | _ -> (Icons.Icon.Calendar, "#4a60b6")
 
     let private isSelfOriginUrl (url: string) =
         if String.IsNullOrWhiteSpace(url) then false
@@ -55,11 +55,8 @@ module ResponseProcessor
                 "response-target"
         match response.Metadata.ResponseType.ToLowerInvariant(), response.Metadata.RsvpStatus with
         | "rsvp", Some status ->
-            let (iconClass, color) = rsvpIconAndColor status
-            let icon =
-                Html.element "span"
-                    (Html.attribute "class" iconClass + Html.attribute "style" (sprintf "margin-right:5px;color:%s;" color))
-                    ""
+            let (iconType, color) = rsvpIconAndColor status
+            let icon = Icons.colored iconType color |> RenderView.AsString.xmlNode
             let statusSpan = Html.element "span" (Html.attribute "class" "p-rsvp") (Html.escapeHtml status)
             let link = Html.element "a" (Html.attribute "href" targetUrl + Html.attribute "class" "u-in-reply-to") targetUrl
             Html.element "div" (Html.attribute "class" targetContainerClass)
@@ -120,7 +117,7 @@ module ResponseProcessor
                         "response-target mb-3"
                 div [ _class targetClass ] [
                     p [] [
-                        span [ _class "bi bi-link-45deg"; _style "margin-right:5px;color:#6c757d;" ] []
+                        Icons.colored Icons.Icon.Link "#6c757d"
                         Text "→ "
                         a [ _class "u-bookmark-of"; _href response.Metadata.TargetUrl; _target "_blank" ] [ 
                             Text response.Metadata.TargetUrl 

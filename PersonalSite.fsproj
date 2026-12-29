@@ -46,6 +46,7 @@
     <Compile Include="Processors\PresentationProcessor.fs" />
     <Compile Include="Processors\MediaExtractor.fs" />
     <Compile Include="Processors\ReviewProcessor.fs" />
+    <Compile Include="Views\Icons.fs" />
     <Compile Include="Processors\ResponseProcessor.fs" />
     <Compile Include="Processors\MediaDataExtractor.fs" />
     <Compile Include="Processors\AlbumProcessor.fs" />
