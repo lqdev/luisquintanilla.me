@@ -72,7 +72,7 @@ jobs:
         if: inputs.mode == 'probe'
         run: python Scripts/read-later/reader.py --probe
       - name: Build and publish current edition
-        if: inputs.mode == 'publish'
+        if: github.event_name == 'schedule' || inputs.mode == 'publish'
         run: python Scripts/read-later/reader.py
       - name: Summarize
         if: always()
