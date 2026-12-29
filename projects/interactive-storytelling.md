@@ -30,7 +30,7 @@ Add interactive, data-driven presentations to lqdev.me using the existing F# sta
 | 02 | Responsive story navigation | Segmented scene controls and opt-in playback implemented. Browser review remains. |
 | 03 | First-class presentation integration | Existing presentation path has opt-in story mode. |
 | 04 | Post and note embeds, previews and figure references | Same-origin player block implemented and covered by regression checks. |
-| 05 | Annual aggregation and explicit snapshot export | Not started. |
+| 05 | Annual aggregation and explicit snapshot export | Implemented locally on `story/05-annual-metrics`; focused regression checks pass. |
 | 06 | Reusable charts and annual review narrative | Not started. |
 | 07 | Release validation and documentation | Not started. |
 
@@ -54,6 +54,12 @@ Posts and notes can use `:::presentation` with a local presentation slug. The re
 - A full strict site generation completed with the existing 68 broken-link findings. The same 68 links were present in the clean baseline before implementation.
 - Browser screenshots, responsive interaction tests and final annual data have not been produced.
 
+## Annual aggregation
+
+`AnnualReview` aggregates the existing unified public content projections. It converts timestamps to `America/Chicago`, deduplicates canonical local URLs, includes an explicit exclusive cutoff, excludes generated weekly summaries, annual-review entries and legacy bookmark responses, and records exclusion counts. Invalid dates or conflicting identities stop export rather than silently producing a partial snapshot.
+
+The exporter requires a clean Git worktree and a full source SHA matching `HEAD`. It writes atomically outside the repository. The JSON snapshot records preview/final status, cutoff, source commit, content-type/month/day counts, active days, response types and bookmark hosts. Annual figures can then be reviewed and committed as content; the exporter does not publish them.
+
 ## Next work
 
-Complete browser validation of the current player and embedded route. Then add first-class references to exported SVG figures, verify RSS fallbacks, and continue with annual statistics in a separate website adapter.
+Complete browser validation of the current player and embedded route. Then add first-class references from annual review content to reviewed exported SVG figures, verify RSS fallbacks, and produce the final 2026 snapshot only after the `America/Chicago` year closes.

@@ -67,6 +67,7 @@ jobs:
             test-redesign-site \
             test-content-details \
             test-presentation-story \
+            test-annual-review \
             test-site-icons \
             test-docs-integrity; do
             dotnet fsi "test-scripts/$script.fsx"

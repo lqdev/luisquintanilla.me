@@ -57,7 +57,20 @@ Use ordinary Markdown links and images for existing static assets.
 [Read the full presentation](/resources/presentations/example-story/)
 ```
 
-Individual annual-review figures will be added when the annual data pipeline is implemented.
+The generic SVG renderer is available to site code for figures generated from reviewed data. The annual aggregation adapter is implemented in `AnnualReview`; it reads the site's existing unified content projections and does not introduce a separate data store.
+
+## Export a reviewed annual snapshot
+
+The site generator has an explicit export mode. It refuses to run against a dirty Git worktree, requires the supplied full SHA to match `HEAD`, and writes outside the repository so the result can be reviewed before adding it to site content.
+
+```powershell
+dotnet run --no-restore -- --annual-review-export C:\Dev\annual-review-2026.json `
+  --review-year 2026 `
+  --review-end-exclusive 2027-01-01 `
+  --review-source-commit <full-40-character-commit-sha>
+```
+
+Use an earlier exclusive cutoff for a preview. The output records the cutoff, `America/Chicago` timezone, source commit, schema version, totals by content type and month, daily counts, response types, bookmark hosts and exclusion counts. A final snapshot is marked `final` only when its cutoff is January 1 of the following year. The exporter rejects content-loading errors and invalid or conflicting publication identities. It does not publish the generated file; review it and copy an approved snapshot into `Data/annual` as part of the content change.
 
 ## Accessible and static output
 
