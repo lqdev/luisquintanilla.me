@@ -5,7 +5,7 @@
 // 
 // Usage: dotnet fsi Scripts/send-webmentions.fsx
 
-#r "nuget: lqdev.WebmentionFs, 0.0.7"
+#r "nuget: lqdev.WebmentionFs, 0.0.8"
 
 open System
 open System.IO
