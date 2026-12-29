@@ -125,6 +125,11 @@ let responsesByDomain =
     |> Array.countBy(fun x -> Uri(x.Metadata.TargetUrl).Host)
     |> Array.sortByDescending(snd)
 
+let contentErrorCount = Diagnostics.errorCount ()
+if contentErrorCount > 0 then
+    eprintfn "Statistics report not generated because %d content item(s) failed to parse." contentErrorCount
+    Environment.Exit(1)
+
 // Utility function to display counts in markdown format
 let printEntryCounts<'a> (title:string) (entryCounts:('a * int) array) (n:int) = 
     printfn $"### {title}"
