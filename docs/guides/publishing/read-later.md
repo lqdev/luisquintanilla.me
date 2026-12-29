@@ -195,3 +195,11 @@ The job reads `targeturl` with `grep` and `sed`, not a YAML parser, so it doesn'
 - Issue Template: `.github/ISSUE_TEMPLATE/add-read-later.yml`
 - Data File: `Data/read-later.json`
 - This Workflow: `.github/workflows/process-read-later.yml`
+
+## Private EPUB editions
+
+The Read Later collection also produces an EPUB for offline reading. The EPUB
+and its edition feed are private. The public website continues to publish the
+saved links and their original URLs.
+
+Keep the private feed address confidential. It grants access to the editions.
