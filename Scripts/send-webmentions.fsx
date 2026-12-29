@@ -5,10 +5,11 @@
 // 
 // Usage: dotnet fsi Scripts/send-webmentions.fsx
 
-#r "nuget: lqdev.WebmentionFs, 0.0.8"
+#r "nuget: lqdev.WebmentionFs, 0.0.9"
 
 open System
 open System.IO
+open System.Net.Http
 open System.Text.Json
 open WebmentionFs
 open WebmentionFs.Services
@@ -40,6 +41,11 @@ printfn $"Loaded {webmentions.Length} webmentions to send"
 if webmentions.Length = 0 then
     printfn "No webmentions to send. Exiting."
 else
+    // Share one identified discovery client across the parallel sends.
+    use httpClient = new HttpClient()
+    httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("lqdev.me-Webmention/1.0 (+https://lqdev.me/)")
+    let discoveryService = new UrlDiscoveryService(httpClient)
+
     // Convert to WebmentionFs UrlData format
     let mentions : UrlData array =
         webmentions
@@ -52,8 +58,7 @@ else
         mentions
         |> Array.map (fun mention ->
             async {
-                let ds = new UrlDiscoveryService()
-                let ws = new WebmentionSenderService(ds)
+                let ws = new WebmentionSenderService(discoveryService)
                 
                 let sourceUri = mention.Source.AbsoluteUri
                 let targetUri = mention.Target.AbsoluteUri
