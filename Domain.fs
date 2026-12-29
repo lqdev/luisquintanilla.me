@@ -88,6 +88,7 @@ module Domain
         [<YamlMember(Alias="resources")>] Resources: PresentationResource array
         [<YamlMember(Alias="tags")>] Tags: string
         [<YamlMember(Alias="date")>] Date: string
+        [<YamlMember(Alias="presentation_mode")>] PresentationMode: string
     }
 
     type Presentation = {

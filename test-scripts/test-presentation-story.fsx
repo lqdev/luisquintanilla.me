@@ -1,0 +1,63 @@
+#r "../bin/Debug/net11.0/PersonalSite.dll"
+#r "../bin/Debug/net11.0/Giraffe.ViewEngine.dll"
+
+open System
+open Domain
+open Giraffe.ViewEngine
+open Storytelling
+
+let fail message = failwithf "presentation story regression: %s" message
+
+let assertContains (expected: string) (actual: string) =
+    if not (actual.Contains(expected, StringComparison.Ordinal)) then
+        fail $"expected output to contain {expected}"
+
+let assertNotContains (expected: string) (actual: string) =
+    if actual.Contains(expected, StringComparison.Ordinal) then
+        fail $"expected output not to contain {expected}"
+
+let processor = PresentationProcessor.create()
+let fixturePath = "test-scripts/fixtures/storytelling/hello-story.md"
+
+match processor.Parse fixturePath with
+| Error error -> fail $"fixture did not parse: {error}"
+| Ok presentation ->
+    if not (String.Equals(presentation.Metadata.PresentationMode, "story", StringComparison.OrdinalIgnoreCase)) then
+        fail "story presentation mode was not read from frontmatter"
+
+    let html =
+        Layouts.presentationLayout "Synthetic Story Demo"
+            (LayoutViews.presentationPageView presentation |> RenderView.AsString.xmlNode)
+        |> RenderView.AsString.xmlNode
+    assertContains "presentation-detail--story" html
+    assertContains "presentation-story-controls" html
+    assertContains "presentation-story-reading" html
+    assertContains "First chapter" html
+    assertContains "Second chapter" html
+    assertContains "/assets/css/presentation-story.css" html
+    assertContains "/assets/js/presentation-story.js" html
+    assertContains "data-auto-animate" html
+
+match processor.Parse "_src/resources/presentations/hello-world.md" with
+| Error error -> fail $"existing presentation failed to parse: {error}"
+| Ok legacy ->
+    let legacyHtml = LayoutViews.presentationPageView legacy |> RenderView.AsString.xmlNode
+    assertNotContains "presentation-detail--story" legacyHtml
+    assertNotContains "presentation-story-controls" legacyHtml
+
+match processor.Parse "test-scripts/fixtures/storytelling/invalid-mode.md" with
+| Ok _ -> fail "invalid presentation_mode should be rejected"
+| Error _ -> ()
+
+printfn "Presentation story regression checks passed."
+
+let svg =
+    Storytelling.Svg.barChart {
+        Title = "Posts by type"
+        Description = "Synthetic values for the demo."
+        Values = [ { Label = "<Notes>"; Value = 10 }; { Label = "Posts"; Value = 5 } ]
+    }
+
+assertContains "role=\"img\"" svg
+assertContains "&lt;Notes&gt;" svg
+assertContains "Synthetic values for the demo." svg

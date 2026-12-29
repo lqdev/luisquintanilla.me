@@ -27,6 +27,8 @@
     <Compile Include="BlockRenderers.fs" />
     <Compile Include="OutputComparison.fs" />
     <Compile Include="Services\Markdown.fs" />
+    <Compile Include="Storytelling\Model.fs" />
+    <Compile Include="Storytelling\Svg.fs" />
     <Compile Include="Services\Tag.fs" />
     <Compile Include="Services\AtProtoMediaValidation.fs" />
     <Compile Include="Services\ReadingTime.fs" />

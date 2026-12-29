@@ -544,8 +544,14 @@ let reviewPageView (review: Review) =
 
 let presentationPageView (presentation:Presentation) = 
     let publishDate = DateTimeOffset.Parse(presentation.Metadata.Date)
-    div [ _class "mr-auto content-detail-shell presentation-detail" ] [
-        article [ _class "h-entry individual-post content-detail content-detail--presentation presentation-shell presentation-article" ] [
+    let isStory =
+        String.Equals(presentation.Metadata.PresentationMode, "story", StringComparison.OrdinalIgnoreCase)
+    let presentationClass =
+        if isStory then "presentation-detail presentation-detail--story"
+        else "presentation-detail"
+    let readingContent = MarkdownService.convertMdToHtml presentation.Content
+    div [ _class ("mr-auto content-detail-shell " + presentationClass) ] [
+        article [ _class ("h-entry individual-post content-detail content-detail--presentation presentation-shell presentation-article" + (if isStory then " presentation-article--story" else "")) ] [
             header [ _class "post-header content-detail__header presentation-header" ] [
                 h1 [ _class "p-name post-title" ] [ Text presentation.Metadata.Title ]
                 div [ _class "post-meta presentation-meta" ] [
@@ -561,8 +567,14 @@ let presentationPageView (presentation:Presentation) =
             ]
             
             div [ _class "e-content post-content content-detail__body content-prose content-prose--presentation presentation-content" ] [
+                if isStory then
+                    div [ _class "presentation-story-controls"; attr "role" "group"; attr "aria-label" "Presentation view" ] [
+                        button [ _type "button"; _class "presentation-story-mode"; attr "data-view" "slides"; attr "aria-pressed" "true" ] [ Text "Present" ]
+                        button [ _type "button"; _class "presentation-story-mode"; attr "data-view" "reading"; attr "aria-pressed" "false" ] [ Text "Read" ]
+                    ]
+                    script [ _src "/assets/js/presentation-story.js"; flag "defer" ] []
                 // Embed Reveal.js presentation in the post content
-                div [ _class "presentation-container" ] [
+                div [ _class (if isStory then "presentation-container presentation-story-player" else "presentation-container") ] [
                     div [ _class "reveal" ] [
                         div [ _class "slides" ] [
                             section [ flag "data-markdown"; attr "data-separator-vertical" "\\r?\\n--\\r?\\n" ] [
@@ -573,6 +585,10 @@ let presentationPageView (presentation:Presentation) =
                         ]
                     ]
                 ]
+                if isStory then
+                    div [ _class "presentation-story-reading"; attr "data-story-reading" "true"; attr "aria-label" "Presentation as a readable article" ] [
+                        rawText readingContent
+                    ]
                 
                 // Resources section as part of the content
                 hr []

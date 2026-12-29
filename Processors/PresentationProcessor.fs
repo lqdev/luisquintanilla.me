@@ -41,12 +41,18 @@ module PresentationProcessor
                             | None -> parsedDoc.RawMarkdown
                         else parsedDoc.RawMarkdown
                     
-                    Ok {
-                        FileName = System.IO.Path.GetFileNameWithoutExtension(filePath)
-                        Metadata = metadata
-                        Content = markdownContent  // Store raw markdown for reveal.js
-                        MarkdownSource = Some markdownContent
-                    }
+                    let requestedMode =
+                        if isNull metadata.PresentationMode then "standard"
+                        else metadata.PresentationMode.Trim().ToLowerInvariant()
+                    if requestedMode <> "standard" && requestedMode <> "story" then
+                        Error (Diagnostics.ContentError.ParseFailure(filePath, "frontmatter", sprintf "Unknown presentation_mode '%s' (expected 'standard' or 'story')" metadata.PresentationMode))
+                    else
+                        Ok {
+                            FileName = System.IO.Path.GetFileNameWithoutExtension(filePath)
+                            Metadata = metadata
+                            Content = markdownContent  // Store raw markdown for reveal.js
+                            MarkdownSource = Some markdownContent
+                        }
                 | None -> Error (Diagnostics.ContentError.ParseFailure(filePath, "frontmatter", "no front-matter block found (expected a leading '---' fence)"))
             | Error e -> Error (Diagnostics.ofParseError filePath e)
         

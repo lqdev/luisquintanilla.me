@@ -234,7 +234,13 @@ module Layouts
                         if (presentationContainer && typeof Reveal !== 'undefined') {
                             Reveal.initialize({
                                 plugins: [RevealMarkdown, RevealHighlight, RevealNotes],
-                                embedded: true
+                                embedded: true,
+                                keyboardCondition: 'focused',
+                                autoAnimate: presentationContainer.classList.contains('presentation-story-player'),
+                                disableLayout: presentationContainer.classList.contains('presentation-story-player')
+                            }).then(function() {
+                                const story = document.querySelector('.presentation-detail--story');
+                                if (story) story.classList.add('presentation-story--ready');
                             });
                         }
                     });
@@ -331,7 +337,7 @@ module Layouts
         (metadata: PageMetadata)
         (pageTitle:string)
         (content:string) =
-        layoutCore true [] metadata pageTitle content
+        layoutCore true [ link [_rel "stylesheet"; _href "/assets/css/presentation-story.css"] ] metadata pageTitle content
 
     let presentationLayout (pageTitle:string) (content:string) =
         presentationLayoutAt (defaultPageMetadata pageTitle) pageTitle content

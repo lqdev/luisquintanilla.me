@@ -1,0 +1,88 @@
+.presentation-detail--story .presentation-story-controls {
+  display: flex;
+  justify-content: center;
+  gap: .5rem;
+  margin: 0 auto 1rem;
+}
+
+.presentation-detail--story .presentation-story-mode {
+  min-height: 2.75rem;
+  padding: .55rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.presentation-detail--story .presentation-story-mode[aria-pressed="true"] {
+  background: currentColor;
+  color: Canvas;
+}
+
+.presentation-detail--story .presentation-story-player {
+  width: min(100%, 75rem);
+  height: min(78svh, 56rem);
+  min-height: 22rem;
+  margin-inline: auto;
+  container-type: size;
+}
+
+.presentation-detail--story .presentation-story-player .reveal {
+  width: 100%;
+  height: 100%;
+}
+
+.presentation-detail--story .presentation-story-reading {
+  max-width: 52rem;
+  margin: 2rem auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.presentation-detail--story.presentation-story--ready:not(.presentation-story--reading) .presentation-story-reading {
+  display: none;
+}
+
+.presentation-detail--story.presentation-story--ready.presentation-story--reading .presentation-story-player {
+  display: none;
+}
+
+.presentation-detail--story .reveal .slides section {
+  text-align: start;
+}
+
+@container (max-aspect-ratio: 4/5) {
+  .presentation-detail--story .reveal .slides section {
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+    min-height: 100%;
+    padding: 1.25rem;
+    font-size: clamp(.8rem, 3cqh, 1.2rem);
+  }
+}
+
+@container (min-aspect-ratio: 4/5) {
+  .presentation-detail--story .reveal .slides section {
+    padding: clamp(1rem, 4cqh, 3rem) clamp(2rem, 6cqw, 6rem);
+  }
+}
+
+@media (max-height: 32rem) {
+  .presentation-detail--story .presentation-story-player {
+    height: 70svh;
+    min-height: 18rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presentation-detail--story *,
+  .presentation-detail--story *::before,
+  .presentation-detail--story *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
