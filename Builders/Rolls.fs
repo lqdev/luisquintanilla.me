@@ -4,7 +4,9 @@ module RollsBuilder
     open System
     open System.Security.Cryptography
     open System.Text
+    open System.Globalization
     open System.Xml.Linq
+    open Giraffe.ViewEngine
     open Domain
     open OpmlService
     open ViewGenerator
@@ -75,8 +77,8 @@ module RollsBuilder
                 match Uri.TryCreate(link.Url, UriKind.Absolute) with
                 | true, uri when (uri.Scheme = Uri.UriSchemeHttp || uri.Scheme = Uri.UriSchemeHttps) && String.IsNullOrEmpty(uri.UserInfo) -> ()
                 | _ -> invalidArg "links" $"Invalid Read Later URL: {link.Url}"
-                match DateTimeOffset.TryParse(link.DateAdded) with
-                | true, date -> link, date.ToUniversalTime()
+                match GenericBuilder.tryParseRssDate link.DateAdded with
+                | Some date -> link, date.ToUniversalTime()
                 | _ -> invalidArg "links" $"Invalid Read Later date: {link.DateAdded}")
             |> Array.sortByDescending snd
         let duplicateUrl =
@@ -89,13 +91,13 @@ module RollsBuilder
         let items =
             orderedLinks
             |> Array.map (fun (link, date) ->
-                let guidInput = link.Url + "\n" + date.ToString("O")
+                let guidInput = link.Url + "\n" + date.ToString("O", CultureInfo.InvariantCulture)
                 let guid = SHA256.HashData(Encoding.UTF8.GetBytes(guidInput)) |> Convert.ToHexString |> fun value -> value.ToLowerInvariant()
                 XElement(XName.Get "item",
                     XElement(XName.Get "title", if String.IsNullOrWhiteSpace(link.Title) then link.Url else link.Title),
                     XElement(XName.Get "link", link.Url),
                     XElement(XName.Get "guid", XAttribute(XName.Get "isPermaLink", "false"), guid),
-                    XElement(XName.Get "pubDate", date.ToString("R"))))
+                    XElement(XName.Get "pubDate", GenericBuilder.formatRssDate date)))
         let atom = XNamespace.Get "http://www.w3.org/2005/Atom"
         let collectionNs = XNamespace.Get "https://lqdev.me/resources/read-later/"
         let rss =
@@ -112,7 +114,8 @@ module RollsBuilder
         let rssContent = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + Environment.NewLine + rss.ToString()
         let readLaterContent = links |> readLaterView
         let readLaterPage =
-            generatePage
+            generateWithPageMetadata
+                [ link [ _rel "alternate"; _type "application/rss+xml"; _title "Read Later RSS"; _href feedPath ] ]
                 (pageMetadata "/resources/read-later/" "Articles and resources Luis Quintanilla plans to read later." "website")
                 readLaterContent
                 "default"
