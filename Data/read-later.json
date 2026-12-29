@@ -43,5 +43,10 @@
     "url": "https://lexontech.org/its-the-end-of-coding-again",
     "title": "It’s the end of coding. Again.",
     "dateAdded": "2026-12-29T01:26:16Z"
+  },
+  {
+    "url": "https://www.infoq.com/articles/your-evals-are-lying-to-you-debugging-llm-as-judge-and-rag/",
+    "title": "Your Evals Are Lying to You: Debugging LLM-as-Judge and RAG Evaluations Before Wrong Answers Ship",
+    "dateAdded": "2026-12-29T03:00:51Z"
   }
 ]
