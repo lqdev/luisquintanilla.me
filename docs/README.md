@@ -44,7 +44,8 @@ Everything here describes the site as it is now. How things got built is in
 ## Look something up
 
 - [Content types](reference/content-types.md), [build flags](reference/build.md)
-- [Feeds](reference/feeds.md), [URL structure](reference/url-structure.md)
+- [Feeds](reference/feeds.md), [URL structure](reference/url-structure.md),
+  [interactive presentations](reference/interactive-presentations.md)
 - [Tags](reference/tags.md), [slugs](reference/slugs.md)
 - [Reviews schema](reference/reviews-schema.md), [issue templates](reference/issue-templates.md)
 

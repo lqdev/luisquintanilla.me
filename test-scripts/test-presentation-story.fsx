@@ -5,6 +5,7 @@ open System
 open Domain
 open Giraffe.ViewEngine
 open Storytelling
+open MarkdownService
 
 let fail message = failwithf "presentation story regression: %s" message
 
@@ -63,3 +64,14 @@ let svg =
 assertContains "role=\"img\"" svg
 assertContains "&lt;Notes&gt;" svg
 assertContains "Synthetic values for the demo." svg
+
+let embedHtml =
+    convertMdToHtml ":::presentation\nslug: 2026-in-review\ntitle: My Review\n:::"
+assertContains "class=\"presentation-embed\"" embedHtml
+assertContains "/resources/presentations/2026-in-review/?embed=1" embedHtml
+assertContains "</iframe>" embedHtml
+assertContains "Open My Review" embedHtml
+
+let invalidEmbedHtml = convertMdToHtml ":::presentation\nslug: ../private\ntitle: Unsafe\n:::"
+assertContains "presentation-embed-error" invalidEmbedHtml
+assertNotContains "src=\"/resources/presentations/../private" invalidEmbedHtml

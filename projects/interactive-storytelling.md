@@ -28,17 +28,19 @@ Add interactive, data-driven presentations to lqdev.me using the existing F# sta
 | 00 | Baseline and umbrella worktree | Complete. Baseline strict build succeeded at `origin/main` 799230c0. |
 | 01 | Story metadata, readable view and initial generic SVG renderer | Integrated into the local umbrella. Build and targeted regressions pass. |
 | 02 | Responsive story navigation | Segmented scene controls and opt-in playback implemented. Browser review remains. |
-| 03 | First-class presentation integration | Partial. Existing presentation path has opt-in story mode. |
-| 04 | Post and note embeds, previews and figure references | Not started. |
+| 03 | First-class presentation integration | Existing presentation path has opt-in story mode. |
+| 04 | Post and note embeds, previews and figure references | Same-origin player block implemented and covered by regression checks. |
 | 05 | Annual aggregation and explicit snapshot export | Not started. |
 | 06 | Reusable charts and annual review narrative | Not started. |
 | 07 | Release validation and documentation | Not started. |
 
 ## Current implementation
 
-`presentation_mode: story` selects a responsive Reveal presentation and a readable HTML rendering generated from the same Markdown. The author can switch between Present and Read modes. Invalid mode values are rejected by the content processor. Existing files without the field keep standard rendering.
+`presentation_mode: story` selects a responsive Reveal presentation and a readable HTML rendering generated from the same Markdown. The author can switch between Present and Read modes, use scene progress controls, and start optional playback. Invalid mode values are rejected by the content processor. Existing files without the field keep standard rendering.
 
 The `Storytelling` namespace contains a generic chart input model and a deterministic SVG horizontal bar chart. It has no references to website content types or annual review code.
+
+Posts and notes can use `:::presentation` with a local presentation slug. The renderer constructs the same-origin route, adds an accessible title and standalone link, and rejects unsafe slugs. Text-only rendering removes the iframe while retaining its standalone link.
 
 ## Validation run
 
@@ -47,10 +49,11 @@ The `Storytelling` namespace contains a generic chart input model and a determin
 - `dotnet build --no-restore -p:NuGetLockFilePath=<private temp lock>` succeeded. The existing FS1104 warning remains.
 - `dotnet fsi test-scripts/test-presentation-story.fsx` passed.
 - `dotnet fsi test-scripts/test-content-details.fsx` passed.
+- `node --check _src/js/presentation-story.js` passed.
 - `git diff --check` passed after correcting workflow line endings.
 - A full strict site generation completed with the existing 68 broken-link findings. The same 68 links were present in the clean baseline before implementation.
 - Browser screenshots, responsive interaction tests and final annual data have not been produced.
 
 ## Next work
 
-Create a separate branch and worktree for the next work package. First complete browser validation of the current player. Then implement presentation references for posts and notes with readable RSS and text-only fallbacks. Keep visualization rendering generic and annual statistics in a separate adapter.
+Complete browser validation of the current player and embedded route. Then add first-class references to exported SVG figures, verify RSS fallbacks, and continue with annual statistics in a separate website adapter.

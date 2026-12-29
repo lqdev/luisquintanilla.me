@@ -59,6 +59,41 @@
   container-type: size;
 }
 
+.presentation-embed iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #111;
+}
+
+.presentation-embed figcaption {
+  margin-block: .5rem;
+}
+
+html.presentation-embedded body > nav,
+html.presentation-embedded body > footer,
+html.presentation-embedded .presentation-header,
+html.presentation-embedded .presentation-footer {
+  display: none;
+}
+
+html.presentation-embedded .main-content,
+html.presentation-embedded .content-wrapper,
+html.presentation-embedded .presentation-detail--story {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+html.presentation-embedded .presentation-story-player {
+  width: 100%;
+  height: 100svh;
+  min-height: 20rem;
+}
+
 .presentation-detail--story .presentation-story-player .reveal {
   width: 100%;
   height: 100%;

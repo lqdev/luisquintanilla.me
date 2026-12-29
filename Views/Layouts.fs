@@ -228,6 +228,9 @@ module Layouts
                     script [_src "/lib/revealjs/plugin/notes/notes.js"] []
                     script [_type "application/javascript"] [
                         rawText """
+                    if (new URLSearchParams(window.location.search).get('embed') === '1') {
+                        document.documentElement.classList.add('presentation-embedded');
+                    }
                     // Initialize Reveal.js when a presentation container is found on the page
                     document.addEventListener('DOMContentLoaded', function() {
                         const presentationContainer = document.querySelector('.presentation-container');
