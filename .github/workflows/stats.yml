@@ -19,6 +19,12 @@ jobs:
       - name: Build project
         run: dotnet build --no-restore          
       - name: Display Post Metrics
+        shell: bash
         run: |
-          dotnet fsi Scripts/stats.fsx >> $GITHUB_STEP_SUMMARY
+          set -euo pipefail
+          report="$RUNNER_TEMP/post-statistics.md"
+          dotnet fsi Scripts/stats.fsx > "$report"
+          test -s "$report"
+          grep -q '^# 📊 Content Statistics' "$report"
+          cat "$report" >> "$GITHUB_STEP_SUMMARY"
           echo "✅ Statistics summary generated successfully"

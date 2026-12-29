@@ -6,6 +6,10 @@ open Domain
 open Loaders
 open System
 open GenericBuilder
+open System.Globalization
+
+let yearOf (date: string) =
+    DateTimeOffset.Parse(date, CultureInfo.InvariantCulture).Year
 
 // Load posts
 let posts = loadPosts "_src"
@@ -22,14 +26,16 @@ let bookmarkResponses =
     let feedData = GenericBuilder.buildContentWithFeeds processor bookmarkFiles
     feedData |> List.map (fun item -> item.Content) |> List.toArray
 
-// Load reviews (Book objects from reviews/library directory)
+// Load reviews from every supported review category.
 let reviews = 
-    let bookFiles = 
-        System.IO.Directory.GetFiles(System.IO.Path.Join("_src", "reviews", "library"))
-        |> Array.filter (fun f -> f.EndsWith(".md"))
-        |> Array.toList
-    let processor = BookProcessor.create()
-    let feedData = GenericBuilder.buildContentWithFeeds processor bookFiles
+    let reviewsDir = System.IO.Path.Join("_src", "reviews")
+    let reviewFiles =
+        if System.IO.Directory.Exists(reviewsDir) then
+            System.IO.Directory.GetFiles(reviewsDir, "*.md", System.IO.SearchOption.AllDirectories)
+            |> Array.toList
+        else []
+    let processor = ReviewProcessor.create()
+    let feedData = GenericBuilder.buildContentWithFeeds processor reviewFiles
     feedData |> List.map (fun item -> item.Content) |> List.toArray
 
 // Load media (Album objects from media directory)
@@ -45,44 +51,44 @@ let media =
 // Organize posts by year
 let postCountsByYear = 
     posts
-    |> Array.countBy (fun (x:Post) -> DateTime.Parse(x.Metadata.Date) |> _.Year)
+    |> Array.countBy (fun (x:Post) -> yearOf x.Metadata.Date)
     |> Array.sortByDescending fst 
 
 let noteCountsByYear = 
     notes
-    |> Array.countBy (fun (x:Post) -> DateTime.Parse(x.Metadata.Date) |> _.Year)
+    |> Array.countBy (fun (x:Post) -> yearOf x.Metadata.Date)
     |> Array.sortByDescending fst
 
 let responseCountsByYear = 
     responses
-    |> Array.countBy (fun (x:Response) -> DateTime.Parse(x.Metadata.DatePublished) |> _.Year)
+    |> Array.countBy (fun (x:Response) -> yearOf x.Metadata.DatePublished)
     |> Array.sortByDescending fst
 
 let bookmarkCountsByYear = 
     bookmarkResponses
-    |> Array.countBy (fun (x:Response) -> DateTime.Parse(x.Metadata.DatePublished) |> _.Year)
+    |> Array.countBy (fun (x:Response) -> yearOf x.Metadata.DatePublished)
     |> Array.sortByDescending fst
 
 let reviewCountsByYear = 
     reviews
-    |> Array.countBy (fun (x:Book) -> DateTime.Parse(x.Metadata.DatePublished) |> _.Year)
+    |> Array.countBy (fun (x:Review) -> yearOf (x :> ITaggable).Date)
     |> Array.sortByDescending fst
 
 let mediaCountsByYear = 
     media
-    |> Array.countBy (fun (x:Album) -> DateTime.Parse(x.Metadata.Date) |> _.Year)
+    |> Array.countBy (fun (x:Album) -> yearOf x.Metadata.Date)
     |> Array.sortByDescending fst
 
 // Aggregate timeline content (all content that appears in homepage timeline)
 let timelineCountsByYear = 
     let allTimelineItems = 
         [
-            posts |> Array.map (fun x -> DateTime.Parse(x.Metadata.Date) |> _.Year)
-            notes |> Array.map (fun x -> DateTime.Parse(x.Metadata.Date) |> _.Year)
-            responses |> Array.map (fun x -> DateTime.Parse(x.Metadata.DatePublished) |> _.Year)
-            bookmarkResponses |> Array.map (fun x -> DateTime.Parse(x.Metadata.DatePublished) |> _.Year)
-            reviews |> Array.map (fun x -> DateTime.Parse(x.Metadata.DatePublished) |> _.Year)
-            media |> Array.map (fun x -> DateTime.Parse(x.Metadata.Date) |> _.Year)
+            posts |> Array.map (fun x -> yearOf x.Metadata.Date)
+            notes |> Array.map (fun x -> yearOf x.Metadata.Date)
+            responses |> Array.map (fun x -> yearOf x.Metadata.DatePublished)
+            bookmarkResponses |> Array.map (fun x -> yearOf x.Metadata.DatePublished)
+            reviews |> Array.map (fun x -> yearOf (x :> ITaggable).Date)
+            media |> Array.map (fun x -> yearOf x.Metadata.Date)
         ]
         |> Array.concat
     allTimelineItems
@@ -92,7 +98,7 @@ let timelineCountsByYear =
 // Organize responses by type
 let responsesByType = 
     responses
-    |> Array.filter(fun x -> (DateTime.Parse(x.Metadata.DatePublished) |> _.Year) = DateTime.UtcNow.Year)
+    |> Array.filter(fun x -> yearOf x.Metadata.DatePublished = DateTimeOffset.UtcNow.Year)
     |> Array.countBy(fun x -> x.Metadata.ResponseType)
     |> Array.sortByDescending(snd)
 
@@ -102,7 +108,7 @@ let allResponsesIncludingBookmarks = Array.append responses bookmarkResponses
 // Organize responses by tag (includes both responses and bookmarks)
 let responsesByTag = 
     allResponsesIncludingBookmarks
-    |> Array.filter(fun x -> (DateTime.Parse(x.Metadata.DatePublished) |> _.Year) = DateTime.UtcNow.Year)
+    |> Array.filter(fun x -> yearOf x.Metadata.DatePublished = DateTimeOffset.UtcNow.Year)
     |> Array.collect(fun x -> 
             match x.Metadata.Tags with
             | null -> [|"untagged"|]
@@ -115,9 +121,14 @@ let responsesByTag =
 // Organize responses by host name (domain) (includes both responses and bookmarks)
 let responsesByDomain = 
     allResponsesIncludingBookmarks
-    |> Array.filter(fun x -> (DateTime.Parse(x.Metadata.DatePublished) |> _.Year) = DateTime.UtcNow.Year)
+    |> Array.filter(fun x -> yearOf x.Metadata.DatePublished = DateTimeOffset.UtcNow.Year)
     |> Array.countBy(fun x -> Uri(x.Metadata.TargetUrl).Host)
     |> Array.sortByDescending(snd)
+
+let contentErrorCount = Diagnostics.errorCount ()
+if contentErrorCount > 0 then
+    eprintfn "Statistics report not generated because %d content item(s) failed to parse." contentErrorCount
+    Environment.Exit(1)
 
 // Utility function to display counts in markdown format
 let printEntryCounts<'a> (title:string) (entryCounts:('a * int) array) (n:int) = 
@@ -141,6 +152,8 @@ let printEntryCounts<'a> (title:string) (entryCounts:('a * int) array) (n:int) =
             |> Array.take n
             |> Array.iter(fun x -> printfn $"| {fst x} | {snd x} |")
             |> fun _ -> printfn ""
+        | _ -> ()
+    | _ -> ()
 
 // Print header
 printfn "# 📊 Content Statistics"
@@ -153,10 +166,10 @@ printfn ""
 printfn "This report analyzes content from the following directories and types:"
 printfn ""
 printfn "- **Blogs**: `_src/posts/` - Long-form blog posts"
-printfn "- **Notes**: `_src/feed/` - Short-form notes and updates"
+printfn "- **Notes**: `_src/notes/` - Short-form notes and updates"
 printfn "- **Responses**: `_src/responses/` - Replies, stars, and reshares"
 printfn "- **Bookmarks**: `_src/bookmarks/` - Saved links and bookmarks"
-printfn "- **Reviews**: `_src/reviews/library/` - Book reviews"
+printfn "- **Reviews**: `_src/reviews/` - Reviews across supported categories"
 printfn "- **Media**: `_src/media/` - Photo albums and media collections"
 printfn "- **Timeline (All)**: Aggregation of all content types above"
 printfn ""
