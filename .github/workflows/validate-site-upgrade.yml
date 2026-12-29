@@ -56,6 +56,7 @@ jobs:
             test-atproto-media \
             test-follow-yaml \
             test-text-only-assets \
+            test-rsvp-icon-regressions \
             test-qr-styled \
             test-browse-excerpts \
             test-travel-guide-rendering \
@@ -86,3 +87,4 @@ jobs:
       - run: npm audit
       - name: Run offline SDK compatibility tests
         run: npm test
+

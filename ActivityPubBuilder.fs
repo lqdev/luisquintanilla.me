@@ -6,6 +6,7 @@ open System.Text.Json
 open System.Text.Json.Serialization
 open System.Security.Cryptography
 open System.Text
+open System.Text.RegularExpressions
 open System.Diagnostics
 open GenericBuilder
 
@@ -734,7 +735,26 @@ let convertToAnnounceActivity (item: UnifiedFeeds.UnifiedFeedItem) : ActivityPub
 /// - "maybe"/"interested" → TentativeAccept: Indicates tentative acceptance
 /// - "no" → Reject: Indicates declining the event
 let convertToRsvpActivity (item: UnifiedFeeds.UnifiedFeedItem) : ActivityPubRsvp =
-    let activityId = generateActivityId (UnifiedFeeds.stableIdFor item) item.Content
+    // RSVP IDs were historically derived from CardHtml, including the Bootstrap
+    // status icon span. Keep that old presentation string as the hash input so
+    // replacing the site's icon library does not change already published IDs.
+    let identityContent =
+        let legacyIconClass, color =
+            match item.RsvpStatus |> Option.defaultValue "" |> fun value -> value.ToLowerInvariant() with
+            | "yes" -> "bi bi-check-circle-fill", "#28a745"
+            | "no" -> "bi bi-x-circle-fill", "#dc3545"
+            | "maybe" -> "bi bi-question-circle-fill", "#ffc107"
+            | "interested" -> "bi bi-calendar-check-fill", "#6c757d"
+            | _ -> "bi bi-calendar-event-fill", "#4a60b6"
+        let legacyIcon =
+            sprintf "<span class=\"%s\" style=\"margin-right:5px;color:%s;\"></span>" legacyIconClass color
+        Regex.Replace(
+            item.Content,
+            "<svg\\b(?=[^>]*\\bsite-icon-response\\b)[^>]*>.*?</svg>",
+            legacyIcon,
+            RegexOptions.IgnoreCase ||| RegexOptions.Singleline,
+            TimeSpan.FromSeconds(1.0))
+    let activityId = generateActivityId (UnifiedFeeds.stableIdFor item) identityContent
     let targetUrl = item.TargetUrl |> Option.defaultValue item.Url  // Fallback to item URL if no target
     
     let publishedDate =
@@ -1052,3 +1072,4 @@ let buildNodeInfo (unifiedItems: UnifiedFeeds.UnifiedFeedItem list) (outputDir: 
     Directory.CreateDirectory(dir) |> ignore
     File.WriteAllText(Path.Combine(dir, "2.1.json"), JsonSerializer.Serialize(nodeInfo, jsonOptions))
     printfn "  ✅ NodeInfo 2.1: %d local posts" unifiedItems.Length
+

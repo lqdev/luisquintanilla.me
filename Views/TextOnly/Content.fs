@@ -58,6 +58,15 @@ module TextOnlyContentProcessor =
                 let fullUrl = if src.StartsWith("http") then src else $"{Constants.Urls.canonical}{src}"
                 $"""<a href="{fullUrl}" target="_blank">[Image]</a>"""
             )
+
+            // Site icons are decorative and reference an external SVG sprite.
+            // Text-only pages keep the surrounding RSVP status and event link.
+            result <- Regex.Replace(
+                result,
+                "<svg\\b(?=[^>]*\\bsite-icon\\b)[^>]*>.*?</svg>",
+                "",
+                RegexOptions.IgnoreCase ||| RegexOptions.Singleline,
+                TimeSpan.FromSeconds(1.0))
             
             result
 
@@ -123,3 +132,4 @@ let normalizeContentType (contentType: string) =
         match contentType.Trim().ToLowerInvariant() with
         | "reply" | "reshare" | "star" | "rsvp" -> "responses"
         | other -> other
+
