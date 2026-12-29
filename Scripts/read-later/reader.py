@@ -44,6 +44,11 @@ def safe_url(value: str) -> str:
     p = urllib.parse.urlsplit(value)
     if p.scheme not in ("http", "https") or not p.hostname or p.username or p.password or p.port not in (None, 80, 443):
         raise ValueError("Feed contains an unsafe URL")
+    return value
+
+def validate_public_destination(value: str) -> str:
+    safe_url(value)
+    p = urllib.parse.urlsplit(value)
     for result in socket.getaddrinfo(p.hostname, p.port or (443 if p.scheme == "https" else 80), type=socket.SOCK_STREAM):
         ip = ipaddress.ip_address(result[4][0])
         if not ip.is_global:
@@ -101,7 +106,7 @@ def clean_html(content: str, url: str) -> str:
 def fetch_article(url: str) -> tuple[str, str]:
     current = url
     for _ in range(4):
-        safe_url(current)
+        validate_public_destination(current)
         response = requests.get(current, timeout=(5, 20), stream=True, allow_redirects=False,
                                 headers={"User-Agent": "ReadLaterEpub/1.0"})
         if response.is_redirect:
@@ -179,58 +184,60 @@ def make_book(items: list[dict], path: Path):
         raise ValueError("Generated EPUB is missing or exceeds size limit")
     return epub
 
-def publish_editions(feed_container, read_container, epub: Path | None, items: list[dict], service):
+def active_editions(editions: list[dict], active_guids: set[str], now: dt.datetime) -> list[dict]:
+    eligible = []
+    for edition in editions:
+        created = dt.datetime.fromisoformat(edition["created"])
+        if now - created < dt.timedelta(days=5) and set(edition["guids"]).issubset(active_guids):
+            eligible.append(edition)
+    eligible.sort(key=lambda edition: edition["created"], reverse=True)
+    return eligible[:5]
+
+def publish_editions(feed_container, read_container, epub: Path | None, items: list[dict], service, state: dict):
+    now = utcnow()
+    active = {item["guid"] for item in items}
+    editions = list(state.get("editions", []))
     if epub is not None:
         data = epub.read_bytes()
         digest = hashlib.sha256(data).hexdigest()
-        blob_name = f"read-later/editions/{digest}.epub"
+        blob_name = f"read-later/editions/{now:%Y%m%dT%H%M%SZ}-{digest[:12]}.epub"
         edition_blob = read_container.get_blob_client(blob_name)
-        try:
-            edition_blob.upload_blob(data, overwrite=False,
-                metadata={"guids": ",".join(sorted(item["guid"] for item in items))},
-                content_settings=ContentSettings(content_type="application/epub+zip"))
-        except Exception as ex:
-            if getattr(ex, "status_code", None) != 409:
-                raise
+        edition_blob.upload_blob(data, overwrite=False,
+            content_settings=ContentSettings(content_type="application/epub+zip"))
         read_container.get_blob_client(OUTPUT).upload_blob(data, overwrite=True,
             content_settings=ContentSettings(content_type="application/epub+zip", cache_control="private, no-store"))
+        editions.append({"digest": digest, "blob": blob_name, "created": now.isoformat(),
+                         "guids": sorted(active), "length": len(data)})
 
-    now = utcnow()
     delegation = service.get_user_delegation_key(now - dt.timedelta(minutes=5), now + dt.timedelta(days=6))
-    active = {item["guid"] for item in items}
-    editions = []
-    old = []
-    for blob in read_container.list_blobs(name_starts_with="read-later/editions/", include=["metadata"]):
-        guids = set((blob.metadata or {}).get("guids", "").split(",")) - {""}
-        if now - blob.last_modified.replace(tzinfo=dt.timezone.utc) >= dt.timedelta(days=5) or not guids.issubset(active):
-            old.append(blob.name)
-        else:
-            editions.append(blob)
-    editions.sort(key=lambda blob: blob.last_modified, reverse=True)
-    old.extend(blob.name for blob in editions[5:])
-    editions = editions[:5]
+    retained = active_editions(editions, active, now)
+    old = [edition for edition in editions if edition not in retained]
     channel = ET.Element("channel")
     ET.SubElement(channel, "title").text = "Read Later EPUBs"
     ET.SubElement(channel, "link").text = "https://lqdev.me/resources/read-later/"
     ET.SubElement(channel, "description").text = "Private EPUB editions of the Read Later collection."
     for edition in editions:
-        sas = generate_blob_sas(ACCOUNT, "read-later", edition.name, user_delegation_key=delegation,
+        if edition not in retained:
+            continue
+        sas = generate_blob_sas(ACCOUNT, "read-later", edition["blob"], user_delegation_key=delegation,
                                 permission=BlobSasPermissions(read=True), start=now-dt.timedelta(minutes=5),
                                 expiry=now+dt.timedelta(days=5, hours=23), protocol="https")
-        link = f"https://{ACCOUNT}.blob.core.windows.net/read-later/{edition.name}?{sas}"
+        link = f"https://{ACCOUNT}.blob.core.windows.net/read-later/{edition['blob']}?{sas}"
         entry = ET.SubElement(channel, "item")
-        edition_guid = Path(edition.name).stem
-        ET.SubElement(entry, "title").text = f"Read Later EPUB — {edition.last_modified:%Y-%m-%d}"
-        ET.SubElement(entry, "guid", {"isPermaLink": "false"}).text = edition_guid
-        ET.SubElement(entry, "pubDate").text = edition.last_modified.strftime("%a, %d %b %Y %H:%M:%S GMT")
+        ET.SubElement(entry, "title").text = f"Read Later EPUB — {edition['created'][:10]}"
+        ET.SubElement(entry, "guid", {"isPermaLink": "false"}).text = edition["digest"]
+        pub_date = dt.datetime.fromisoformat(edition["created"]).strftime("%a, %d %b %Y %H:%M:%S GMT")
+        ET.SubElement(entry, "pubDate").text = pub_date
         ET.SubElement(entry, "link").text = link
-        ET.SubElement(entry, "enclosure", {"url": link, "length": str(edition.size), "type": "application/epub+zip"})
+        ET.SubElement(entry, "enclosure", {"url": link, "length": str(edition["length"]), "type": "application/epub+zip"})
     xml = ET.Element("rss", {"version": "2.0"})
     xml.append(channel)
     feed_container.upload_blob("read-later/index.xml", ET.tostring(xml, encoding="utf-8", xml_declaration=True),
                                overwrite=True, content_settings=ContentSettings(content_type="application/rss+xml"))
-    for stale_name in old:
-        read_container.delete_blob(stale_name)
+    state["editions"] = retained
+    write_state(read_container, state)
+    for edition in old:
+        read_container.delete_blob(edition["blob"])
 
 def main():
     items = read_feed()
@@ -265,8 +272,10 @@ def main():
     if not items:
         empty = b'<?xml version="1.0"?><rss version="2.0"><channel><title>Read Later EPUBs</title><link>https://lqdev.me/resources/read-later/</link><description>Queue is empty.</description></channel></rss>'
         feeds.upload_blob("read-later/index.xml", empty, overwrite=True, content_settings=ContentSettings(content_type="application/rss+xml"))
-        for blob in cache.list_blobs(name_starts_with="read-later/editions/"):
-            cache.delete_blob(blob.name)
+        for edition in state.get("editions", []):
+            cache.delete_blob(edition["blob"])
+        state["editions"] = []
+        write_state(cache, state)
         try:
             cache.delete_blob(OUTPUT)
         except Exception:
@@ -276,18 +285,19 @@ def main():
         [(item["guid"], item["title"], item["date"], state["items"][item["guid"]].get("html", "")) for item in items],
         ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
     current = cache.get_blob_client(OUTPUT)
-    needs_book = state.get("fingerprint") != fingerprint or not current.exists()
+    recent_editions = active_editions(state.get("editions", []), {item["guid"] for item in items}, utcnow())
+    needs_book = state.get("fingerprint") != fingerprint or not current.exists() or not recent_editions
     if needs_book:
         with tempfile.TemporaryDirectory(prefix="read-later-") as folder:
             epub = make_book([state["items"][item["guid"]] for item in items], Path(folder))
             result = subprocess.run(["java", "-jar", os.environ["EPUBCHECK_JAR"], str(epub)], capture_output=True, text=True)
             if result.returncode:
                 raise RuntimeError("EPUB validation failed")
-            publish_editions(feeds, cache, epub, items, service)
+            publish_editions(feeds, cache, epub, items, service, state)
             state["fingerprint"] = fingerprint
             write_state(cache, state)
     else:
-        publish_editions(feeds, cache, None, items, service)
+        publish_editions(feeds, cache, None, items, service, state)
     print(f"Read Later run complete. saved={len(items)} new={new_count} fallback={failed_count}")
 
 if __name__ == "__main__":
