@@ -42,7 +42,14 @@ let renderWithClass icon classes =
         |> String.concat " "
     tag "svg"
         [ _class className
+          attr "width" "1em"
+          attr "height" "1em"
           attr "viewBox" "0 0 24 24"
+          attr "fill" "none"
+          attr "stroke" "currentColor"
+          attr "stroke-width" "1.75"
+          attr "stroke-linecap" "round"
+          attr "stroke-linejoin" "round"
           attr "aria-hidden" "true"
           attr "focusable" "false" ]
         [ tag "use" [ attr "href" $"/assets/images/icons.svg#{identifier}" ] [] ]
@@ -52,7 +59,14 @@ let render icon = renderWithClass icon ""
 let colored icon color =
     tag "svg"
         [ _class $"site-icon site-icon-{id icon} site-icon-response"
+          attr "width" "1em"
+          attr "height" "1em"
           attr "viewBox" "0 0 24 24"
+          attr "fill" "none"
+          attr "stroke" "currentColor"
+          attr "stroke-width" "1.75"
+          attr "stroke-linecap" "round"
+          attr "stroke-linejoin" "round"
           attr "style" $"color:{color};"
           attr "aria-hidden" "true"
           attr "focusable" "false" ]

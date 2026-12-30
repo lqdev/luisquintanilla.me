@@ -29,13 +29,37 @@ let referencePattern =
     Regex("""<use\b[^>]*\bhref=["']/assets/images/icons\.svg#([^"']+)["']""",
           RegexOptions.IgnoreCase)
 
+let iconPattern =
+    Regex("""<svg\b(?=[^>]*\bclass=["'][^"']*\bsite-icon\b)[^>]*>""",
+          RegexOptions.IgnoreCase)
+
+let getAttribute (tag: string) name =
+    let pattern = Regex($"""\b{Regex.Escape name}=["']([^"']+)["']""", RegexOptions.IgnoreCase)
+    let matched = pattern.Match tag
+    if matched.Success then Some matched.Groups.[1].Value else None
+
 let legacyPattern =
     Regex("""\bbi-[a-z0-9-]+""", RegexOptions.IgnoreCase)
 
 let mutable uses = 0
+let mutable clockIcons = 0
+let mutable responseIcons = 0
 
 for file in Directory.EnumerateFiles(publicRoot, "*.html", SearchOption.AllDirectories) do
     let html = File.ReadAllText file
+    for matched in iconPattern.Matches html do
+        let tag = matched.Value
+        let classes = getAttribute tag "class" |> Option.defaultValue ""
+        let required =
+            [ "width", "1em"; "height", "1em"; "viewBox", "0 0 24 24"
+              "fill", "none"; "stroke", "currentColor"; "stroke-width", "1.75"
+              "stroke-linecap", "round"; "stroke-linejoin", "round"
+              "aria-hidden", "true"; "focusable", "false" ]
+        for name, expected in required do
+            check (getAttribute tag name = Some expected)
+                ($"Icon in {file} has invalid {name} attribute")
+        if classes.Contains("site-icon-clock", StringComparison.Ordinal) then clockIcons <- clockIcons + 1
+        if classes.Contains("site-icon-response", StringComparison.Ordinal) then responseIcons <- responseIcons + 1
     for matched in referencePattern.Matches html do
         let id = matched.Groups.[1].Value
         check (ids.Contains id) ($"Unknown icon symbol {id}")
@@ -49,4 +73,6 @@ for file in Directory.EnumerateFiles(publicRoot, "*.html", SearchOption.AllDirec
         ($"Bootstrap JavaScript remains in {file}")
 
 check (uses > 0) "Generated pages reference the icon sprite"
+check (clockIcons > 0) "Generated pages contain a clock icon"
+check (responseIcons > 0) "Generated pages contain a colored response icon"
 printfn "Validated 47 symbols and %d generated icon references" uses
