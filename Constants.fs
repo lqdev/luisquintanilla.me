@@ -112,8 +112,8 @@ module Pwa =
 
     /// Service-worker cache version. Bump deliberately when the precache set or
     /// cached asset contents change so clients evict stale entries.
-    /// v1.0.6 refreshes cached assets for the timeline pager and responsive text layout.
-    let cacheVersion = "v1.0.6"
+    /// v1.0.7 refreshes cached stylesheets after the SVG icon migration.
+    let cacheVersion = "v1.0.7"
 
     /// Files precached by the service worker on install (`STATIC_CACHE_URLS`)
     /// and the source of truth for the injected list.
@@ -125,6 +125,9 @@ module Pwa =
           "/feed"
           "/offline.html"
           "/assets/css/main.css"
+          "/assets/css/custom/main.css"
+          "/assets/css/custom/components.css"
+          "/assets/css/custom/timeline.css"
           "/assets/js/main.js"
           "/assets/js/timeline.js"
           "/assets/js/clipboard.js"
