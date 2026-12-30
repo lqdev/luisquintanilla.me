@@ -79,7 +79,6 @@ assertContains "aspect-ratio: 16 / 9" storyCss
 assertContains "prefers-reduced-motion: reduce" storyCss
 assertContains "--r-main-font-size" storyCss
 assertContains "presentation-embedded body > .site-header" storyCss
-assertContains "max-height: 72svh" storyCss
 assertContains "presentation-story-reading h1" storyCss
 assertContains "padding: clamp(1.25rem, 4vw, 3.5rem) !important" storyCss
 assertContains ".presentation-story--reading .presentation-story-play" storyCss
@@ -88,6 +87,8 @@ assertContains "width: min(100%, 44rem)" storyCss
 assertContains "presentation-story-play-pulse" storyCss
 assertContains "aspect-ratio: 4 / 3" storyCss
 assertContains "data-story-paused=\"true\"" storyCss
+assertNotContains "max-height: 72svh" storyCss
+assertNotContains "max-height: 54svh" storyCss
 
 let storyScript = File.ReadAllText "_src/js/presentation-story.js"
 assertContains "if (root.classList.contains('presentation-story--reading')) return;" storyScript
@@ -97,6 +98,9 @@ assertContains "Resume automatic playback" storyScript
 assertContains "performance.now() + remaining" storyScript
 assertContains "window.setTimeout" storyScript
 assertNotContains "window.setInterval" storyScript
+
+let presentationLayoutSource = File.ReadAllText "Views/LayoutViews.fs"
+assertContains "not (isNull presentation.Metadata.Resources) && presentation.Metadata.Resources.Length > 0" presentationLayoutSource
 
 let invalidEmbedHtml = convertMdToHtml ":::presentation\nslug: ../private\ntitle: Unsafe\n:::"
 assertContains "presentation-embed-error" invalidEmbedHtml

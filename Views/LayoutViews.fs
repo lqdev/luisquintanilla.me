@@ -592,13 +592,14 @@ let presentationPageView (presentation:Presentation) =
                         rawText readingContent
                     ]
                 
-                // Resources section as part of the content
-                hr []
-                h3 [] [Text "Resources"]
-                ul [] [
-                    for resource in presentation.Metadata.Resources do
-                        li [] [a [_href $"{resource.Url}"] [Text resource.Text]]
-                ]
+                if not (isNull presentation.Metadata.Resources) && presentation.Metadata.Resources.Length > 0 then
+                    // Resources section as part of the content
+                    hr []
+                    h3 [] [Text "Resources"]
+                    ul [] [
+                        for resource in presentation.Metadata.Resources do
+                            li [] [a [_href $"{resource.Url}"] [Text resource.Text]]
+                    ]
             ]
             
             footer [ _class "post-footer content-detail__footer presentation-footer" ] [

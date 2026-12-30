@@ -153,7 +153,6 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
   width: min(100%, 28rem);
   height: auto;
   min-height: 0;
-  max-height: 70svh;
   aspect-ratio: 9 / 16;
   margin-inline: auto;
   overflow: hidden;
@@ -256,7 +255,6 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
   width: min(100%, 20rem);
   height: auto;
   aspect-ratio: 9 / 16;
-  max-height: 64svh;
   border: 0;
   border-radius: .75rem;
   background: #101010;
@@ -274,14 +272,12 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
 @media (min-width: 52rem) {
   .presentation-detail--story .presentation-story-player {
     width: min(100%, 76rem);
-    max-height: 72svh;
     aspect-ratio: 16 / 9;
   }
 
   .presentation-embed iframe {
     width: min(100%, 44rem);
     aspect-ratio: 4 / 3;
-    max-height: 58svh;
   }
 
   .presentation-detail--story .presentation-story-player .reveal .slides section {
@@ -320,8 +316,9 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
   }
 
   .presentation-detail--story .presentation-story-player {
-    width: min(100%, 76rem);
-    max-height: 58svh;
+    width: auto;
+    height: 58svh;
+    max-width: 100%;
     aspect-ratio: 16 / 9;
   }
 }
@@ -388,7 +385,6 @@ html.presentation-embedded .presentation-story-player {
   width: min(100%, 44rem);
   height: auto;
   min-height: 0;
-  max-height: 54svh;
   aspect-ratio: 16 / 9;
   margin: .25rem auto;
   border-radius: .75rem;
@@ -449,7 +445,6 @@ html.presentation-embedded:has(.presentation-story--reading) .presentation-story
 
   html.presentation-embedded .presentation-story-player {
     width: min(100%, 15rem);
-    max-height: 54svh;
     aspect-ratio: 9 / 16;
   }
 }

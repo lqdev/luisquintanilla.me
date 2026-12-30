@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const update = () => {
                 const current = reveal.getIndices().h || 0;
+                root.removeAttribute('data-story-completed');
                 Array.from(progress.children).forEach((segment, index) => {
                     if (index === current) segment.setAttribute('aria-current', 'step');
                     else segment.removeAttribute('aria-current');
@@ -50,13 +51,21 @@ document.addEventListener('DOMContentLoaded', () => {
             };
             stopPlayback = stopPlaybackLocal;
 
+            const finishPlayback = () => {
+                stopPlaybackLocal();
+                root.dataset.storyCompleted = 'true';
+                Array.from(progress.children).forEach((segment) => {
+                    segment.dataset.complete = 'true';
+                });
+            };
+
             const scheduleNext = () => {
                 deadline = performance.now() + remaining;
                 timer = window.setTimeout(() => {
                     timer = null;
                     remaining = slideDuration;
                     if ((reveal.getIndices().h || 0) >= scenes.length - 1) {
-                        stopPlaybackLocal();
+                        finishPlayback();
                         return;
                     }
                     reveal.next();
