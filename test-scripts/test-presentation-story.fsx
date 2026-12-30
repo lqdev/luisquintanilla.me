@@ -100,6 +100,10 @@ assertContains "performance.now() + remaining" storyScript
 assertContains "window.setTimeout" storyScript
 assertNotContains "window.setInterval" storyScript
 
+let svgSource = File.ReadAllText "Storytelling/Svg.fs"
+assertContains "fill=\\\"#f4f1ea\\\"" svgSource
+assertContains "fill=\\\"#e2a950\\\"" svgSource
+
 let presentationLayoutSource = File.ReadAllText "Views/LayoutViews.fs"
 assertContains "not (isNull presentation.Metadata.Resources) && presentation.Metadata.Resources.Length > 0" presentationLayoutSource
 
