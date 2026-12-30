@@ -39,15 +39,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 playing = false;
                 play.textContent = 'Play';
                 play.setAttribute('aria-pressed', 'false');
+                play.setAttribute('aria-label', 'Play presentation automatically');
+                root.removeAttribute('data-story-playing');
             };
             stopPlayback = stopPlaybackLocal;
 
             const startPlayback = () => {
+                if (root.classList.contains('presentation-story--reading')) return;
                 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                 if ((reveal.getIndices().h || 0) >= scenes.length - 1) reveal.slide(0);
                 playing = true;
                 play.textContent = 'Pause';
                 play.setAttribute('aria-pressed', 'true');
+                play.setAttribute('aria-label', 'Pause automatic playback');
+                root.dataset.storyPlaying = 'true';
                 timer = window.setInterval(() => {
                     if ((reveal.getIndices().h || 0) >= scenes.length - 1) stopPlaybackLocal();
                     else reveal.next();
@@ -65,7 +70,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 progress.append(segment);
             });
 
-            play.addEventListener('click', () => playing ? stopPlaybackLocal() : startPlayback());
+            play.setAttribute('aria-label', 'Play presentation automatically');
+            play.addEventListener('click', () => {
+                if (root.classList.contains('presentation-story--reading')) return;
+                playing ? stopPlaybackLocal() : startPlayback();
+            });
             root.addEventListener('pointerdown', (input) => {
                 if (playing && !play.contains(input.target)) stopPlaybackLocal();
             });

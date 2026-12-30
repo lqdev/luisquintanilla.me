@@ -85,6 +85,7 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
 }
 
 .presentation-detail--story .presentation-story-progress button {
+  position: relative;
   flex: 1 1 0;
   min-width: 0;
   min-height: 1.75rem;
@@ -103,9 +104,26 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
   content: "";
 }
 
-.presentation-detail--story .presentation-story-progress button[aria-current="step"]::before,
 .presentation-detail--story .presentation-story-progress button[data-complete="true"]::before {
   background: var(--accent-color, currentColor);
+}
+
+.presentation-detail--story .presentation-story-progress button[aria-current="step"]::after {
+  position: absolute;
+  inset: .65rem 0 auto;
+  width: 0;
+  height: .24rem;
+  border-radius: 999px;
+  background: var(--accent-color, currentColor);
+  content: "";
+}
+
+.presentation-detail--story[data-story-playing="true"] .presentation-story-progress button[aria-current="step"]::after {
+  animation: presentation-story-progress-fill 6s linear forwards;
+}
+
+@keyframes presentation-story-progress-fill {
+  to { width: 100%; }
 }
 
 .presentation-detail--story .presentation-story-player {
@@ -141,6 +159,22 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
 .presentation-detail--story .reveal .slides section {
   text-align: start;
   overflow-wrap: anywhere;
+}
+
+@container (max-aspect-ratio: 4/5) {
+  .presentation-detail--story .reveal .slides section {
+    display: grid;
+    align-content: center;
+    gap: .85em;
+    min-height: 100%;
+    padding: clamp(1.25rem, 7cqw, 2rem);
+  }
+}
+
+@container (min-aspect-ratio: 4/5) {
+  .presentation-detail--story .reveal .slides section {
+    padding: clamp(1.5rem, 5cqw, 4.5rem);
+  }
 }
 
 .presentation-detail--story .reveal .slides section > :is(p, ul, ol, blockquote) {
@@ -203,11 +237,17 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
   display: none;
 }
 
+.presentation-detail--story.presentation-story--reading .presentation-story-progress,
+.presentation-detail--story.presentation-story--reading .presentation-story-play {
+  display: none;
+}
+
 .presentation-embed iframe {
   display: block;
-  width: min(100%, 28rem);
+  width: min(100%, 22rem);
   height: auto;
   aspect-ratio: 9 / 16;
+  max-height: 64svh;
   border: 0;
   border-radius: .75rem;
   background: #101010;
@@ -230,9 +270,10 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
   }
 
   .presentation-embed iframe {
-    width: 100%;
+    width: min(100%, 54rem);
     max-width: 76rem;
     aspect-ratio: 16 / 9;
+    max-height: 58svh;
   }
 }
 
@@ -338,9 +379,49 @@ html.presentation-embedded .presentation-story-player {
 
 html.presentation-embedded .presentation-content > hr,
 html.presentation-embedded .presentation-content > h3,
-html.presentation-embedded .presentation-content > ul,
-html.presentation-embedded .presentation-story-reading {
+html.presentation-embedded .presentation-content > ul {
   display: none;
+}
+
+html.presentation-embedded:has(.presentation-story--reading),
+html.presentation-embedded:has(.presentation-story--reading) body {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+}
+
+html.presentation-embedded:has(.presentation-story--reading) .main-content,
+html.presentation-embedded:has(.presentation-story--reading) .main-content > .content-wrapper,
+html.presentation-embedded:has(.presentation-story--reading) .presentation-detail--story,
+html.presentation-embedded:has(.presentation-story--reading) .presentation-article--story,
+html.presentation-embedded:has(.presentation-story--reading) .presentation-content {
+  height: auto;
+  min-height: 100%;
+  overflow: visible;
+}
+
+html.presentation-embedded:has(.presentation-story--reading) .presentation-story-controls {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block: .25rem;
+  background: var(--background-color, #fff);
+}
+
+html.presentation-embedded:has(.presentation-story--reading) .presentation-story-progress,
+html.presentation-embedded:has(.presentation-story--reading) .presentation-story-play {
+  display: none;
+}
+
+html.presentation-embedded:has(.presentation-story--reading) .presentation-story-reading {
+  display: block;
+  width: min(100%, 68ch);
+  margin: 0 auto;
+  padding: 1rem clamp(1rem, 5vw, 2rem) 2rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: clamp(1rem, .95rem + .5vw, 1.125rem);
 }
 
 @media (prefers-reduced-motion: reduce) {

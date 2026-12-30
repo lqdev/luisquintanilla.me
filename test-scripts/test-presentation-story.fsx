@@ -81,6 +81,15 @@ assertContains "--r-main-font-size" storyCss
 assertContains "presentation-embedded body > .site-header" storyCss
 assertContains "max-height: 72svh" storyCss
 assertContains "presentation-story-reading h1" storyCss
+assertContains "padding: clamp(1.25rem, 7cqw, 2rem)" storyCss
+assertContains ".presentation-story--reading .presentation-story-play" storyCss
+assertContains "presentation-story-progress-fill" storyCss
+assertContains "width: min(100%, 54rem)" storyCss
+
+let storyScript = File.ReadAllText "_src/js/presentation-story.js"
+assertContains "if (root.classList.contains('presentation-story--reading')) return;" storyScript
+assertContains "root.dataset.storyPlaying = 'true'" storyScript
+assertContains "Pause automatic playback" storyScript
 
 let invalidEmbedHtml = convertMdToHtml ":::presentation\nslug: ../private\ntitle: Unsafe\n:::"
 assertContains "presentation-embed-error" invalidEmbedHtml
