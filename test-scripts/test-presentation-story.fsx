@@ -77,6 +77,10 @@ let storyCss = File.ReadAllText "_src/css/presentation-story.css"
 assertContains "aspect-ratio: 9 / 16" storyCss
 assertContains "aspect-ratio: 16 / 9" storyCss
 assertContains "prefers-reduced-motion: reduce" storyCss
+assertContains "--r-main-font-size" storyCss
+assertContains "presentation-embedded body > .site-header" storyCss
+assertContains "max-height: 72svh" storyCss
+assertContains "presentation-story-reading h1" storyCss
 
 let invalidEmbedHtml = convertMdToHtml ":::presentation\nslug: ../private\ntitle: Unsafe\n:::"
 assertContains "presentation-embed-error" invalidEmbedHtml

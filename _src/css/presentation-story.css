@@ -1,123 +1,198 @@
-.presentation-detail--story .presentation-story-controls {
-  display: flex;
-  justify-content: center;
-  gap: .5rem;
-  margin: 0 auto 1rem;
+/* Story pages use the site's content shell while the player has its own
+   predictable portrait and landscape frames. */
+body:has(.presentation-detail--story) .main-content {
+  padding-inline: clamp(1rem, 3vw, 2rem);
 }
 
-.presentation-detail--story .presentation-story-mode {
+body:has(.presentation-detail--story) .main-content > .content-wrapper {
+  width: 100%;
+  max-width: 84rem;
+}
+
+.presentation-detail--story {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+}
+
+.presentation-detail--story .presentation-header {
+  max-width: 72rem;
+  margin: 0 auto clamp(1rem, 2.5vw, 2rem);
+}
+
+.presentation-detail--story .presentation-header .post-title {
+  max-width: 24ch;
+  margin-block: 0 .35em;
+  font-size: clamp(1.8rem, 1.35rem + 2.1vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.presentation-detail--story .presentation-meta {
+  color: var(--text-muted, inherit);
+  font-size: .92rem;
+}
+
+.presentation-detail--story .presentation-content {
+  max-width: none;
+  margin-inline: auto;
+}
+
+.presentation-detail--story .presentation-story-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem;
+  margin: 0 auto .75rem;
+}
+
+.presentation-detail--story .presentation-story-mode,
+.presentation-detail--story .presentation-story-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 5rem;
   min-height: 2.75rem;
   padding: .55rem 1rem;
-  border: 1px solid currentColor;
+  border: 1px solid var(--border-color, currentColor);
   border-radius: 999px;
-  background: transparent;
-  color: inherit;
+  background: var(--background-color, transparent);
+  color: var(--text-color, inherit);
   font: inherit;
+  font-size: .95rem;
+  line-height: 1.2;
   cursor: pointer;
 }
 
-.presentation-detail--story .presentation-story-mode[aria-pressed="true"] {
-  background: currentColor;
-  color: Canvas;
+.presentation-detail--story .presentation-story-mode[aria-pressed="true"],
+.presentation-detail--story .presentation-story-play[aria-pressed="true"] {
+  border-color: var(--accent-color, currentColor);
+  background: var(--accent-color, currentColor);
+  color: var(--on-accent, Canvas);
+}
+
+.presentation-detail--story :where(.presentation-story-mode, .presentation-story-play, .presentation-story-progress button):focus-visible {
+  outline: 3px solid var(--accent-color, currentColor);
+  outline-offset: 3px;
 }
 
 .presentation-detail--story .presentation-story-progress {
   display: flex;
-  gap: .25rem;
-  width: min(100%, 75rem);
+  gap: clamp(.2rem, .55vw, .45rem);
+  width: min(100%, 76rem);
   margin: 0 auto .75rem;
 }
 
 .presentation-detail--story .presentation-story-progress button {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
-  min-height: 1.25rem;
-  padding: .45rem 0;
+  min-height: 1.75rem;
+  padding: .65rem 0;
   border: 0;
+  border-radius: 0;
   background: transparent;
   cursor: pointer;
 }
 
 .presentation-detail--story .presentation-story-progress button::before {
   display: block;
-  height: .2rem;
+  height: .24rem;
   border-radius: 999px;
-  background: color-mix(in srgb, currentColor 24%, transparent);
+  background: color-mix(in srgb, var(--text-color, currentColor) 24%, transparent);
   content: "";
 }
 
 .presentation-detail--story .presentation-story-progress button[aria-current="step"]::before,
 .presentation-detail--story .presentation-story-progress button[data-complete="true"]::before {
-  background: currentColor;
+  background: var(--accent-color, currentColor);
 }
 
 .presentation-detail--story .presentation-story-player {
-  width: min(100%, 75rem);
-  height: min(78svh, 56rem);
-  min-height: 22rem;
+  width: min(100%, 28rem);
+  height: auto;
+  min-height: 0;
+  max-height: 70svh;
+  aspect-ratio: 9 / 16;
   margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: clamp(.5rem, 1.5vw, 1rem);
+  background: #101010;
+  box-shadow: 0 1rem 3rem color-mix(in srgb, #000 18%, transparent);
   container-type: size;
 }
 
-.presentation-embed iframe {
-  display: block;
-  width: min(100%, 28rem);
-  height: auto;
-  aspect-ratio: 9 / 16;
-  border: 0;
-  background: #111;
-  margin-inline: auto;
-}
-
-@media (min-width: 52rem) {
-  .presentation-embed iframe {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-  }
-}
-
-.presentation-embed figcaption {
-  margin-block: .5rem;
-}
-
-html.presentation-embedded body > nav,
-html.presentation-embedded body > footer,
-html.presentation-embedded .presentation-header,
-html.presentation-embedded .presentation-footer {
-  display: none;
-}
-
-html.presentation-embedded .main-content,
-html.presentation-embedded .content-wrapper,
-html.presentation-embedded .presentation-detail--story {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-
-html.presentation-embedded .presentation-story-player {
-  width: 100%;
-  height: 100svh;
-  min-height: 20rem;
-}
-
-html.presentation-embedded .presentation-content > hr,
-html.presentation-embedded .presentation-content > h3,
-html.presentation-embedded .presentation-content > ul,
-html.presentation-embedded .presentation-story-reading {
-  display: none;
-}
-
 .presentation-detail--story .presentation-story-player .reveal {
+  --r-main-font-size: 1.1rem;
+  --r-main-font-size: clamp(1rem, 2.5cqh, 1.35rem);
+  --r-heading1-size: 3rem;
+  --r-heading-text-transform: none;
+  --r-heading-margin: 0 0 .65em;
+  --r-heading1-size: clamp(2rem, 7cqw, 4.25rem);
+  --r-heading2-size: 2rem;
+  --r-heading2-size: clamp(1.65rem, 5.5cqw, 3.25rem);
+  --r-heading3-size: 1.5rem;
+  --r-heading3-size: clamp(1.3rem, 4.25cqw, 2.25rem);
   width: 100%;
   height: 100%;
 }
 
+.presentation-detail--story .reveal .slides section {
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.presentation-detail--story .reveal .slides section > :is(p, ul, ol, blockquote) {
+  max-width: 54ch;
+}
+
+.presentation-detail--story .reveal .slides section img,
+.presentation-detail--story .reveal .slides section svg,
+.presentation-detail--story .reveal .slides section video {
+  max-width: 100%;
+  max-height: 58cqh;
+  object-fit: contain;
+}
+
 .presentation-detail--story .presentation-story-reading {
-  max-width: 52rem;
-  margin: 2rem auto;
-  padding: clamp(1rem, 4vw, 3rem);
+  width: min(100%, 68ch);
+  margin: clamp(1.5rem, 4vw, 3rem) auto;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  border: 1px solid color-mix(in srgb, var(--border-color, currentColor) 55%, transparent);
+  border-radius: var(--border-radius-lg, .75rem);
+  background: var(--background-subtle, transparent);
+  font-size: clamp(1.0625rem, 1rem + .25vw, 1.2rem);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.presentation-detail--story .presentation-story-reading :is(h1, h2, h3, h4) {
+  max-width: 26ch;
+  margin-block: 1.8em .6em;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.presentation-detail--story .presentation-story-reading h1 {
+  margin-top: 0;
+  font-size: clamp(2rem, 1.45rem + 2.2vw, 3rem);
+}
+
+.presentation-detail--story .presentation-story-reading h2 {
+  font-size: clamp(1.55rem, 1.25rem + 1vw, 2rem);
+}
+
+.presentation-detail--story .presentation-story-reading :is(p, ul, ol, blockquote) {
+  max-width: 62ch;
+}
+
+.presentation-detail--story .presentation-story-reading img,
+.presentation-detail--story .presentation-story-reading svg,
+.presentation-detail--story .presentation-story-reading video {
+  max-width: 100%;
+  height: auto;
 }
 
 .presentation-detail--story.presentation-story--ready:not(.presentation-story--reading) .presentation-story-reading {
@@ -128,32 +203,144 @@ html.presentation-embedded .presentation-story-reading {
   display: none;
 }
 
-.presentation-detail--story .reveal .slides section {
-  text-align: start;
+.presentation-embed iframe {
+  display: block;
+  width: min(100%, 28rem);
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border: 0;
+  border-radius: .75rem;
+  background: #101010;
+  margin-inline: auto;
 }
 
-@container (max-aspect-ratio: 4/5) {
-  .presentation-detail--story .reveal .slides section {
-    display: grid;
-    align-content: center;
-    gap: 1rem;
-    min-height: 100%;
-    padding: 1.25rem;
-    font-size: clamp(.8rem, 3cqh, 1.2rem);
-  }
+.presentation-embed figcaption {
+  max-width: 60ch;
+  margin: .65rem auto 0;
+  font-size: .95rem;
+  line-height: 1.5;
 }
 
-@container (min-aspect-ratio: 4/5) {
-  .presentation-detail--story .reveal .slides section {
-    padding: clamp(1rem, 4cqh, 3rem) clamp(2rem, 6cqw, 6rem);
-  }
-}
-
-@media (max-height: 32rem) {
+/* Reveal uses a widescreen frame on tablets and desktop. */
+@media (min-width: 52rem) {
   .presentation-detail--story .presentation-story-player {
-    height: 70svh;
-    min-height: 18rem;
+    width: min(100%, 76rem);
+    max-height: 72svh;
+    aspect-ratio: 16 / 9;
   }
+
+  .presentation-embed iframe {
+    width: 100%;
+    max-width: 76rem;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 30rem) {
+  body:has(.presentation-detail--story) .main-content {
+    padding-inline: .75rem;
+  }
+
+  .presentation-detail--story .presentation-header .post-title {
+    font-size: clamp(1.7rem, 8vw, 2.15rem);
+  }
+
+  .presentation-detail--story .presentation-story-mode,
+  .presentation-detail--story .presentation-story-play {
+    min-width: 4.5rem;
+    min-height: 2.6rem;
+    padding-inline: .8rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 34rem) {
+  .presentation-detail--story .presentation-story-controls {
+    margin-bottom: .25rem;
+  }
+
+  .presentation-detail--story .presentation-story-progress {
+    margin-bottom: .25rem;
+  }
+
+  .presentation-detail--story .presentation-story-player {
+    width: min(100%, 76rem);
+    max-height: 58svh;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* Embed routes fill the iframe and hide the surrounding site chrome. */
+html.presentation-embedded,
+html.presentation-embedded body {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+html.presentation-embedded body > .site-header,
+html.presentation-embedded body > nav,
+html.presentation-embedded body > footer,
+html.presentation-embedded .presentation-header,
+html.presentation-embedded .presentation-footer {
+  display: none;
+}
+
+html.presentation-embedded .main-content,
+html.presentation-embedded .main-content > .content-wrapper,
+html.presentation-embedded .presentation-detail--story,
+html.presentation-embedded .presentation-article--story,
+html.presentation-embedded .presentation-content {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+html.presentation-embedded .presentation-content {
+  display: flex;
+  flex-direction: column;
+}
+
+html.presentation-embedded .presentation-story-controls {
+  flex: 0 0 auto;
+  gap: .3rem;
+  margin: .35rem 0 .1rem;
+}
+
+html.presentation-embedded .presentation-story-mode,
+html.presentation-embedded .presentation-story-play {
+  min-height: 2.25rem;
+  padding: .35rem .8rem;
+  font-size: .875rem;
+}
+
+html.presentation-embedded .presentation-story-progress {
+  flex: 0 0 auto;
+  width: 100%;
+  margin: 0 0 .25rem;
+}
+
+html.presentation-embedded .presentation-story-player {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html.presentation-embedded .presentation-content > hr,
+html.presentation-embedded .presentation-content > h3,
+html.presentation-embedded .presentation-content > ul,
+html.presentation-embedded .presentation-story-reading {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
