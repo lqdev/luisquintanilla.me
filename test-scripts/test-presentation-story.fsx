@@ -81,6 +81,7 @@ assertContains "--r-main-font-size" storyCss
 assertContains "presentation-embedded body > .site-header" storyCss
 assertContains "presentation-story-reading h1" storyCss
 assertContains "padding: clamp(1.25rem, 4vw, 3.5rem) !important" storyCss
+assertContains "width: min(100%, 18rem)" storyCss
 assertContains ".presentation-story--reading .presentation-story-play" storyCss
 assertContains "presentation-story-progress-fill" storyCss
 assertContains "width: min(100%, 44rem)" storyCss

@@ -294,6 +294,10 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
     font-size: clamp(1.7rem, 8vw, 2.15rem);
   }
 
+  .presentation-detail--story .presentation-story-player {
+    width: min(100%, 18rem);
+  }
+
   .presentation-detail--story .presentation-story-player .reveal .slides section {
     padding: 1rem !important;
   }
