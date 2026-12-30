@@ -84,7 +84,9 @@ assertContains "presentation-story-reading h1" storyCss
 assertContains "padding: clamp(1.25rem, 7cqw, 2rem)" storyCss
 assertContains ".presentation-story--reading .presentation-story-play" storyCss
 assertContains "presentation-story-progress-fill" storyCss
-assertContains "width: min(100%, 54rem)" storyCss
+assertContains "width: min(100%, 44rem)" storyCss
+assertContains "presentation-story-play-pulse" storyCss
+assertContains "aspect-ratio: 4 / 3" storyCss
 
 let storyScript = File.ReadAllText "_src/js/presentation-story.js"
 assertContains "if (root.classList.contains('presentation-story--reading')) return;" storyScript

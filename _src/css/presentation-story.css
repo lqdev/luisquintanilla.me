@@ -72,6 +72,21 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
   color: var(--on-accent, Canvas);
 }
 
+.presentation-detail--story .presentation-story-play[aria-pressed="true"]::before {
+  width: .55rem;
+  height: .55rem;
+  margin-inline-end: .5rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 .65rem currentColor;
+  content: "";
+  animation: presentation-story-play-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes presentation-story-play-pulse {
+  to { opacity: .45; transform: scale(.75); }
+}
+
 .presentation-detail--story :where(.presentation-story-mode, .presentation-story-play, .presentation-story-progress button):focus-visible {
   outline: 3px solid var(--accent-color, currentColor);
   outline-offset: 3px;
@@ -120,6 +135,10 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
 
 .presentation-detail--story[data-story-playing="true"] .presentation-story-progress button[aria-current="step"]::after {
   animation: presentation-story-progress-fill 6s linear forwards;
+}
+
+.presentation-detail--story[data-story-playing="true"] .presentation-story-progress button[aria-current="step"]::before {
+  background: color-mix(in srgb, var(--accent-color, currentColor) 36%, var(--background-color, #222));
 }
 
 @keyframes presentation-story-progress-fill {
@@ -244,7 +263,7 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
 
 .presentation-embed iframe {
   display: block;
-  width: min(100%, 22rem);
+  width: min(100%, 20rem);
   height: auto;
   aspect-ratio: 9 / 16;
   max-height: 64svh;
@@ -270,9 +289,8 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
   }
 
   .presentation-embed iframe {
-    width: min(100%, 54rem);
-    max-width: 76rem;
-    aspect-ratio: 16 / 9;
+    width: min(100%, 44rem);
+    aspect-ratio: 4 / 3;
     max-height: 58svh;
   }
 }
@@ -344,6 +362,8 @@ html.presentation-embedded .presentation-content {
 html.presentation-embedded .presentation-content {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  gap: .2rem;
 }
 
 html.presentation-embedded .presentation-story-controls {
@@ -361,20 +381,20 @@ html.presentation-embedded .presentation-story-play {
 
 html.presentation-embedded .presentation-story-progress {
   flex: 0 0 auto;
-  width: 100%;
-  margin: 0 0 .25rem;
+  width: min(100%, 44rem);
+  margin: 0 auto .25rem;
 }
 
 html.presentation-embedded .presentation-story-player {
-  flex: 1 1 auto;
-  width: 100%;
+  flex: 0 1 auto;
+  width: min(100%, 44rem);
   height: auto;
   min-height: 0;
-  max-height: none;
-  aspect-ratio: auto;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
+  max-height: 54svh;
+  aspect-ratio: 16 / 9;
+  margin: .25rem auto;
+  border-radius: .75rem;
+  box-shadow: 0 .4rem 1.5rem color-mix(in srgb, #000 20%, transparent);
 }
 
 html.presentation-embedded .presentation-content > hr,
@@ -422,6 +442,18 @@ html.presentation-embedded:has(.presentation-story--reading) .presentation-story
   border-radius: 0;
   background: transparent;
   font-size: clamp(1rem, .95rem + .5vw, 1.125rem);
+}
+
+@media (max-width: 51.99rem) {
+  html.presentation-embedded .presentation-story-progress {
+    width: min(100%, 17rem);
+  }
+
+  html.presentation-embedded .presentation-story-player {
+    width: min(100%, 15rem);
+    max-height: 54svh;
+    aspect-ratio: 9 / 16;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
