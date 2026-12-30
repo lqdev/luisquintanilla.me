@@ -145,6 +145,10 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
   to { width: 100%; }
 }
 
+.presentation-detail--story[data-story-paused="true"] .presentation-story-progress button[aria-current="step"]::after {
+  animation-play-state: paused;
+}
+
 .presentation-detail--story .presentation-story-player {
   width: min(100%, 28rem);
   height: auto;
@@ -175,25 +179,11 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
   height: 100%;
 }
 
-.presentation-detail--story .reveal .slides section {
+.presentation-detail--story .presentation-story-player .reveal .slides section {
   text-align: start;
   overflow-wrap: anywhere;
-}
-
-@container (max-aspect-ratio: 4/5) {
-  .presentation-detail--story .reveal .slides section {
-    display: grid;
-    align-content: center;
-    gap: .85em;
-    min-height: 100%;
-    padding: clamp(1.25rem, 7cqw, 2rem);
-  }
-}
-
-@container (min-aspect-ratio: 4/5) {
-  .presentation-detail--story .reveal .slides section {
-    padding: clamp(1.5rem, 5cqw, 4.5rem);
-  }
+  box-sizing: border-box !important;
+  padding: clamp(1.25rem, 4vw, 3.5rem) !important;
 }
 
 .presentation-detail--story .reveal .slides section > :is(p, ul, ol, blockquote) {
@@ -293,6 +283,10 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
     aspect-ratio: 4 / 3;
     max-height: 58svh;
   }
+
+  .presentation-detail--story .presentation-story-player .reveal .slides section {
+    padding: clamp(2rem, 4vw, 4rem) !important;
+  }
 }
 
 @media (max-width: 30rem) {
@@ -302,6 +296,10 @@ body:has(.presentation-detail--story) .main-content > .content-wrapper {
 
   .presentation-detail--story .presentation-header .post-title {
     font-size: clamp(1.7rem, 8vw, 2.15rem);
+  }
+
+  .presentation-detail--story .presentation-story-player .reveal .slides section {
+    padding: 1rem !important;
   }
 
   .presentation-detail--story .presentation-story-mode,

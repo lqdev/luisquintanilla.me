@@ -20,8 +20,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const progress = root.querySelector('[data-story-progress]');
             const play = root.querySelector('[data-story-play]');
             const scenes = reveal.getSlides();
+            const slideDuration = 6000;
             let timer = null;
             let playing = false;
+            let paused = false;
+            let remaining = slideDuration;
+            let deadline = 0;
 
             const update = () => {
                 const current = reveal.getIndices().h || 0;
@@ -30,33 +34,80 @@ document.addEventListener('DOMContentLoaded', () => {
                     else segment.removeAttribute('aria-current');
                     segment.dataset.complete = String(index < current);
                 });
-                if (current === scenes.length - 1) stopPlayback();
             };
 
             const stopPlaybackLocal = () => {
-                if (timer !== null) window.clearInterval(timer);
+                if (timer !== null) window.clearTimeout(timer);
                 timer = null;
                 playing = false;
+                paused = false;
+                remaining = slideDuration;
                 play.textContent = 'Play';
                 play.setAttribute('aria-pressed', 'false');
                 play.setAttribute('aria-label', 'Play presentation automatically');
                 root.removeAttribute('data-story-playing');
+                root.removeAttribute('data-story-paused');
             };
             stopPlayback = stopPlaybackLocal;
 
-            const startPlayback = () => {
-                if (root.classList.contains('presentation-story--reading')) return;
-                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-                if ((reveal.getIndices().h || 0) >= scenes.length - 1) reveal.slide(0);
-                playing = true;
+            const scheduleNext = () => {
+                deadline = performance.now() + remaining;
+                timer = window.setTimeout(() => {
+                    timer = null;
+                    remaining = slideDuration;
+                    if ((reveal.getIndices().h || 0) >= scenes.length - 1) {
+                        stopPlaybackLocal();
+                        return;
+                    }
+                    reveal.next();
+                    if (playing) scheduleNext();
+                }, remaining);
+            };
+
+            const setPlayingLabel = () => {
                 play.textContent = 'Pause';
                 play.setAttribute('aria-pressed', 'true');
                 play.setAttribute('aria-label', 'Pause automatic playback');
                 root.dataset.storyPlaying = 'true';
-                timer = window.setInterval(() => {
-                    if ((reveal.getIndices().h || 0) >= scenes.length - 1) stopPlaybackLocal();
-                    else reveal.next();
-                }, 6000);
+                root.removeAttribute('data-story-paused');
+            };
+
+            const startPlayback = () => {
+                if (root.classList.contains('presentation-story--reading')) return;
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                if ((reveal.getIndices().h || 0) >= scenes.length - 1) {
+                    remaining = slideDuration;
+                    reveal.slide(0);
+                }
+                playing = true;
+                paused = false;
+                setPlayingLabel();
+                scheduleNext();
+            };
+
+            const pausePlayback = () => {
+                if (!playing) return;
+                if (timer !== null) window.clearTimeout(timer);
+                timer = null;
+                remaining = Math.max(0, deadline - performance.now());
+                playing = false;
+                paused = true;
+                play.textContent = 'Resume';
+                play.setAttribute('aria-pressed', 'false');
+                play.setAttribute('aria-label', 'Resume automatic playback');
+                root.dataset.storyPaused = 'true';
+            };
+
+            const resumePlayback = () => {
+                if (!paused) {
+                    startPlayback();
+                    return;
+                }
+                if (root.classList.contains('presentation-story--reading')) return;
+                playing = true;
+                paused = false;
+                setPlayingLabel();
+                scheduleNext();
             };
 
             scenes.forEach((scene, index) => {
@@ -73,13 +124,15 @@ document.addEventListener('DOMContentLoaded', () => {
             play.setAttribute('aria-label', 'Play presentation automatically');
             play.addEventListener('click', () => {
                 if (root.classList.contains('presentation-story--reading')) return;
-                playing ? stopPlaybackLocal() : startPlayback();
+                if (playing) pausePlayback();
+                else if (paused) resumePlayback();
+                else startPlayback();
             });
             root.addEventListener('pointerdown', (input) => {
-                if (playing && !play.contains(input.target)) stopPlaybackLocal();
+                if ((playing || paused) && !play.contains(input.target)) stopPlaybackLocal();
             });
             root.addEventListener('keydown', () => {
-                if (playing) stopPlaybackLocal();
+                if (playing || paused) stopPlaybackLocal();
             });
             document.addEventListener('visibilitychange', () => {
                 if (document.hidden) stopPlaybackLocal();
