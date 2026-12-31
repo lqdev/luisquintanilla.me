@@ -86,17 +86,23 @@ function isPublicIpv4(address) {
     || (a === 203 && b === 0) || a === 255);
 }
 
-async function resolvePublicIpv4(hostname) {
+async function resolvePublicIpv4(hostname, lookup = dns.lookup) {
   if (net.isIP(hostname) === 4) {
     if (!isPublicIpv4(hostname)) throw new Error('Private network target.');
     return hostname;
   }
   if (net.isIP(hostname) === 6) throw new Error('IPv6 fetch is disabled.');
-  const records = await dns.lookup(hostname, { all: true, verbatim: true });
-  if (!records.length || records.some((record) => record.family !== 4 || !isPublicIpv4(record.address))) {
-    throw new Error('Host did not resolve exclusively to public IPv4 addresses.');
+  const records = await lookup(hostname, { all: true, verbatim: true });
+  const ipv4Records = records.filter((record) => record.family === 4);
+  if (!ipv4Records.length || ipv4Records.some((record) => !isPublicIpv4(record.address))) {
+    throw new Error('Host did not resolve to exclusively public IPv4 addresses.');
   }
-  return records[0].address;
+  return ipv4Records[0].address;
+}
+
+function pinnedIpv4Lookup(address, _hostname, options, callback) {
+  if (options?.all) callback(null, [{ address, family: 4 }]);
+  else callback(null, address, 4);
 }
 
 function decodeHtmlEntities(value) {
@@ -116,7 +122,7 @@ function requestHtml(url, address) {
     const request = client.request(url, {
       method: 'GET', timeout: 5000,
       headers: { Accept: 'text/html', 'User-Agent': 'lqdev-reactions-title/1.0' },
-      lookup: (_hostname, _options, callback) => callback(null, address, 4),
+      lookup: (hostname, options, callback) => pinnedIpv4Lookup(address, hostname, options, callback),
     }, (response) => {
       const chunks = [];
       let bytes = 0;
@@ -126,6 +132,7 @@ function requestHtml(url, address) {
         chunks.push(chunk);
       });
       response.on('end', () => resolve({ status: response.statusCode, headers: response.headers, body: Buffer.concat(chunks) }));
+      response.on('error', reject);
     });
     request.on('timeout', () => request.destroy(new Error('Title request timed out.')));
     request.on('error', reject);
@@ -192,4 +199,4 @@ function applyReaction(rows, request, issueCreatedAt) {
   return { kind: 'changed', rows: validateRows(next) };
 }
 
-module.exports = { applyReaction, decodeHtmlEntities, discoverTitle, isSingleEmoji, normalizeTitle, normalizeUrl, parseIssueBody, validateRows };
+module.exports = { applyReaction, decodeHtmlEntities, discoverTitle, isSingleEmoji, normalizeTitle, normalizeUrl, parseIssueBody, pinnedIpv4Lookup, requestHtml, resolvePublicIpv4, validateRows };

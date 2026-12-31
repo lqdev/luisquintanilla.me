@@ -43,9 +43,12 @@ let jsonPath = Path.GetFullPath(Path.Join(outputRoot, "reactions", "index.jsonld
 if File.Exists htmlPath && File.Exists jsonPath then
     let html = File.ReadAllText htmlPath
     let json = File.ReadAllText jsonPath
-    check "generated empty HTML page" (html.Contains("Things I’ve reacted to around the web.") && html.Contains("No reactions yet."))
-    check "JSON-LD alternate link and single page landmark" (html.Contains("type=\"application/ld+json\" href=\"/reactions/index.jsonld\"") && not (html.Contains("class=\"reactions-page\" id=\"main-content\"")))
-    check "generated empty JSON-LD array" (json.Contains("\"numberOfItems\": 0") && json.Contains("\"itemListElement\": []"))
+    use sourceRows = JsonDocument.Parse(File.ReadAllText("Data/reactions.json"))
+    let expectedCount = sourceRows.RootElement.GetArrayLength()
+    use generatedJson = JsonDocument.Parse(json)
+    let mainEntity = generatedJson.RootElement.GetProperty("mainEntity")
+    check "generated page and linked data match the source row count" (html.Contains("Things I’ve reacted to around the web.") && html.Contains("type=\"application/ld+json\" href=\"/reactions/index.jsonld\"") && mainEntity.GetProperty("numberOfItems").GetInt32() = expectedCount && mainEntity.GetProperty("itemListElement").GetArrayLength() = expectedCount)
+    check "generated page keeps the main landmark" (not (html.Contains("class=\"reactions-page\" id=\"main-content\"")))
 else
     printfn "SKIP: generated output checks (run the strict site build first)"
 

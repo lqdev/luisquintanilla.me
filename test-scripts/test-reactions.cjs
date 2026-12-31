@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
+const http = require('node:http');
+const { EventEmitter } = require('node:events');
 const reactions = require('../Scripts/reactions.cjs');
 
 const golden = `### URL\n\nhttps://example.org/a?x=1&y=2#intro\n\n### Reaction\n\n👏🏽\n\n### URL Title (Optional)\n\n_No response_\n`;
@@ -107,6 +109,51 @@ test('mocked title discovery decodes HTML and rejects a redirect to a private ad
   assert.equal(calls, 1, 'private redirect was rejected before another request');
 });
 
+test('dual-stack title targets use only pinned public IPv4 addresses', async () => {
+  assert.equal(await reactions.resolvePublicIpv4('dual.example', async () => [
+    { address: '2606:4700:4700::1111', family: 6 },
+    { address: '93.184.216.34', family: 4 },
+  ]), '93.184.216.34');
+  await assert.rejects(reactions.resolvePublicIpv4('mixed.example', async () => [
+    { address: '93.184.216.34', family: 4 },
+    { address: '10.0.0.4', family: 4 },
+  ]), /exclusively public IPv4/u);
+});
+
+test('pinned lookup supports Node automatic family selection and legacy lookup', () => {
+  reactions.pinnedIpv4Lookup('93.184.216.34', 'example.org', { all: true }, (error, result) => {
+    assert.ifError(error);
+    assert.deepEqual(result, [{ address: '93.184.216.34', family: 4 }]);
+  });
+  reactions.pinnedIpv4Lookup('93.184.216.34', 'example.org', {}, (error, address, family) => {
+    assert.ifError(error);
+    assert.equal(address, '93.184.216.34');
+    assert.equal(family, 4);
+  });
+});
+
+test('title request rejects response stream errors', async () => {
+  const originalRequest = http.request;
+  try {
+    http.request = (_url, options, onResponse) => {
+      const request = new EventEmitter();
+      request.end = () => {
+        const response = new EventEmitter();
+        response.statusCode = 200;
+        response.headers = { 'content-type': 'text/html' };
+        onResponse(response);
+        queueMicrotask(() => response.emit('error', new Error('response interrupted')));
+      };
+      request.destroy = (error) => request.emit('error', error);
+      assert.equal(typeof options.lookup, 'function');
+      return request;
+    };
+    await assert.rejects(reactions.requestHtml(new URL('http://example.org/'), '93.184.216.34'), /response interrupted/u);
+  } finally {
+    http.request = originalRequest;
+  }
+});
+
 test('filter enhancement sorts counts, hides empty days, updates history and falls back on unknown values', () => {
   class Element {
     constructor(emoji = '') { this.textContent = emoji; this.dataset = {}; this.attributes = {}; this.children = []; this.listeners = {}; this.hidden = false; }
@@ -136,7 +183,7 @@ test('filter enhancement sorts counts, hides empty days, updates history and fal
     history: { pushState: (_state, _title, url) => { window.location.href = url.toString(); } },
     addEventListener: (name, callback) => { if (name === 'popstate') popstate = callback; },
   };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../_src/assets/js/reactions.js'), 'utf8'), { document, window, URL });
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../_src/js/reactions.js'), 'utf8'), { document, window, URL });
   assert.equal(filters.hidden, false);
   assert.deepEqual(filters.children.map((button) => button.textContent), ['All', '❤️ 2', '😂 1']);
   assert.equal(count.textContent, '2 reactions');
@@ -150,4 +197,9 @@ test('filter enhancement sorts counts, hides empty days, updates history and fal
   popstate();
   assert.equal(count.textContent, '3 reactions');
   assert.equal(filters.children[0].attributes['aria-pressed'], 'true');
+});
+
+test('reaction filter and row hidden states override their display layouts', () => {
+  const stylesheet = fs.readFileSync(path.join(__dirname, '../_src/css/custom/reactions.css'), 'utf8');
+  assert.match(stylesheet, /\.reaction-filters\[hidden\],\s*\.reaction-row\[hidden\]\s*\{\s*display:\s*none;/u);
 });
