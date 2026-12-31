@@ -1,0 +1,92 @@
+name: Selective Copilot Code Review
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, ready_for_review, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: copilot-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  review-code:
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.state == 'open' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out trusted base revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - name: Classify changes and request one Copilot review
+        uses: actions/github-script@v9
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COPILOT_REVIEW_TOKEN: ${{ secrets.COPILOT_REVIEW_TOKEN }}
+        with:
+          script: |
+            const { classifyPullRequest } = require('./.github/scripts/copilot-review-policy.js');
+            const pull = context.payload.pull_request;
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const number = pull.number;
+            const current = await github.rest.pulls.get({ owner, repo, pull_number: number });
+            if (current.data.state !== 'open' || current.data.draft || current.data.base.ref !== 'main') {
+              core.info('PR is no longer eligible.');
+              return;
+            }
+            const files = await github.paginate(github.rest.pulls.listFiles, { owner, repo, pull_number: number, per_page: 100 });
+            if (files.length !== current.data.changed_files) {
+              core.warning(`Incomplete changed-file list (${files.length}/${current.data.changed_files}). No review requested.`);
+              return;
+            }
+            const classification = classifyPullRequest(files);
+            if (!classification.shouldReview) {
+              core.info('Content-only changes. Copilot review skipped.');
+              return;
+            }
+            const reviews = await github.paginate(github.rest.pulls.listReviews, { owner, repo, pull_number: number, per_page: 100 });
+            if (reviews.some(review => review.user?.login?.toLowerCase() === 'copilot-pull-request-reviewer[bot]')) {
+              core.info('Copilot already reviewed this PR.');
+              return;
+            }
+            const requested = current.data.requested_reviewers || [];
+            if (requested.some(user => user.login?.toLowerCase() === 'copilot-pull-request-reviewer[bot]')) {
+              core.info('Copilot review is already pending.');
+              return;
+            }
+            const timeline = await github.paginate(github.rest.issues.listEvents, { owner, repo, issue_number: number, per_page: 100 });
+            if (timeline.some(event => event.event === 'review_requested' && event.requested_reviewer?.login?.toLowerCase() === 'copilot-pull-request-reviewer[bot]')) {
+              core.info('A Copilot review was already requested.');
+              return;
+            }
+            const latest = await github.rest.pulls.get({ owner, repo, pull_number: number });
+            if (latest.data.head.sha !== current.data.head.sha) {
+              core.info('PR changed during evaluation. Waiting for synchronize event.');
+              return;
+            }
+            const token = process.env.COPILOT_REVIEW_TOKEN || process.env.GITHUB_TOKEN;
+            const requestClient = getOctokit(token);
+            try {
+              await requestClient.request('POST /repos/{owner}/{repo}/pulls/{pull_number}/copilot-code-review', {
+                owner, repo, pull_number: number,
+                headers: { accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2026-03-10' }
+              });
+              core.info('Requested one Copilot code review.');
+            } catch (error) {
+              if (error.status === 409) {
+                core.info('Copilot review is already pending.');
+                return;
+              }
+              core.warning(`Copilot review request failed (${error.status || 'unknown'}): ${error.message}`);
+            }
