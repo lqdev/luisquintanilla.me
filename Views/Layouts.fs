@@ -28,6 +28,7 @@ module Layouts
         // Desert Theme CSS - Custom design system (Phase 1)
         link [_rel "stylesheet";_href "/assets/css/custom/main.css"]
         link [_rel "stylesheet";_href "/assets/css/custom/timeline.css"]  // Timeline styles for feed-as-homepage
+        link [_rel "stylesheet";_href "/assets/css/custom/reactions.css"]
         link [_rel "stylesheet";_href "/assets/css/custom/resume.css"]    // Resume page styles
         
         // Keep essential external stylesheets

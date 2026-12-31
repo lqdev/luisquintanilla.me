@@ -1,0 +1,26 @@
+name: "😀 Add a Reaction"
+description: React to a public URL
+title: "[Reaction] "
+labels: ["reaction"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: URL
+      description: Public HTTP or HTTPS link. The URL will be public.
+    validations:
+      required: true
+  - type: input
+    id: reaction
+    attributes:
+      label: Reaction
+      description: One emoji, including joined or modified emoji.
+    validations:
+      required: true
+  - type: input
+    id: url_title
+    attributes:
+      label: URL Title (Optional)
+      description: Leave blank to discover the page title.
+    validations:
+      required: false

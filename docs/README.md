@@ -22,7 +22,7 @@ Everything here describes the site as it is now. How things got built is in
 - [From a GitHub issue](guides/publishing/github-issues.md): the main way I post notes, responses, and media
 - [Bookmarks](guides/publishing/bookmarks.md), [responses](guides/publishing/responses.md),
   [media](guides/publishing/media.md), [playlists](guides/publishing/playlists.md),
-  [read-later](guides/publishing/read-later.md)
+  [read-later](guides/publishing/read-later.md), [reactions](guides/publishing/reactions.md)
 
 ## Write or set up content
 

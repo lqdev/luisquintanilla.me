@@ -306,6 +306,10 @@ let main argv =
     let readLaterLinks = loadReadLaterLinks()
     buildReadLaterPage readLaterLinks
 
+    // Build the permanent, public reactions collection from one validated snapshot.
+    let reactions = loadReactions()
+    buildReactionsPage reactions
+
     // Reviews are built once above via buildReviews(); no second pass is needed
     // because the review pipeline now produces the final pages directly.
 

@@ -1,0 +1,104 @@
+.reactions-page {
+  max-width: 54rem;
+  margin-inline: auto;
+}
+
+.reactions-intro {
+  color: var(--text-muted, #6b7280);
+  margin-block: 0.5rem 1.75rem;
+}
+
+.reaction-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1.25rem 0.75rem;
+}
+
+.reaction-filter {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--border, #888);
+  border-radius: 999px;
+  background: var(--card-background, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.reaction-filter[aria-pressed="true"] {
+  border-color: currentColor;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.reaction-filter:focus-visible,
+.reaction-title:focus-visible {
+  outline: 3px solid var(--link-color, #2563eb);
+  outline-offset: 3px;
+}
+
+.reaction-result-count {
+  color: var(--text-muted, #6b7280);
+  font-size: 0.9rem;
+}
+
+.reaction-day {
+  margin-block: 1.75rem;
+}
+
+.reaction-day[hidden] {
+  display: none;
+}
+
+.reaction-day-heading {
+  margin-block: 0 0.65rem;
+  font-size: 1.05rem;
+}
+
+.reaction-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reaction-row {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.65rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border, #8888);
+}
+
+.reaction-emoji {
+  font-size: 1.8rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.reaction-copy {
+  min-width: 0;
+}
+
+.reaction-title {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.reaction-meta {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted, #6b7280);
+  font-size: 0.875rem;
+}
+
+.reaction-empty {
+  margin-block: 2rem;
+}
+
+@media (max-width: 360px) {
+  .reaction-row {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+}

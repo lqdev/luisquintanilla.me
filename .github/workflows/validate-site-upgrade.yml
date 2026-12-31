@@ -69,6 +69,8 @@ jobs:
             test-docs-integrity; do
             dotnet fsi "test-scripts/$script.fsx"
           done
+          dotnet fsi test-scripts/test-reactions.fsx
+          node --test test-scripts/test-reactions.cjs
           node test-scripts/test-follow-choice.js
           node test-scripts/test-follow-processing.js
           node test-scripts/test-travel-map.js
