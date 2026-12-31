@@ -180,5 +180,12 @@
         "HtmlUrl": "https://www.justinthestacks.com/",
         "XmlUrl": "https://www.justinthestacks.com/feed/",
         "Added": "2026-12-27"
+    },
+    {
+        "Title": "Streetsblog New York City",
+        "Type": "rss",
+        "HtmlUrl": "https://nyc.streetsblog.org/",
+        "XmlUrl": "https://nyc.streetsblog.org/feed",
+        "Added": "2026-12-31"
     }
 ]
