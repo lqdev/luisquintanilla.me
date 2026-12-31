@@ -76,7 +76,7 @@ jobs:
               return;
             }
             const token = process.env.COPILOT_REVIEW_TOKEN || process.env.GITHUB_TOKEN;
-            const requestClient = require('@actions/github').getOctokit(token);
+            const requestClient = getOctokit(token);
             try {
               await requestClient.request('POST /repos/{owner}/{repo}/pulls/{pull_number}/copilot-code-review', {
                 owner, repo, pull_number: number,

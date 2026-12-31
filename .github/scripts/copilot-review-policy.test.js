@@ -15,7 +15,7 @@ test('content paths are skipped', () => {
 test('code, workflow and mixed changes are reviewed', () => {
   for (const filename of ['Domain.fs', 'AtProtoBuilder.fs', '_src/css/custom/main.css', '_src/service-worker.js',
     '_src/offline.html', '.github/workflows/process-reaction.yml', '.github/scripts/example.js',
-    'api/package.json', 'staticwebapp.config.json']) {
+    'api/package.json', 'staticwebapp.config.json', '.devcontainer.json']) {
     assert.equal(classifyPullRequest([{ filename }]).shouldReview, true, filename);
   }
   assert.equal(classifyPullRequest([{ filename: '_src/posts/a.md' }, { filename: 'Domain.fs' }]).shouldReview, true);

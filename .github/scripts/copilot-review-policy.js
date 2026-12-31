@@ -8,10 +8,10 @@ const CODE_EXTENSIONS = new Set([
 function isCodeFile(filename) {
   const path = filename.replaceAll('\\', '/').toLowerCase();
   const base = path.split('/').pop();
-  if (['staticwebapp.config.json', 'global.json', 'packages.lock.json', 'package.json', 'package-lock.json',
+  if (['.devcontainer.json', 'staticwebapp.config.json', 'global.json', 'packages.lock.json', 'package.json', 'package-lock.json',
     'directory.build.props', 'directory.build.targets', 'directory.packages.props'].includes(base)) return true;
   if (path === 'data/reactions.json' || path.endsWith('.json')) {
-    return /^api\//i.test(path) || /^infra\//i.test(path) || ['staticwebapp.config.json', 'global.json', 'packages.lock.json', 'package.json', 'package-lock.json'].includes(base);
+    return /^api\//i.test(path) || /^infra\//i.test(path) || ['.devcontainer.json', 'staticwebapp.config.json', 'global.json', 'packages.lock.json', 'package.json', 'package-lock.json'].includes(base);
   }
   if (/\.(md|mdx|txt|jsonld|xml|svg|png|jpe?g|gif|webp|avif|mp4|m3u|woff2?|ttf|eot|ico)$/i.test(path)) return false;
   if (path.startsWith('.github/workflows/') && /\.ya?ml$/i.test(path)) return true;
