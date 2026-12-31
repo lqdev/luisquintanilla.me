@@ -187,5 +187,12 @@
         "HtmlUrl": "https://nyc.streetsblog.org/",
         "XmlUrl": "https://nyc.streetsblog.org/feed",
         "Added": "2026-12-31"
+    },
+    {
+        "Title": "Streetsblog Chicago",
+        "Type": "rss",
+        "HtmlUrl": "https://chi.streetsblog.org/",
+        "XmlUrl": "https://chi.streetsblog.org/feed",
+        "Added": "2026-12-31"
     }
 ]
