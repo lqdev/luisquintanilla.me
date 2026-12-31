@@ -33,6 +33,12 @@ match. A failed run has logs to inspect with `gh run view <RUN_ID> --repo lqdev/
 --log-failed`. Applying the `reaction` label to an open owner-authored issue starts a recovery run.
 The workflow checks for existing open reaction pull requests before creating another one.
 
+Each processing run records its route and preparation status in the Actions job summary. A changed
+reaction must produce a content pull request. If preparation or pull request creation fails, the run
+fails and the issue stays open with a link to the workflow run. Check the summary before retrying.
+Do not submit the reaction again while an earlier run is active or a matching content pull request
+is open.
+
 Create the repository label when it is absent:
 
 ```powershell
