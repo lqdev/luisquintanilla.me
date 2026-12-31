@@ -228,13 +228,60 @@ module Layouts
                     script [_src "/lib/revealjs/plugin/notes/notes.js"] []
                     script [_type "application/javascript"] [
                         rawText """
+                    const isPresentationEmbed = window.self !== window.top;
+                    const isPresentationPrint = new URLSearchParams(window.location.search).has('print-pdf');
+                    if (isPresentationEmbed) {
+                        document.documentElement.classList.add('presentation-embedded');
+                    }
+                    if (isPresentationPrint) document.documentElement.classList.add('presentation-printing');
                     // Initialize Reveal.js when a presentation container is found on the page
                     document.addEventListener('DOMContentLoaded', function() {
                         const presentationContainer = document.querySelector('.presentation-container');
                         if (presentationContainer && typeof Reveal !== 'undefined') {
+                            let printRequested = false;
+                            const printButton = document.querySelector('[data-print-now]');
+                            const requestPrint = function() { window.print(); };
+                            if (printButton) printButton.addEventListener('click', requestPrint);
+                            if (isPresentationPrint) {
+                                Reveal.on('pdf-ready', async function() {
+                                    if (printRequested) return;
+                                    printRequested = true;
+                                    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                                    const images = Array.from(presentationContainer.querySelectorAll('img'));
+                                    await Promise.all(images.map(image => image.decode ? image.decode().catch(() => {}) : Promise.resolve()));
+                                    window.requestAnimationFrame(() => window.requestAnimationFrame(requestPrint));
+                                });
+                            }
+                            const frame = presentationContainer.querySelector('.presentation-player-frame');
+                            const frameRect = frame ? frame.getBoundingClientRect() : presentationContainer.getBoundingClientRect();
+                            const frameRatio = frameRect.height > 0 ? frameRect.width / frameRect.height : 16 / 9;
+                            const slideSize = isPresentationPrint
+                                ? { width: 960, height: 540 }
+                                : frameRatio < 0.8
+                                    ? { width: 360, height: 640 }
+                                    : frameRatio < 1.2
+                                        ? { width: 720, height: 540 }
+                                        : { width: 960, height: 540 };
                             Reveal.initialize({
+                                width: slideSize.width,
+                                height: slideSize.height,
                                 plugins: [RevealMarkdown, RevealHighlight, RevealNotes],
-                                embedded: true
+                                embedded: isPresentationEmbed || !isPresentationPrint,
+                                hash: !isPresentationEmbed && !isPresentationPrint,
+                                fragmentInURL: !isPresentationEmbed && !isPresentationPrint,
+                                history: false,
+                                keyboardCondition: 'focused',
+                                autoAnimate: !isPresentationPrint,
+                                controls: !isPresentationPrint,
+                                progress: !isPresentationPrint,
+                                autoSlide: 0,
+                                pdfSeparateFragments: false
+                            }).then(function() {
+                                const presentation = document.querySelector('.presentation-detail');
+                                if (presentation && !isPresentationPrint) {
+                                    presentation.classList.add('presentation-player--ready');
+                                    presentation.dispatchEvent(new CustomEvent('presentationplayerready', { detail: { reveal: Reveal } }));
+                                }
                             });
                         }
                     });
@@ -331,7 +378,7 @@ module Layouts
         (metadata: PageMetadata)
         (pageTitle:string)
         (content:string) =
-        layoutCore true [] metadata pageTitle content
+        layoutCore true [ link [_rel "stylesheet"; _href "/assets/css/presentation-player.css"] ] metadata pageTitle content
 
     let presentationLayout (pageTitle:string) (content:string) =
         presentationLayoutAt (defaultPageMetadata pageTitle) pageTitle content

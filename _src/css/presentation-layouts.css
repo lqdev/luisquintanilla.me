@@ -256,3 +256,32 @@
         font-size: 2.5rem;
     }
 }
+
+/* Presentation layouts respond to the frame width, including narrow embeds on desktop. */
+@container (max-width: 30rem) {
+    .layout-two-column,
+    .layout-three-column,
+    .layout-split-70-30,
+    .layout-split-30-70,
+    .layout-image-left,
+    .layout-image-right,
+    .layout-comparison,
+    .layout-code-demo,
+    .layout-grid-4,
+    .layout-grid-6 {
+        grid-template-columns: 1fr;
+    }
+
+    .layout-big-text h1,
+    .layout-big-text h2 {
+        font-size: clamp(1.75rem, 8cqi, 2.5rem);
+    }
+
+    .presentation-player-frame img,
+    .presentation-player-frame svg,
+    .presentation-player-frame video {
+        max-width: 100%;
+        max-height: 48cqh;
+        object-fit: contain;
+    }
+}

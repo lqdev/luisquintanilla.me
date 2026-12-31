@@ -93,6 +93,12 @@ type RsvpData = {
     notes: string option
 }
 
+[<CLIMutable>]
+type PresentationEmbedData = {
+    slug: string
+    title: string
+}
+
 /// Base interface for all custom blocks
 type ICustomBlock =
     abstract member BlockType: string
@@ -126,6 +132,13 @@ and RsvpBlock(parser: BlockParser) =
     member val RawContent: string = "" with get, set
     interface ICustomBlock with
         member _.BlockType = "rsvp"
+        member this.RawContent = this.RawContent
+and PresentationEmbedBlock(parser: BlockParser) =
+    inherit ContainerBlock(parser)
+    member val EmbedData: PresentationEmbedData option = None with get, set
+    member val RawContent: string = "" with get, set
+    interface ICustomBlock with
+        member _.BlockType = "presentation"
         member this.RawContent = this.RawContent
 
 // Block parsers implementing Markdig parser patterns
@@ -188,6 +201,8 @@ type CustomBlockParser(blockType: string, createBlock: BlockParser -> ContainerB
                 venueBlock.RawContent <- venueBlock.RawContent + originalLine + "\n"
             | :? RsvpBlock as rsvpBlock ->
                 rsvpBlock.RawContent <- rsvpBlock.RawContent + originalLine + "\n"
+            | :? PresentationEmbedBlock as presentationBlock ->
+                presentationBlock.RawContent <- presentationBlock.RawContent + originalLine + "\n"
             | _ -> ()
             BlockState.Continue
     
@@ -302,6 +317,10 @@ type CustomBlockParser(blockType: string, createBlock: BlockParser -> ContainerB
                 if not (String.IsNullOrWhiteSpace(rsvpBlock.RawContent)) then
                     let rsvpData = deserializer.Deserialize<RsvpData>(rsvpBlock.RawContent)
                     rsvpBlock.RsvpData <- Some rsvpData
+            | :? PresentationEmbedBlock as presentationBlock ->
+                if not (String.IsNullOrWhiteSpace(presentationBlock.RawContent)) then
+                    let embedData = deserializer.Deserialize<PresentationEmbedData>(CustomBlockParser.dedentYamlBlock presentationBlock.RawContent)
+                    presentationBlock.EmbedData <- Some embedData
             | _ -> ()
         with
         | ex -> 
@@ -325,6 +344,10 @@ type VenueBlockParser() =
 /// Parser for :::rsvp blocks
 type RsvpBlockParser() =
     inherit CustomBlockParser("rsvp", fun parser -> RsvpBlock(parser) :> ContainerBlock)
+
+/// Parser for :::presentation blocks.
+type PresentationEmbedBlockParser() =
+    inherit CustomBlockParser("presentation", fun parser -> PresentationEmbedBlock(parser) :> ContainerBlock)
 
 // HTML Renderers for custom blocks
 
@@ -398,6 +421,37 @@ type MediaBlockHtmlRenderer() =
             |> List.map renderMediaItem 
             |> String.concat "\n"
         let html = HtmlHelpers.element "div" (HtmlHelpers.attribute "class" "custom-media-block") renderedItems
+        renderer.Write(html: string) |> ignore
+
+/// Same-origin presentation embed with a readable standalone link.
+type PresentationEmbedHtmlRenderer() =
+    inherit HtmlObjectRenderer<PresentationEmbedBlock>()
+
+    override _.Write(renderer: HtmlRenderer, block: PresentationEmbedBlock) =
+        let renderError message =
+            HtmlHelpers.element "p" (HtmlHelpers.attribute "class" "presentation-embed-error") (HtmlHelpers.escapeHtml message)
+
+        let html =
+            match block.EmbedData with
+            | None -> renderError "Presentation embed is missing valid YAML configuration."
+            | Some data ->
+                let slug = if isNull data.slug then "" else data.slug.Trim()
+                let title = if String.IsNullOrWhiteSpace(data.title) then "Interactive presentation" else data.title.Trim()
+                if not (System.Text.RegularExpressions.Regex.IsMatch(slug, "^[a-z0-9]+(?:-[a-z0-9]+)*$")) then
+                    renderError "Presentation embed slug must contain lowercase letters, numbers, and single hyphens."
+                else
+                    let pageUrl = $"/resources/presentations/{slug}/"
+                    let frame =
+                        HtmlHelpers.element "iframe"
+                            (HtmlHelpers.attribute "src" pageUrl
+                             + HtmlHelpers.attribute "title" title
+                             + HtmlHelpers.attribute "loading" "lazy"
+                             + HtmlHelpers.attribute "allowfullscreen" "allowfullscreen") ""
+                    let link =
+                        HtmlHelpers.element "figcaption" ""
+                            (HtmlHelpers.element "a" (HtmlHelpers.attribute "href" pageUrl) (HtmlHelpers.escapeHtml $"Open {title}"))
+                    HtmlHelpers.element "figure" (HtmlHelpers.attribute "class" "presentation-embed") (frame + link)
+
         renderer.Write(html: string) |> ignore
 
 /// SVG Star Rating Helper for review blocks
@@ -640,6 +694,7 @@ type CustomBlockExtension() =
             pipeline.BlockParsers.Insert(0, ReviewBlockParser())
             pipeline.BlockParsers.Insert(0, VenueBlockParser())
             pipeline.BlockParsers.Insert(0, RsvpBlockParser())
+            pipeline.BlockParsers.Insert(0, PresentationEmbedBlockParser())
             
         member _.Setup(pipeline, renderer) =
             // Add renderers only for HTML renderer
@@ -647,6 +702,7 @@ type CustomBlockExtension() =
             | :? HtmlRenderer as htmlRenderer ->
                 htmlRenderer.ObjectRenderers.Add(MediaBlockHtmlRenderer())
                 htmlRenderer.ObjectRenderers.Add(ReviewBlockHtmlRenderer())
+                htmlRenderer.ObjectRenderers.Add(PresentationEmbedHtmlRenderer())
                 // Add other renderers when implemented
                 // htmlRenderer.ObjectRenderers.Add(VenueBlockHtmlRenderer())
                 // htmlRenderer.ObjectRenderers.Add(RsvpBlockHtmlRenderer())
