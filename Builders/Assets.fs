@@ -65,6 +65,7 @@ module AssetsBuilder
             ("assets/design", "assets/design")
             ("assets/fonts", "assets/fonts")
             ("assets/identity", "assets/identity")
+            ("assets/presentations", "assets/presentations")
         ]
 
         // Copy asset directories to /assets/

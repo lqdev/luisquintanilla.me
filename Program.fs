@@ -380,10 +380,21 @@ let main argv =
     let contentErrors = Diagnostics.errorCount ()
     if contentErrors > 0 then
         printfn "⚠ %d content error(s) reported above (files omitted from the site)." contentErrors
-        if Diagnostics.isStrict argv then
+        if Array.contains "--annual-review-export" argv then
+            printfn "✗ Annual review export requires a complete content load; fix reported content errors first."
+            1
+        elif Diagnostics.isStrict argv then
             printfn "✗ Strict mode: failing the build (exit 1)."
             1
         else
             0
+    elif Array.contains "--annual-review-export" argv then
+        match AnnualReview.exportFromArgs argv allUnifiedContent with
+        | Ok path ->
+            printfn $"✅ Annual review snapshot exported: {path}"
+            0
+        | Error error ->
+            printfn $"✗ Annual review export failed: {error}"
+            1
     else
         0

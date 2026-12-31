@@ -12,11 +12,37 @@ module PresentationProcessor
     open System.IO
     open System.Text.Json
     open System.Text.Json.Nodes
+    open System.Text
     open Giraffe.ViewEngine
     open Giraffe.ViewEngine.HtmlElements
     open Markdig
     open Markdig.Syntax
     open GenericBuilder
+
+    /// Remove speaker-only notes and Reveal slide directives before rendering prose views.
+    let readableMarkdown (markdown: string) =
+        let output = StringBuilder()
+        let mutable fenced = false
+        let mutable inNotes = false
+        for line in markdown.Split([| '\n' |]) do
+            let trimmed = line.Trim()
+            let fence = trimmed.StartsWith("```") || trimmed.StartsWith("~~~")
+            if fenced then
+                if not inNotes then output.AppendLine(line) |> ignore
+                if fence then fenced <- false
+            elif fence then
+                fenced <- true
+                if not inNotes then output.AppendLine(line) |> ignore
+            elif inNotes then
+                if trimmed = "---" || trimmed = "--" then
+                    inNotes <- false
+                    output.AppendLine(line) |> ignore
+            elif trimmed.StartsWith("Note:", StringComparison.OrdinalIgnoreCase)
+                 || trimmed.StartsWith("Notes:", StringComparison.OrdinalIgnoreCase) then
+                inNotes <- true
+            elif not (trimmed.StartsWith("<!-- .slide:", StringComparison.OrdinalIgnoreCase)) then
+                output.AppendLine(line) |> ignore
+        output.ToString()
 
     let create() : ContentProcessor<Presentation> = {
         Parse = fun filePath ->
@@ -44,7 +70,7 @@ module PresentationProcessor
                     Ok {
                         FileName = System.IO.Path.GetFileNameWithoutExtension(filePath)
                         Metadata = metadata
-                        Content = markdownContent  // Store raw markdown for reveal.js
+                        Content = markdownContent
                         MarkdownSource = Some markdownContent
                     }
                 | None -> Error (Diagnostics.ContentError.ParseFailure(filePath, "frontmatter", "no front-matter block found (expected a leading '---' fence)"))
@@ -98,7 +124,7 @@ module PresentationProcessor
                       ] ]
             let descriptionView =
                 div [] [
-                    rawText (MarkdownService.convertMdToHtml presentation.Content)
+                    rawText (MarkdownService.convertMdToHtml (readableMarkdown presentation.Content))
                     yield! resources
                 ]
             let normalizedContent =

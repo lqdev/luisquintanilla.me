@@ -544,6 +544,7 @@ let reviewPageView (review: Review) =
 
 let presentationPageView (presentation:Presentation) = 
     let publishDate = DateTimeOffset.Parse(presentation.Metadata.Date)
+    let readingContent = MarkdownService.convertMdToHtml (PresentationProcessor.readableMarkdown presentation.Content)
     div [ _class "mr-auto content-detail-shell presentation-detail" ] [
         article [ _class "h-entry individual-post content-detail content-detail--presentation presentation-shell presentation-article" ] [
             header [ _class "post-header content-detail__header presentation-header" ] [
@@ -561,8 +562,24 @@ let presentationPageView (presentation:Presentation) =
             ]
             
             div [ _class "e-content post-content content-detail__body content-prose content-prose--presentation presentation-content" ] [
+                div [ _class "presentation-player" ] [
+                div [ _class "presentation-print-actions" ] [
+                    button [ _type "button"; attr "data-print-now" "true" ] [ Text "Print or save as PDF" ]
+                ]
+                div [ _class "presentation-player-controls"; attr "role" "group"; attr "aria-label" "Presentation controls" ] [
+                    div [ _class "presentation-player-views"; attr "role" "group"; attr "aria-label" "Presentation view" ] [
+                        button [ _type "button"; _class "presentation-player-mode"; attr "data-view" "slides"; attr "aria-pressed" "true" ] [ Text "Slides" ]
+                        button [ _type "button"; _class "presentation-player-mode"; attr "data-view" "reading"; attr "aria-pressed" "false" ] [ Text "Read" ]
+                    ]
+                    div [ _class "presentation-player-actions" ] [
+                        button [ _type "button"; _class "presentation-player-play"; attr "data-player-play" "true"; attr "aria-pressed" "false" ] [ Text "Play" ]
+                        button [ _type "button"; _class "presentation-player-fullscreen"; attr "data-player-fullscreen" "true"; attr "aria-label" "Enter fullscreen" ] [ Text "Fullscreen" ]
+                    ]
+                ]
+                div [ _class "presentation-player-progress"; attr "data-player-progress" "true"; attr "role" "group"; attr "aria-label" "Presentation slides" ] []
+                script [ _src "/assets/js/presentation-player.js"; flag "defer" ] []
                 // Embed Reveal.js presentation in the post content
-                div [ _class "presentation-container" ] [
+                div [ _class "presentation-container presentation-player-frame" ] [
                     div [ _class "reveal" ] [
                         div [ _class "slides" ] [
                             section [ flag "data-markdown"; attr "data-separator-vertical" "\\r?\\n--\\r?\\n" ] [
@@ -573,25 +590,28 @@ let presentationPageView (presentation:Presentation) =
                         ]
                     ]
                 ]
-                
-                // Resources section as part of the content
-                hr []
-                h3 [] [Text "Resources"]
-                ul [] [
-                    for resource in presentation.Metadata.Resources do
-                        li [] [a [_href $"{resource.Url}"] [Text resource.Text]]
                 ]
+                div [ _class "presentation-player-reading"; attr "data-player-reading" "true"; attr "aria-label" "Presentation as a readable article" ] [
+                    rawText readingContent
+                ]
+                
+                if not (isNull presentation.Metadata.Resources) && presentation.Metadata.Resources.Length > 0 then
+                    // Resources section as part of the content
+                    hr []
+                    h3 [] [Text "Resources"]
+                    ul [] [
+                        for resource in presentation.Metadata.Resources do
+                            li [] [a [_href $"{resource.Url}"] [Text resource.Text]]
+                    ]
             ]
             
             footer [ _class "post-footer content-detail__footer presentation-footer" ] [
                 div [ _class "presentation-toolbar" ] [
                     a [
                         _class "presentation-toolbar__link"
-                        _href $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/#/"
-                    ] [ Text "Open presentation" ]
-                    a [
-                        _class "presentation-toolbar__link"
                         _href $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/?print-pdf"
+                        _target "_blank"
+                        _rel "noopener"
                     ] [ Text "Print / PDF" ]
                 ]
                 let permalink = $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/"
