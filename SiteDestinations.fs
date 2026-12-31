@@ -37,7 +37,7 @@ let registeredPublicDestinations : PublicDestination list =
         { Group = "Writing & activity"; Href = "/notes/"; Label = "Notes"; Source = DestinationSource.Generated }
         { Group = "Writing & activity"; Href = "/responses/"; Label = "Responses"; Source = DestinationSource.Generated }
         { Group = "Writing & activity"; Href = "/bookmarks/"; Label = "Bookmarks"; Source = DestinationSource.Generated }
-        { Group = "Resources"; Href = "/reactions/"; Label = "Reactions"; Source = DestinationSource.Generated }
+        { Group = "Writing & activity"; Href = "/reactions/"; Label = "Reactions"; Source = DestinationSource.Generated }
         { Group = "Writing & activity"; Href = "/rsvp/"; Label = "RSVPs"; Source = DestinationSource.Generated }
         { Group = "Writing & activity"; Href = "/reviews/"; Label = "Reviews"; Source = DestinationSource.Generated }
         { Group = "Writing & activity"; Href = "/media/"; Label = "Media"; Source = DestinationSource.Generated }
