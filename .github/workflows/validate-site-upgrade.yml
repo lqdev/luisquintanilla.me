@@ -16,6 +16,28 @@ permissions:
   contents: read
 
 jobs:
+  reaction-configuration:
+    name: Validate reaction publishing configuration
+    if: github.repository == 'lqdev/luisquintanilla.me'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: read
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            try {
+              const { data: label } = await github.rest.issues.getLabel({ ...context.repo, name: 'reaction' });
+              if (label.name !== 'reaction') throw new Error('GitHub returned an unexpected label name.');
+              core.info('Required reaction label exists.');
+            } catch (error) {
+              if (error.status === 404) core.setFailed('Reaction publishing configuration is incomplete. Create the required "reaction" repository label. See docs/guides/publishing/reactions.md.');
+              else if (error.status === 403) core.setFailed('Cannot verify reaction label because Actions lacks issues:read permission.');
+              else if (error.status === 429) core.setFailed('Cannot verify reaction label because GitHub rate limited the request.');
+              else if (error.status >= 500) core.setFailed('Cannot verify reaction label because GitHub returned a server error.');
+              else throw error;
+            }
+
   site:
     runs-on: ubuntu-latest
     steps:
