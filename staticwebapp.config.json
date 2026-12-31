@@ -10,6 +10,7 @@
     ".jsonld": "application/ld+json",
     ".md": "text/markdown",
     ".opml": "text/x-opml",
+    ".rss": "application/rss+xml",
     ".vcf": "text/vcard"
   },
   "routes": [

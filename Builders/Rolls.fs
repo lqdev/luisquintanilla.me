@@ -130,6 +130,11 @@ module RollsBuilder
 
     let buildReactionsPageTo (targetRoot:string) (rows:Reaction array) =
         let rows = Reactions.sortAndValidate rows
+        let siteUrl = Constants.Urls.canonical.TrimEnd('/')
+        let collectionUrl = siteUrl + "/reactions/"
+        let feedPath = "/reactions/index.rss"
+        let feedUrl = siteUrl + feedPath
+        let entries = rows |> Array.map (fun row -> row, Reactions.fragmentId row.Url)
         let siteZone = TimeZoneInfo.FindSystemTimeZoneById("America/New_York")
         let localDate (row:Reaction) = TimeZoneInfo.ConvertTime(row.DateAdded, siteZone).Date
         let dayGroups = rows |> Array.groupBy localDate
@@ -143,14 +148,22 @@ module RollsBuilder
                             let instant = Reactions.formatUtc row.DateAdded
                             let localTime = TimeZoneInfo.ConvertTime(row.DateAdded, siteZone).ToString("h:mm tt", CultureInfo.InvariantCulture)
                             let host = Uri(row.Url).IdnHost
-                            li [ _class "reaction-row" ] [
-                                span [ _class "reaction-emoji"; attr "role" "img"; attr "aria-label" ("Reaction " + row.Reaction) ] [ Text row.Reaction ]
+                            let fragmentId = Reactions.fragmentId row.Url
+                            let permalink = collectionUrl + "#" + fragmentId
+                            li [ _class "reaction-row h-entry"; _id fragmentId ] [
+                                span [ _class "reaction-emoji p-content"; attr "role" "img"; attr "aria-label" ("Reaction " + row.Reaction) ] [ Text row.Reaction ]
                                 div [ _class "reaction-copy" ] [
-                                    a [ _class "reaction-title"; _href row.Url; attr "rel" "noopener noreferrer" ] [ rawText (WebUtility.HtmlEncode row.Title) ]
+                                    a [ _class "reaction-title u-in-reply-to"; _href row.Url; attr "rel" "noopener noreferrer" ] [ rawText (WebUtility.HtmlEncode row.Title) ]
                                     p [ _class "reaction-meta" ] [
                                         span [] [ Text host ]
                                         Text " · "
-                                        time [ _datetime instant ] [ Text localTime ]
+                                        a [ _class "u-url"; _href permalink; attr "aria-label" ("Permalink to reaction to " + row.Title) ] [
+                                            time [ _class "dt-published"; _datetime instant ] [ Text localTime ]
+                                        ]
+                                    ]
+                                    div [ _class "u-author h-card microformat-hidden" ] [
+                                        img [ _src Constants.Avatar.displayPath; _class "u-photo"; _alt Constants.Author.name ]
+                                        a [ _href "/about"; _class "u-url p-name" ] [ Text Constants.Author.name ]
                                     ]
                                 ]
                             ]
@@ -160,9 +173,11 @@ module RollsBuilder
             div [ _class "reaction-filters"; attr "data-reaction-filters" ""; attr "role" "group"; attr "hidden" ""; attr "aria-label" "Filter reactions" ] []
         let count = rows.Length
         let body =
-            div [ _class "reactions-page" ] [
-                h1 [] [ Text "Reactions" ]
+            div [ _class "reactions-page h-feed" ] [
+                h1 [ _class "p-name" ] [ Text "Reactions" ]
+                a [ _class "u-url"; _href collectionUrl; attr "hidden" "" ] [ Text "Reactions" ]
                 p [ _class "reactions-intro" ] [ Text "Things I’ve reacted to around the web." ]
+                p [] [ a [ _href feedPath; _type "application/rss+xml" ] [ Text "Subscribe to the Reactions RSS feed" ] ]
                 controls
                 p [ _class "reaction-result-count"; attr "data-reaction-count" ""; attr "aria-live" "polite" ] [ Text $"{count} reactions" ]
                 if count = 0 then p [ _class "reaction-empty"; attr "data-reaction-empty" "" ] [ Text "No reactions yet." ]
@@ -177,13 +192,14 @@ module RollsBuilder
             author["name"] <- JsonValue.Create(Constants.Author.name)
             author["url"] <- JsonValue.Create(Constants.Urls.canonical + "/")
             let elements = JsonArray()
-            rows |> Array.iteri (fun index row ->
+            entries |> Array.iteri (fun index (row, fragmentId) ->
                 let webPage = JsonObject()
                 webPage["@type"] <- JsonValue.Create("WebPage")
                 webPage["url"] <- JsonValue.Create(row.Url)
                 webPage["name"] <- JsonValue.Create(row.Title)
                 let action = JsonObject()
                 action["@type"] <- JsonValue.Create("ReactAction")
+                action["@id"] <- JsonValue.Create(collectionUrl + "#" + fragmentId)
                 action["name"] <- JsonValue.Create(row.Reaction)
                 let agent = JsonObject()
                 agent["@id"] <- JsonValue.Create(personId)
@@ -211,14 +227,49 @@ module RollsBuilder
             document.ToJsonString(JsonSerializerOptions(WriteIndented = true)) + Environment.NewLine
         let page =
             generateWithPageMetadata
-                [ link [ _rel "alternate"; _type "application/ld+json"; _href "/reactions/index.jsonld" ] ]
+                [ link [ _rel "alternate"; _type "application/ld+json"; _href "/reactions/index.jsonld" ]
+                  link [ _rel "alternate"; _type "application/rss+xml"; _title "Reactions RSS Feed"; _href feedPath ] ]
                 (pageMetadata "/reactions/" "Things I’ve reacted to around the web." "website")
                 body
                 "default"
                 "Reactions - Luis Quintanilla"
         let outputPath = Path.Join(targetRoot, "reactions")
+        let rssItems =
+            entries
+            |> Array.map (fun (row, fragmentId) ->
+                let rssTitle =
+                    row.Title.EnumerateRunes()
+                    |> Seq.filter (fun rune ->
+                        let value = rune.Value
+                        value = 0x9 || value = 0xA || value = 0xD
+                        || (value >= 0x20 && value <= 0xD7FF)
+                        || (value >= 0xE000 && value <= 0xFFFD)
+                        || (value >= 0x10000 && value <= 0x10FFFF))
+                    |> Seq.map (fun rune -> rune.ToString())
+                    |> String.concat ""
+                XElement(XName.Get "item",
+                    XElement(XName.Get "title", row.Reaction + " " + rssTitle),
+                    XElement(XName.Get "link", row.Url),
+                    XElement(XName.Get "guid", XAttribute(XName.Get "isPermaLink", "true"), collectionUrl + "#" + fragmentId),
+                    XElement(XName.Get "pubDate", GenericBuilder.formatRssDate row.DateAdded)))
+        let atom = XNamespace.Get "http://www.w3.org/2005/Atom"
+        let reactionsNs = XNamespace.Get collectionUrl
+        let rss =
+            XElement(XName.Get "rss",
+                XAttribute(XName.Get "version", "2.0"),
+                XAttribute(XNamespace.Xmlns + "atom", atom),
+                XAttribute(XNamespace.Xmlns + "reactions", reactionsNs),
+                XElement(XName.Get "channel",
+                    XElement(XName.Get "title", "Reactions - " + Constants.Author.name),
+                    XElement(XName.Get "link", collectionUrl),
+                    XElement(XName.Get "description", "Things I’ve reacted to around the web."),
+                    XElement(atom + "link", XAttribute(XName.Get "href", feedUrl), XAttribute(XName.Get "rel", "self"), XAttribute(XName.Get "type", "application/rss+xml")),
+                    XElement(reactionsNs + "count", entries.Length),
+                    rssItems |> Array.map (fun item -> item :> obj)))
+        let rssContent = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + Environment.NewLine + rss.ToString()
         writePageToDir outputPath "index.html" page
         writeFileToDir outputPath "index.jsonld" jsonLd
+        writeFileToDir outputPath "index.rss" rssContent
 
     let buildReactionsPage (rows:Reaction array) = buildReactionsPageTo outputDir rows
 

@@ -177,8 +177,9 @@ module Layouts
                     link [_rel "canonical"; _href (absolutePageUrl metadata.CanonicalPath)]
 
                 // RSS Feeds
-                for feed in rssFeeds do
-                    feed
+                if metadata.CanonicalPath <> "/reactions/" then
+                    for feed in rssFeeds do
+                        feed
 
                 // Webmentions
                 webmentionLink
