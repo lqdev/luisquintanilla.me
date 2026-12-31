@@ -7,6 +7,7 @@ open Domain
 open Giraffe.ViewEngine
 open Storytelling
 open MarkdownService
+open TextOnlyContent
 
 let fail (message: string) = failwithf "presentation player regression: %s" message
 let contains (expected: string) (actual: string) = if not (actual.Contains(expected, StringComparison.Ordinal)) then fail $"expected output to contain {expected}"
@@ -37,6 +38,11 @@ contains "class=\"presentation-embed\"" embedHtml
 contains "src=\"/resources/presentations/2026-in-review/\"" embedHtml
 excludes "embed=1" embedHtml
 contains "Open My Review" embedHtml
+let presentationText = TextOnlyContentProcessor.replaceImagesWithText embedHtml
+excludes "<iframe" presentationText
+contains "Open My Review" presentationText
+let formEmbed = "<iframe src=\"https://forms.example/test\" title=\"Form\"></iframe>"
+contains "forms.example/test" (TextOnlyContentProcessor.replaceImagesWithText formEmbed)
 
 let css = File.ReadAllText "_src/css/presentation-player.css"
 contains "aspect-ratio: 9 / 16" css
@@ -51,11 +57,21 @@ contains "startViewTransition" script
 contains "requestFullscreen" script
 contains "performance.now() + remaining" script
 contains "window.setTimeout" script
+contains "setAttribute('data-player-playing', 'true')" script
+contains "await document.exitFullscreen()" script
+contains "remaining = currentDuration();" script
+contains "const slideSize = isPresentationPrint" (File.ReadAllText "Views/Layouts.fs")
 let readable = PresentationProcessor.readableMarkdown "# Slide\n\nVisible text.\n\nNote:\nPrivate speaker note.\n\n---\n\n## Next slide\n\n```fsharp\nlet note = \"Note:\"\n```"
 contains "Visible text." readable
 contains "Next slide" readable
 contains "let note" readable
 excludes "Private speaker note" readable
+let fencedNotes = PresentationProcessor.readableMarkdown "# Slide\n\nNotes: inline secret\n```text\nsecret code\n```\n---\n\n## Next\n\nVisible again"
+excludes "inline secret" fencedNotes
+excludes "secret code" fencedNotes
+contains "Visible again" fencedNotes
+let inlineNote = PresentationProcessor.readableMarkdown "# Slide\n\nNote: private\n---\n\n## Next"
+excludes "private" inlineNote
 
 let standaloneSvg = Svg.barChartSvg {
     Title = "Posts by type"

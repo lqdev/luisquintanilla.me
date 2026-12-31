@@ -4,7 +4,7 @@ Presentations are ordinary Markdown files under `_src/resources/presentations/`.
 
 ## Create a presentation
 
-Create a Markdown file such as `_src/resources/presentations/example.md`.
+Create a Markdown file in `_src/resources/presentations/`.
 
 ```markdown
 ---

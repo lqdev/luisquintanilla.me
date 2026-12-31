@@ -252,7 +252,19 @@ module Layouts
                                     window.requestAnimationFrame(() => window.requestAnimationFrame(requestPrint));
                                 });
                             }
+                            const frame = presentationContainer.querySelector('.presentation-player-frame');
+                            const frameRect = frame ? frame.getBoundingClientRect() : presentationContainer.getBoundingClientRect();
+                            const frameRatio = frameRect.height > 0 ? frameRect.width / frameRect.height : 16 / 9;
+                            const slideSize = isPresentationPrint
+                                ? { width: 960, height: 540 }
+                                : frameRatio < 0.8
+                                    ? { width: 360, height: 640 }
+                                    : frameRatio < 1.2
+                                        ? { width: 720, height: 540 }
+                                        : { width: 960, height: 540 };
                             Reveal.initialize({
+                                width: slideSize.width,
+                                height: slideSize.height,
                                 plugins: [RevealMarkdown, RevealHighlight, RevealNotes],
                                 embedded: isPresentationEmbed || !isPresentationPrint,
                                 hash: !isPresentationEmbed && !isPresentationPrint,

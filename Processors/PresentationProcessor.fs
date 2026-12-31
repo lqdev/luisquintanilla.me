@@ -28,16 +28,17 @@ module PresentationProcessor
             let trimmed = line.Trim()
             let fence = trimmed.StartsWith("```") || trimmed.StartsWith("~~~")
             if fenced then
-                output.AppendLine(line) |> ignore
+                if not inNotes then output.AppendLine(line) |> ignore
                 if fence then fenced <- false
             elif fence then
                 fenced <- true
-                output.AppendLine(line) |> ignore
+                if not inNotes then output.AppendLine(line) |> ignore
             elif inNotes then
                 if trimmed = "---" || trimmed = "--" then
                     inNotes <- false
                     output.AppendLine(line) |> ignore
-            elif String.Equals(trimmed, "Note:", StringComparison.OrdinalIgnoreCase) then
+            elif trimmed.StartsWith("Note:", StringComparison.OrdinalIgnoreCase)
+                 || trimmed.StartsWith("Notes:", StringComparison.OrdinalIgnoreCase) then
                 inNotes <- true
             elif not (trimmed.StartsWith("<!-- .slide:", StringComparison.OrdinalIgnoreCase)) then
                 output.AppendLine(line) |> ignore

@@ -59,8 +59,13 @@ module TextOnlyContentProcessor =
                 $"""<a href="{fullUrl}" target="_blank">[Image]</a>"""
             )
 
-            // Embedded presentations remain available through their adjacent standalone link.
-            result <- Regex.Replace(result, "<iframe\\b[^>]*>.*?</iframe\\s*>", "", RegexOptions.IgnoreCase ||| RegexOptions.Singleline)
+            // Remove only the presentation preview; keep other embedded content and links available.
+            result <- Regex.Replace(
+                result,
+                "<figure\\b(?=[^>]*\\bclass\\s*=\\s*[\"'][^\"']*\\bpresentation-embed\\b)[^>]*>.*?</figure\\s*>",
+                (fun (matched: Match) ->
+                    Regex.Replace(matched.Value, "<iframe\\b[^>]*>.*?</iframe\\s*>", "", RegexOptions.IgnoreCase ||| RegexOptions.Singleline)),
+                RegexOptions.IgnoreCase ||| RegexOptions.Singleline)
 
             // Site icons are decorative and reference an external SVG sprite.
             // Text-only pages keep the surrounding RSVP status and event link.

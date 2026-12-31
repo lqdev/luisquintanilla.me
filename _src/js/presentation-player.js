@@ -7,8 +7,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const player = root.querySelector('.presentation-player');
         let stopPlayback = () => {};
 
-        const setView = (reading, reveal) => {
+        const setView = async (reading, reveal) => {
             if (reading) stopPlayback();
+            if (reading && player && document.fullscreenElement === player) await document.exitFullscreen();
             const update = () => {
                 root.classList.toggle('presentation-player--reading', reading);
                 viewButtons.forEach((button) => button.setAttribute('aria-pressed', String((button.dataset.view === 'reading') === reading)));
@@ -56,8 +57,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const renderState = () => {
                 const isPlaying = playbackState === 'playing';
                 const isPaused = playbackState === 'paused';
-                root.toggleAttribute('data-player-playing', isPlaying);
-                root.toggleAttribute('data-player-paused', isPaused);
+                if (isPlaying) root.setAttribute('data-player-playing', 'true');
+                else root.removeAttribute('data-player-playing');
+                if (isPaused) root.setAttribute('data-player-paused', 'true');
+                else root.removeAttribute('data-player-paused');
                 play.textContent = isPlaying ? 'Pause' : isPaused ? 'Resume' : playbackState === 'complete' ? 'Replay' : 'Play';
                 play.setAttribute('aria-label', isPlaying ? 'Pause automatic playback' : isPaused ? 'Resume automatic playback' : playbackState === 'complete' ? 'Replay presentation' : 'Play presentation automatically');
                 play.setAttribute('aria-pressed', String(isPlaying));
@@ -81,12 +84,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 deadline = performance.now() + remaining;
                 timer = window.setTimeout(() => {
                     timer = null;
-                    remaining = currentDuration();
                     const pendingFragment = reveal.getCurrentSlide()?.querySelector('.fragment:not(.visible)');
                     if (reveal.isLastSlide() && !pendingFragment) { finish(); return; }
                     advancingAutomatically = true;
                     reveal.next();
                     advancingAutomatically = false;
+                    remaining = currentDuration();
                     if (playbackState === 'playing') schedule();
                 }, remaining);
             };
