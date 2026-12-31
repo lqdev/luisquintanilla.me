@@ -68,6 +68,14 @@ module Domain
         [<JsonPropertyName("dateAdded")>] DateAdded: string
     }
 
+    [<CLIMutable>]
+    type Reaction = {
+        [<JsonPropertyName("url")>] Url: string
+        [<JsonPropertyName("title")>] Title: string
+        [<JsonPropertyName("reaction")>] Reaction: string
+        [<JsonPropertyName("dateAdded")>] DateAdded: DateTimeOffset
+    }
+
     type FeedPost = {
         Title: string
         PostType: string

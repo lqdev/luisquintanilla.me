@@ -4,7 +4,7 @@ You can publish notes, bookmarks, responses, media, playlists, and reviews by fi
 
 ## Templates
 
-There are 13 forms in `.github/ISSUE_TEMPLATE/`. Each link opens a new issue with that form.
+There are 14 forms in `.github/ISSUE_TEMPLATE/`. Each link opens a new issue with that form.
 
 | Form | What it posts |
 | --- | --- |
@@ -20,6 +20,7 @@ There are 13 forms in `.github/ISSUE_TEMPLATE/`. Each link opens a new issue wit
 | [Post a Product Review](https://github.com/lqdev/luisquintanilla.me/issues/new?template=post-review-product.yml) | A product review |
 | [Post For Sale Item](https://github.com/lqdev/luisquintanilla.me/issues/new?template=post-for-sale.yml) | A marketplace listing |
 | [Add to Read Later](https://github.com/lqdev/luisquintanilla.me/issues/new?template=add-read-later.yml) | A link on the read-later list |
+| [Add a Reaction](https://github.com/lqdev/luisquintanilla.me/issues/new?template=add-reaction.yml) | An emoji reaction to a public URL |
 | [Follow a Site](https://github.com/lqdev/luisquintanilla.me/issues/new?template=follow.yml) | A blogroll or podroll entry, and a follow webmention on publish ([ADR 0011](../../adr/0011-follows-as-blogroll-state.md)) |
 
 Each review form applies its labels for you, and the workflow checks that both labels are there

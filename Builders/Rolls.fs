@@ -2,9 +2,13 @@ module RollsBuilder
 
     open System.IO
     open System
+    open System.Net
     open System.Security.Cryptography
     open System.Text
     open System.Globalization
+    open System.Collections.Generic
+    open System.Text.Json
+    open System.Text.Json.Nodes
     open System.Xml.Linq
     open Giraffe.ViewEngine
     open Domain
@@ -123,6 +127,100 @@ module RollsBuilder
         let saveDir = Path.Join(outputDir,"resources","read-later")
         writePageToDir saveDir "index.html" readLaterPage
         writeFileToDir saveDir "index.rss" rssContent
+
+    let buildReactionsPageTo (targetRoot:string) (rows:Reaction array) =
+        let rows = Reactions.sortAndValidate rows
+        let siteZone = TimeZoneInfo.FindSystemTimeZoneById("America/New_York")
+        let localDate (row:Reaction) = TimeZoneInfo.ConvertTime(row.DateAdded, siteZone).Date
+        let dayGroups = rows |> Array.groupBy localDate
+        let dayViews =
+            dayGroups
+            |> Array.map (fun (day, entries) ->
+                section [ _class "reaction-day"; attr "data-reaction-day" "" ] [
+                    h2 [ _class "reaction-day-heading" ] [ Text(day.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)) ]
+                    ul [ _class "reaction-list" ] [
+                        for row in entries do
+                            let instant = Reactions.formatUtc row.DateAdded
+                            let localTime = TimeZoneInfo.ConvertTime(row.DateAdded, siteZone).ToString("h:mm tt", CultureInfo.InvariantCulture)
+                            let host = Uri(row.Url).IdnHost
+                            li [ _class "reaction-row" ] [
+                                span [ _class "reaction-emoji"; attr "role" "img"; attr "aria-label" ("Reaction " + row.Reaction) ] [ Text row.Reaction ]
+                                div [ _class "reaction-copy" ] [
+                                    a [ _class "reaction-title"; _href row.Url; attr "rel" "noopener noreferrer" ] [ rawText (WebUtility.HtmlEncode row.Title) ]
+                                    p [ _class "reaction-meta" ] [
+                                        span [] [ Text host ]
+                                        Text " · "
+                                        time [ _datetime instant ] [ Text localTime ]
+                                    ]
+                                ]
+                            ]
+                    ]
+                ])
+        let controls =
+            div [ _class "reaction-filters"; attr "data-reaction-filters" ""; attr "role" "group"; attr "hidden" ""; attr "aria-label" "Filter reactions" ] []
+        let count = rows.Length
+        let body =
+            div [ _class "reactions-page" ] [
+                h1 [] [ Text "Reactions" ]
+                p [ _class "reactions-intro" ] [ Text "Things I’ve reacted to around the web." ]
+                controls
+                p [ _class "reaction-result-count"; attr "data-reaction-count" ""; attr "aria-live" "polite" ] [ Text $"{count} reactions" ]
+                if count = 0 then p [ _class "reaction-empty"; attr "data-reaction-empty" "" ] [ Text "No reactions yet." ]
+                for day in dayViews do day
+                script [ _src "/assets/js/reactions.js"; attr "defer" "" ] []
+            ]
+        let jsonLd =
+            let personId = StructuredData.personId
+            let author = JsonObject()
+            author["@type"] <- JsonValue.Create("Person")
+            author["@id"] <- JsonValue.Create(personId)
+            author["name"] <- JsonValue.Create(Constants.Author.name)
+            author["url"] <- JsonValue.Create(Constants.Urls.canonical + "/")
+            let elements = JsonArray()
+            rows |> Array.iteri (fun index row ->
+                let webPage = JsonObject()
+                webPage["@type"] <- JsonValue.Create("WebPage")
+                webPage["url"] <- JsonValue.Create(row.Url)
+                webPage["name"] <- JsonValue.Create(row.Title)
+                let action = JsonObject()
+                action["@type"] <- JsonValue.Create("ReactAction")
+                action["name"] <- JsonValue.Create(row.Reaction)
+                let agent = JsonObject()
+                agent["@id"] <- JsonValue.Create(personId)
+                action["agent"] <- agent
+                action["object"] <- webPage
+                action["startTime"] <- JsonValue.Create(Reactions.formatUtc row.DateAdded)
+                action["actionStatus"] <- JsonValue.Create("https://schema.org/CompletedActionStatus")
+                let item = JsonObject()
+                item["@type"] <- JsonValue.Create("ListItem")
+                item["position"] <- JsonValue.Create(index + 1)
+                item["item"] <- action
+                elements.Add(item))
+            let list = JsonObject()
+            list["@type"] <- JsonValue.Create("ItemList")
+            list["numberOfItems"] <- JsonValue.Create(rows.Length)
+            list["itemListOrder"] <- JsonValue.Create("https://schema.org/ItemListOrderDescending")
+            list["itemListElement"] <- elements
+            let document = JsonObject()
+            document["@context"] <- JsonValue.Create("https://schema.org")
+            document["@type"] <- JsonValue.Create("CollectionPage")
+            document["@id"] <- JsonValue.Create(Constants.Urls.canonical + "/reactions/")
+            document["name"] <- JsonValue.Create("Reactions")
+            document["author"] <- author
+            document["mainEntity"] <- list
+            document.ToJsonString(JsonSerializerOptions(WriteIndented = true)) + Environment.NewLine
+        let page =
+            generateWithPageMetadata
+                [ link [ _rel "alternate"; _type "application/ld+json"; _href "/reactions/index.jsonld" ] ]
+                (pageMetadata "/reactions/" "Things I’ve reacted to around the web." "website")
+                body
+                "default"
+                "Reactions - Luis Quintanilla"
+        let outputPath = Path.Join(targetRoot, "reactions")
+        writePageToDir outputPath "index.html" page
+        writeFileToDir outputPath "index.jsonld" jsonLd
+
+    let buildReactionsPage (rows:Reaction array) = buildReactionsPageTo outputDir rows
 
     let buildFeedsOpml (links:Outline array) = 
         let feed = buildOpmlFeed "Luis Quintanilla Feeds" Constants.Urls.canonical links

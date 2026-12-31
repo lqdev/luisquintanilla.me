@@ -2,6 +2,7 @@ module Loaders
 
     open System.IO
     open System.Text.Json
+    open System.Text.Json.Serialization
     open Domain
     open MarkdownService
     open ASTParsing
@@ -87,6 +88,16 @@ module Loaders
             |> JsonSerializer.Deserialize<ReadLaterLink array>
     
         links
+
+    let loadReactions () =
+        let json = File.ReadAllText(Path.Join("Data", "reactions.json"))
+        use document = JsonDocument.Parse(json)
+        if document.RootElement.ValueKind <> JsonValueKind.Array then
+            invalidArg "reactions" "Data/reactions.json must contain a JSON array."
+        let options = JsonSerializerOptions()
+        options.UnmappedMemberHandling <- JsonUnmappedMemberHandling.Disallow
+        let rows = JsonSerializer.Deserialize<Reaction array>(json, options)
+        Reactions.sortAndValidate rows
 
     let loadBooks (srcDir: string) = 
         let bookPaths = 

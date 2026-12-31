@@ -1,0 +1,18 @@
+[
+  {
+    "input": " HTTPS://Example.ORG:443 ",
+    "expected": "https://example.org/"
+  },
+  {
+    "input": "http://Example.org:80/a/",
+    "expected": "http://example.org/a/"
+  },
+  {
+    "input": "https://Example.org:80/a?x=1&y=2#intro",
+    "expected": "https://example.org:80/a?x=1&y=2#intro"
+  },
+  {
+    "input": "https://example.org/a%2Fb?x=hello%20world#fragment",
+    "expected": "https://example.org/a%2Fb?x=hello%20world#fragment"
+  }
+]

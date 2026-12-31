@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <Compile Include="Domain.fs" />
+    <Compile Include="Reactions.fs" />
     <Compile Include="Constants.fs" />
     <Compile Include="StructuredData.fs" />
     <Compile Include="ReviewSchema.fs" />
