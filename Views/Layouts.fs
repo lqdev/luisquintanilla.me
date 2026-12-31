@@ -254,7 +254,7 @@ module Layouts
                             }
                             Reveal.initialize({
                                 plugins: [RevealMarkdown, RevealHighlight, RevealNotes],
-                                embedded: isPresentationEmbed,
+                                embedded: isPresentationEmbed || !isPresentationPrint,
                                 hash: !isPresentationEmbed && !isPresentationPrint,
                                 fragmentInURL: !isPresentationEmbed && !isPresentationPrint,
                                 history: false,

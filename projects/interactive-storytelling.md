@@ -23,16 +23,15 @@ Consolidate interactive storytelling into the existing presentations content typ
 | Package | Status |
 |---|---|
 | Baseline and branch setup | Complete |
-| Story presentation prototype | Complete |
-| Shared viewer across presentations | In progress |
-| Viewer design and responsive layouts | In progress |
-| Reveal navigation, playback and fullscreen | In progress |
-| Read conversion and accessibility | In progress |
-| Print and PDF | In progress |
-| Embeds | In progress |
-| Annual chart generation | In progress |
-| Final 2026 Wrapped content | In progress |
-| Release documentation and validation | In progress |
+| Unified viewer across presentations | Implemented; browser review pending |
+| Responsive layouts and mobile chart variants | Implemented; visual review pending |
+| Reveal navigation, playback and fullscreen | Implemented; browser interaction review pending |
+| Read conversion and accessibility | Implemented; screen-reader review pending |
+| Print and PDF | Implemented; actual PDF browser output not verified in this environment |
+| Embeds | Implemented; browser review pending |
+| Annual snapshot and SVG generation | Implemented and generated from reviewed data |
+| Final 2026 Wrapped content | Prepared with December 30 cutoff |
+| Release validation | Static build and focused checks pass; visual review remains |
 
 ## Architecture
 
@@ -47,6 +46,8 @@ The review reports content from January 1 through December 30, 2026, in the `Ame
 ## Validation
 
 Run the existing site build and test workflow for the current repository SDK. Keep a fresh baseline of existing warnings and broken links. Browser verification must cover existing presentations, mobile reflow, embeds, playback, fullscreen, Read mode and actual PDF output.
+
+The current implementation builds with .NET SDK 11.0.100. Focused presentation and annual review tests pass. Static site generation reports the same 68 pre-existing broken links. Headless Edge and Chrome could not run in this environment because their GPU process fails during startup, so actual PDF rendering and browser interaction remain unverified.
 
 ## Release
 

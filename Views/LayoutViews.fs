@@ -610,6 +610,8 @@ let presentationPageView (presentation:Presentation) =
                     a [
                         _class "presentation-toolbar__link"
                         _href $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/?print-pdf"
+                        _target "_blank"
+                        _rel "noopener"
                     ] [ Text "Print / PDF" ]
                 ]
                 let permalink = $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/"

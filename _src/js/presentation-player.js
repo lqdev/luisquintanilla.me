@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
             root.__presentationReveal = reveal;
             const slides = reveal.getSlides();
             const slideDuration = 6000;
+            const longDeck = slides.length > 12;
             let timer = null;
             let playbackState = 'ready';
             let remaining = slideDuration;
@@ -33,9 +34,19 @@ document.addEventListener('DOMContentLoaded', () => {
             let advancingAutomatically = false;
 
             const currentIndex = () => Math.max(0, slides.indexOf(reveal.getCurrentSlide()));
+            const currentDuration = () => {
+                const authored = Number(reveal.getCurrentSlide()?.getAttribute('data-autoslide'));
+                return Number.isFinite(authored) && authored > 0 ? authored : slideDuration;
+            };
             const update = () => {
                 const current = currentIndex();
                 root.removeAttribute('data-player-completed');
+                if (longDeck) {
+                    progress.style.setProperty('--player-progress', `${slides.length <= 1 ? 100 : (current / (slides.length - 1)) * 100}%`);
+                    const counter = progress.querySelector('[data-player-counter]');
+                    if (counter) counter.textContent = `${current + 1} of ${slides.length}`;
+                    return;
+                }
                 Array.from(progress.children).forEach((segment, index) => {
                     if (index === current) segment.setAttribute('aria-current', 'step');
                     else segment.removeAttribute('aria-current');
@@ -70,8 +81,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 deadline = performance.now() + remaining;
                 timer = window.setTimeout(() => {
                     timer = null;
-                    remaining = slideDuration;
-                    if (reveal.isLastSlide()) { finish(); return; }
+                    remaining = currentDuration();
+                    const pendingFragment = reveal.getCurrentSlide()?.querySelector('.fragment:not(.visible)');
+                    if (reveal.isLastSlide() && !pendingFragment) { finish(); return; }
                     advancingAutomatically = true;
                     reveal.next();
                     advancingAutomatically = false;
@@ -81,6 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const start = () => {
                 if (root.classList.contains('presentation-player--reading') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                 if (playbackState === 'complete') reveal.slide(0);
+                remaining = currentDuration();
                 playbackState = 'playing';
                 renderState();
                 schedule();
@@ -100,11 +113,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 schedule();
             };
 
-            slides.forEach((slide, index) => {
+            if (longDeck) {
+                progress.classList.add('presentation-player-progress--long');
+                const track = document.createElement('span');
+                track.className = 'presentation-player-progress-track';
+                track.setAttribute('aria-hidden', 'true');
+                const counter = document.createElement('span');
+                counter.dataset.playerCounter = 'true';
+                counter.className = 'presentation-player-counter';
+                progress.append(track, counter);
+            } else slides.forEach((slide, index) => {
                 const segment = document.createElement('button');
                 segment.type = 'button';
                 segment.setAttribute('aria-label', `Go to slide ${index + 1}`);
-                segment.addEventListener('click', () => { stop(); reveal.slide(index); });
+                segment.addEventListener('click', () => {
+                    stop();
+                    const position = reveal.getIndices(slide);
+                    reveal.slide(position.h, position.v);
+                });
                 progress.append(segment);
             });
             play.addEventListener('click', () => playbackState === 'playing' ? pause() : playbackState === 'paused' ? resume() : start());

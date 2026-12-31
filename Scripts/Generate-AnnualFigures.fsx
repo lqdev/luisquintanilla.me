@@ -17,12 +17,12 @@ if not (Int32.TryParse(yearArg, &year)) || year < 2000 || year > 9998 then fail 
 
 let snapshotPath = Path.Combine("Data", "annual", string year + ".json")
 if not (File.Exists(snapshotPath)) then fail $"Reviewed snapshot not found: {snapshotPath}"
-use document = JsonDocument.Parse(File.ReadAllText(snapshotPath))
+let document = JsonDocument.Parse(File.ReadAllText(snapshotPath))
 let root = document.RootElement
 if root.GetProperty("year").GetInt32() <> year then fail "Snapshot year does not match --year."
 if root.GetProperty("status").GetString() <> "final" then fail "Production figures require a reviewed final snapshot."
 
-let readCounts propertyName =
+let readCounts (propertyName: string) =
     root.GetProperty(propertyName).EnumerateArray()
     |> Seq.map (fun item -> { Label = item.GetProperty("key").GetString(); Value = item.GetProperty("count").GetInt32() })
     |> Seq.toList
@@ -32,6 +32,8 @@ Directory.CreateDirectory(outputDirectory) |> ignore
 let write file title description values =
     let svg = Svg.barChartSvg { Title = title; Description = description; Values = values }
     File.WriteAllText(Path.Combine(outputDirectory, file), svg, System.Text.UTF8Encoding(false))
+    let compactSvg = Svg.barChartCompactSvg { Title = title; Description = description; Values = values }
+    File.WriteAllText(Path.Combine(outputDirectory, Path.GetFileNameWithoutExtension(file) + "-mobile.svg"), compactSvg, System.Text.UTF8Encoding(false))
 
 let monthNames = [| "January"; "February"; "March"; "April"; "May"; "June"; "July"; "August"; "September"; "October"; "November"; "December" |]
 let months =
@@ -41,7 +43,16 @@ let months =
         { item with Label = monthNames.[month - 1] })
 write "monthly.svg" $"Monthly activity in {year}" "Published and saved items by month." months
 
-let contentTypes = readCounts "byType" |> List.sortBy (fun item -> -item.Value, item.Label)
+let typeLabel = function
+    | "bookmarks" -> "Bookmarks"
+    | "notes" -> "Notes"
+    | "posts" -> "Posts"
+    | "reviews" -> "Reviews"
+    | "media" -> "Media"
+    | "playlist-collection" -> "Playlists"
+    | "presentations" -> "Presentations"
+    | other -> other
+let contentTypes = readCounts "byType" |> List.map (fun item -> { item with Label = typeLabel item.Label }) |> List.sortBy (fun item -> -item.Value, item.Label)
 write "content-types.svg" $"Content types in {year}" "Published and saved items grouped by content type." contentTypes
 
 let domains = readCounts "bookmarkHosts" |> List.sortBy (fun item -> -item.Value, item.Label) |> List.truncate 5

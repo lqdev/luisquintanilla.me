@@ -102,6 +102,37 @@ body:has(.presentation-detail) .main-content > .content-wrapper {
   margin: 0 auto .75rem;
 }
 
+.presentation-detail .presentation-player-progress--long {
+  align-items: center;
+  gap: .75rem;
+}
+
+.presentation-player-progress-track {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  height: .25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-color, currentColor) 24%, transparent);
+}
+
+.presentation-player-progress-track::after {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--player-progress, 0%);
+  border-radius: inherit;
+  background: var(--accent-color, currentColor);
+  content: "";
+}
+
+.presentation-player-counter {
+  flex: 0 0 auto;
+  color: var(--text-muted, var(--text-color, currentColor));
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .presentation-detail .presentation-player-progress button {
   position: relative;
   flex: 1 1 0;
@@ -210,6 +241,27 @@ body:has(.presentation-detail) .main-content > .content-wrapper {
   font-size: clamp(1.0625rem, 1rem + .25vw, 1.2rem);
   line-height: 1.75;
   overflow-wrap: anywhere;
+}
+
+.presentation-detail .presentation-player,
+.presentation-detail .presentation-player-reading {
+  view-transition-name: presentation-view;
+}
+
+::view-transition-old(presentation-view) {
+  animation: presentation-view-out 180ms ease-out both;
+}
+
+::view-transition-new(presentation-view) {
+  animation: presentation-view-in 200ms ease-out both;
+}
+
+@keyframes presentation-view-out {
+  to { opacity: 0; transform: translateY(.25rem); }
+}
+
+@keyframes presentation-view-in {
+  from { opacity: 0; transform: translateY(.25rem); }
 }
 
 .presentation-detail .presentation-player-reading :is(h1, h2, h3, h4) {
@@ -412,6 +464,11 @@ html.presentation-printing .presentation-detail .presentation-player-frame {
   border-radius: 0 !important;
   box-shadow: none !important;
   background: transparent !important;
+}
+
+html.presentation-printing .presentation-player,
+html.presentation-printing .presentation-player-reading {
+  view-transition-name: none;
 }
 
 html.presentation-printing .presentation-detail .reveal,
