@@ -60,9 +60,30 @@ The canonical page and its JSON-LD collection remain unfiltered; emoji filters o
 visible HTML rows in the browser. Emoji input is checked against the pinned Unicode 18.0 fully
 qualified sequence set in `Scripts/emoji-test.txt`.
 
+## Subscribe to reactions
+
+Subscribe to the [Reactions RSS feed](https://lqdev.me/reactions/index.rss) to follow the things I
+react to around the web. Each item starts with the emoji and links to the original resource.
+
+There is one current reaction per URL. Changing its emoji or title updates the existing RSS item
+and keeps its identifier. Some RSS readers may skip edits to items they have already seen.
+
+## Machine-readable representations
+
+| Representation | URL |
+| --- | --- |
+| HTML and Microformats2 | `/reactions/` |
+| RSS 2.0 | `/reactions/index.rss` |
+| JSON-LD | `/reactions/index.jsonld` |
+
+Reactions use the [IndieWeb reacji convention](https://indieweb.org/reacji), where the emoji is a
+reply to the original resource. Each timestamp links to a stable reaction permalink. Publishing a
+reaction does not send a Webmention or federate it.
+
 ## Rollout checks
 
 Before enabling the workflow, verify the `reaction` label, issue form fields, production workflow
 `workflow_dispatch` trigger, and repository Actions permissions. A manually merged PR needs a
 deployment check: confirm whether a production run exists for the merge SHA before dispatching the
-publish workflow. The public URLs to verify are `/reactions/` and `/reactions/index.jsonld`.
+publish workflow. The public URLs to verify are `/reactions/`, `/reactions/index.jsonld`, and
+`/reactions/index.rss`.

@@ -3,6 +3,7 @@ module Reactions
 open System
 open System.Globalization
 open System.IO
+open System.Security.Cryptography
 open System.Text
 open System.Text.RegularExpressions
 open Domain
@@ -84,3 +85,9 @@ let formatUtc (value: DateTimeOffset) =
     else
         let fraction = (utc.Ticks % TimeSpan.TicksPerSecond).ToString("D7", CultureInfo.InvariantCulture).TrimEnd('0')
         baseText + "." + fraction + "Z"
+
+/// Stable fragment identifier for a validated reaction URL.
+let fragmentId (validatedUrl: string) =
+    SHA256.HashData(Encoding.UTF8.GetBytes(validatedUrl))
+    |> Convert.ToHexString
+    |> fun digest -> "reaction-" + digest.ToLowerInvariant()
