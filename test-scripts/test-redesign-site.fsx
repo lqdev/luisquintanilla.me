@@ -77,6 +77,48 @@ let contactFiles =
     |> List.filter (fun (_, link) -> isLocal link && Path.HasExtension link)
 
 check "Explore, the header and the footer have no dead links" (nonEmpty "links" exploreLinks @ missing exploreLinks)
+
+let exploreHtml = read "explore/index.html"
+let exploreSections =
+    matches "<section class=\"explore-section\">(.*?)</section>" exploreHtml
+    |> List.map (fun section ->
+        let content = group 1 section
+        let heading =
+            matches "<h2[^>]*>(.*?)</h2>" content
+            |> List.tryHead
+            |> Option.map (group 1 >> System.Net.WebUtility.HtmlDecode)
+            |> Option.defaultValue ""
+        let links = matches "<a\\b[^>]*?href=\"([^\"]+)\"" content |> List.map (group 1)
+        heading, links)
+
+let resourcesSection = exploreSections |> List.tryFind (fst >> (=) "Resources")
+let activitySection = exploreSections |> List.tryFind (fst >> (=) "Writing & activity")
+let reactionLinkCount =
+    exploreSections
+    |> List.collect snd
+    |> List.filter ((=) "/reactions/")
+    |> List.length
+
+let reactionPlacementProblems =
+    [ if resourcesSection.IsNone then "missing Resources section"
+      if activitySection.IsNone then "missing Writing & activity section"
+      if reactionLinkCount <> 1 then $"expected one Reactions link, found {reactionLinkCount}"
+      match resourcesSection with
+      | Some (_, links) when links |> List.contains "/reactions/" -> yield "Resources contains Reactions"
+      | _ -> ()
+      match activitySection with
+      | Some (_, links) ->
+          if not (links |> List.contains "/reactions/") then
+              yield "Writing & activity does not contain Reactions"
+          let expectedOrder = [ "/bookmarks/"; "/reactions/"; "/rsvp/" ]
+          let actualIndex = links |> List.tryFindIndex ((=) "/bookmarks/")
+          match actualIndex with
+          | Some index when links |> List.skip index |> List.truncate expectedOrder.Length = expectedOrder -> ()
+          | _ -> yield "Bookmarks, Reactions, and RSVPs are not consecutive in the expected order"
+      | None -> () ]
+
+check "Explore lists Reactions once under Writing & activity" reactionPlacementProblems
+
 check "every file offered on Contact is published" (nonEmpty "files" contactFiles @ missing contactFiles)
 
 let home = read "index.html"
