@@ -73,7 +73,7 @@ jobs:
               && issue.labels.some((label) => label.name === 'reaction')
               && (context.payload.action !== 'labeled' || context.payload.sender?.login === 'lqdev');
             if (!authorized) {
-              core.setOutput('result', 'unauthorized');
+              core.setOutput('reaction_status', 'unauthorized');
               return;
             }
             const openPullRequests = await github.paginate(github.rest.pulls.list, { ...context.repo, state: 'open', base: 'main', per_page: 100 });
@@ -86,7 +86,7 @@ jobs:
                 const links = matchingPullRequests.map((pr) => `- ${pr.html_url}`).join('\n');
                 await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: `An open reaction pull request already exists. No duplicate was created.\n\n${links}\n\n${marker}` });
               }
-              core.setOutput('result', 'existing-pr');
+              core.setOutput('reaction_status', 'existing-pr');
               return;
             }
             let request;
@@ -98,7 +98,7 @@ jobs:
                 issue_number: issue.number,
                 body: 'This reaction request is invalid. Check that the form has one public HTTP or HTTPS URL and exactly one emoji, then open a corrected issue. This workflow runs when an issue is opened; editing this issue does not rerun it.'
               });
-              core.setOutput('result', 'invalid');
+              core.setOutput('reaction_status', 'invalid');
               return;
             }
             let current;
@@ -110,14 +110,14 @@ jobs:
                 issue_number: issue.number,
                 body: 'The saved reaction data is malformed or contains duplicate URL keys. It was not replaced or changed. Please keep this issue open while the data file is reviewed.'
               });
-              core.setOutput('result', 'invalid');
+              core.setOutput('reaction_status', 'invalid');
               return;
             }
             const existing = current.find((row) => row.url === request.url);
             if (existing && existing.reaction === request.reaction) {
               await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: 'This URL already has that reaction. No changes were made.' });
               await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: 'closed' });
-              core.setOutput('result', 'noop');
+              core.setOutput('reaction_status', 'noop');
               return;
             }
             if (existing && !request.title) {
@@ -131,24 +131,44 @@ jobs:
               outcome = reactions.applyReaction(current, request, issue.created_at);
             } catch (error) {
               await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: 'The saved reaction data needs review before this request can be applied. The data file was left unchanged; please keep this issue open for recovery.' });
-              core.setOutput('result', 'invalid');
+              core.setOutput('reaction_status', 'invalid');
               return;
             }
             if (outcome.kind === 'stale' || outcome.kind === 'noop') {
               await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: 'A newer reaction for this URL is already saved. This stale retry made no changes.' });
               await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: 'closed' });
-              core.setOutput('result', 'noop');
+              core.setOutput('reaction_status', 'noop');
               return;
             }
             const temporary = `${path}.tmp`;
             fs.writeFileSync(temporary, `${JSON.stringify(outcome.rows, null, 2)}\n`, { encoding: 'utf8', flag: 'wx' });
             fs.renameSync(temporary, path);
             core.setOutput('request', JSON.stringify({ request, createdAt: issue.created_at }));
-            core.setOutput('result', 'changed');
+            core.setOutput('reaction_status', 'changed');
+
+      - name: Verify reaction preparation outcome
+        id: verify_prepare
+        if: steps.route.outputs.route == 'process' && steps.prepare.conclusion == 'success'
+        uses: actions/github-script@v9
+        env:
+          REACTION_STATUS: ${{ steps.prepare.outputs.reaction_status }}
+          REACTION_REQUEST: ${{ steps.prepare.outputs.request }}
+        with:
+          script: |
+            const allowed = new Set(['changed', 'noop', 'invalid', 'existing-pr', 'unauthorized']);
+            const status = process.env.REACTION_STATUS;
+            if (!allowed.has(status)) throw new Error('Reaction preparation completed without a recognized status. No content pull request was created. Inspect the preparation step outputs.');
+            if (status === 'changed') {
+              if (!process.env.REACTION_REQUEST) throw new Error('Reaction preparation reported a change without a request payload.');
+              const request = JSON.parse(process.env.REACTION_REQUEST);
+              if (!request.request || !request.createdAt) throw new Error('Reaction preparation returned an incomplete request payload.');
+            }
+            core.info(`Reaction preparation status: ${status}`);
+            core.setOutput('verified', 'true');
 
       - name: Create a data-only pull request
         id: create-pr
-        if: steps.prepare.outputs.result == 'changed'
+        if: steps.prepare.outputs.reaction_status == 'changed' && steps.verify_prepare.outputs.verified == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -160,6 +180,34 @@ jobs:
             This change only updates `Data/reactions.json`.
           branch: content/issue-${{ github.event.issue.number }}/reaction
           delete-branch: true
+
+      - name: Verify reaction pull request creation
+        if: steps.prepare.outputs.reaction_status == 'changed' && steps.create-pr.conclusion == 'success' && steps.create-pr.outputs.pull-request-number == ''
+        uses: actions/github-script@v9
+        with:
+          script: |
+            core.setFailed('Reaction data changed, but the pull request action returned no pull request number. The issue remains open. Inspect Data/reactions.json on main and the workflow logs before retrying.');
+
+      - name: Report unexpected reaction processing failure
+        if: failure() && steps.route.outputs.route == 'process'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const issueNumber = context.payload.issue.number;
+            const marker = '<!-- reaction-processing-failure-v1 -->';
+            try {
+              const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: issueNumber, per_page: 100 });
+              if (!comments.some((comment) => comment.user?.type === 'Bot' && comment.body?.includes(marker))) {
+                const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+                await github.rest.issues.createComment({
+                  ...context.repo,
+                  issue_number: issueNumber,
+                  body: `Your reaction was received, but processing stopped before publication. The issue remains open. Inspect the [workflow run](${runUrl}) before retrying. You do not need to submit another reaction.\n\n${marker}`
+                });
+              }
+            } catch (error) {
+              core.warning(`Could not add a processing failure comment: ${error.message}`);
+            }
 
       - name: Verify and merge the reaction pull request, then request publication
         if: steps.create-pr.outputs.pull-request-number != ''
@@ -273,3 +321,23 @@ jobs:
                 body: `The data-only pull request is ready at ${prUrlFor(activePrNumber)}, but it was not merged automatically. Check its file list and required checks, then merge it through the normal protected-branch process. The reaction is not published until merge and deployment.`
               });
             }
+
+      - name: Summarize reaction processing
+        if: always()
+        uses: actions/github-script@v9
+        env:
+          ROUTE: ${{ steps.route.outputs.route }}
+          PREPARATION: ${{ steps.prepare.outputs.reaction_status }}
+          PR_NUMBER: ${{ steps.create-pr.outputs.pull-request-number }}
+          PR_URL: ${{ steps.create-pr.outputs.pull-request-url }}
+        with:
+          script: |
+            const summary = core.summary.addHeading(`Reaction issue #${context.payload.issue.number}`);
+            summary.addTable([
+              [{ data: 'Stage', header: true }, { data: 'Result', header: true }],
+              ['Trigger', context.payload.action || 'unknown'],
+              ['Route', process.env.ROUTE || 'not classified'],
+              ['Preparation', process.env.PREPARATION || 'not completed'],
+              ['Content PR', process.env.PR_URL || process.env.PR_NUMBER || 'not created'],
+            ]);
+            await summary.write();

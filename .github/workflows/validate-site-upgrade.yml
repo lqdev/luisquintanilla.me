@@ -96,6 +96,7 @@ jobs:
           done
           dotnet fsi test-scripts/test-reactions.fsx
           node --test test-scripts/test-reactions.cjs
+          node --test test-scripts/test-reaction-workflow.cjs
           node test-scripts/test-follow-choice.js
           node test-scripts/test-follow-processing.js
           node test-scripts/test-travel-map.js
