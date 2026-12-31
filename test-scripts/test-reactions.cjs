@@ -203,3 +203,28 @@ test('reaction filter and row hidden states override their display layouts', () 
   const stylesheet = fs.readFileSync(path.join(__dirname, '../_src/css/custom/reactions.css'), 'utf8');
   assert.match(stylesheet, /\.reaction-filters\[hidden\],\s*\.reaction-row\[hidden\]\s*\{\s*display:\s*none;/u);
 });
+
+test('reaction incident routes to diagnosis and can recover through owner labeling', () => {
+  const body = '### URL\n\nhttps://github.com/xraymemory/shrooms.md\n\n### Reaction\n\n😂\n\n### URL Title (Optional)\n\nxraymemory/shrooms.md: LOG IN, TURN ON, FREAK OUT';
+  const issue = { number: 3221, state: 'open', user: { login: 'lqdev' }, title: '[Reaction] 😂 xraymemory/shrooms.md', body, labels: [], created_at: '2026-12-31T13:50:33Z' };
+  assert.deepEqual(reactions.classifyReactionEvent({ action: 'opened', sender: { login: 'lqdev' }, issue }), { kind: 'diagnose-missing-label' });
+  const recovered = { action: 'labeled', sender: { login: 'lqdev' }, label: { name: 'reaction' }, issue: { ...issue, labels: [{ name: 'reaction' }] } };
+  assert.deepEqual(reactions.classifyReactionEvent(recovered), { kind: 'process' });
+  const request = reactions.parseIssueBody(body);
+  const result = reactions.applyReaction([], request, issue.created_at);
+  assert.deepEqual(result.rows[0], { url: request.url, title: request.title, reaction: '😂', dateAdded: '2026-12-31T13:50:33.000Z' });
+});
+
+test('reaction event routing fails closed for unauthorized and unrelated events', () => {
+  const issue = { state: 'open', user: { login: 'lqdev' }, title: '[Reaction] 😂 target', body: '### URL\n\nhttps://example.org\n\n### Reaction\n\n😂', labels: [] };
+  assert.deepEqual(reactions.classifyReactionEvent({ action: 'opened', issue: { ...issue, user: { login: 'attacker' } } }), { kind: 'ignore' });
+  assert.deepEqual(reactions.classifyReactionEvent({ action: 'edited', issue }), { kind: 'ignore' });
+  assert.deepEqual(reactions.classifyReactionEvent({ action: 'labeled', sender: { login: 'attacker' }, label: { name: 'reaction' }, issue: { ...issue, labels: [{ name: 'reaction' }] } }), { kind: 'ignore' });
+  assert.deepEqual(reactions.classifyReactionEvent({ action: 'labeled', sender: { login: 'lqdev' }, label: { name: 'bug' }, issue }), { kind: 'ignore' });
+});
+
+test('open reaction pull requests match only the exact issue and repository', () => {
+  const pr = (ref, repo = 'lqdev/luisquintanilla.me') => ({ state: 'open', base: { ref: 'main' }, head: { ref, repo: { full_name: repo } } });
+  const matches = reactions.findOpenReactionPullRequest([pr('content/issue-3221/reaction'), pr('content/issue-3221/reaction-retry-2-abcdef0'), pr('content/issue-32210/reaction'), pr('content/issue-3221/reaction', 'other/site')], 3221, 'lqdev/luisquintanilla.me');
+  assert.equal(matches.length, 2);
+});

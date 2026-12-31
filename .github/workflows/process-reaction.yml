@@ -2,7 +2,7 @@ name: Process Reaction Issue
 
 on:
   issues:
-    types: [opened]
+    types: [opened, labeled]
 
 permissions:
   contents: write
@@ -12,7 +12,13 @@ permissions:
 
 jobs:
   process-reaction:
-    if: contains(github.event.issue.labels.*.name, 'reaction') && github.event.issue.user.login == 'lqdev'
+    if: >-
+      github.event.issue.user.login == 'lqdev' && github.event.issue.state == 'open' &&
+      ((github.event.action == 'opened' && (contains(github.event.issue.labels.*.name, 'reaction') || startsWith(github.event.issue.title, '[Reaction] '))) ||
+      (github.event.action == 'labeled' && github.event.label.name == 'reaction' && github.event.sender.login == 'lqdev'))
+    concurrency:
+      group: reaction-issue-${{ github.event.issue.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Checkout latest main
@@ -20,17 +26,67 @@ jobs:
         with:
           ref: main
 
+      - name: Classify reaction issue event
+        id: route
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const reactions = require('./Scripts/reactions.cjs');
+            core.setOutput('route', reactions.classifyReactionEvent(context.payload).kind);
+
+      - name: Explain missing reaction label
+        if: steps.route.outputs.route == 'diagnose-missing-label'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const issue = context.payload.issue;
+            let labelExists = false;
+            try {
+              await github.rest.issues.getLabel({ ...context.repo, name: 'reaction' });
+              labelExists = true;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+            const marker = '<!-- reaction-missing-label-v1 -->';
+            const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: issue.number, per_page: 100 });
+            if (!comments.some((comment) => comment.user?.type === 'Bot' && comment.body?.includes(marker))) {
+              const message = labelExists
+                ? 'Your reaction was received, but this issue does not have the `reaction` label. Apply the label to this issue to resume processing. You do not need to submit another reaction.'
+                : 'Your reaction was received, but the repository is missing the `reaction` label. Create that label, then apply it to this issue to resume processing. You do not need to submit another reaction.';
+              await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: `${message}\n\n${marker}` });
+            }
+            const action = labelExists ? 'Apply' : 'Create and apply';
+            await core.summary.addHeading('Reaction needs the repository label').addRaw(`Issue #${issue.number} remains open. ${action} the reaction label to retry.`).write();
+            if (!labelExists) core.setFailed('Required repository label "reaction" is missing.');
+
       - name: Validate issue and prepare the single data mutation
         id: prepare
+        if: steps.route.outputs.route == 'process'
         uses: actions/github-script@v9
         with:
           script: |
             const fs = require('node:fs');
             const path = 'Data/reactions.json';
             const reactions = require('./Scripts/reactions.cjs');
-            const issue = context.payload.issue;
-            if (issue.user.login !== 'lqdev' || !issue.labels.some((label) => label.name === 'reaction')) {
+            const { data: issue } = await github.rest.issues.get({ ...context.repo, issue_number: context.payload.issue.number });
+            const authorized = issue.state === 'open' && issue.user.login === 'lqdev'
+              && issue.labels.some((label) => label.name === 'reaction')
+              && (context.payload.action !== 'labeled' || context.payload.sender?.login === 'lqdev');
+            if (!authorized) {
               core.setOutput('result', 'unauthorized');
+              return;
+            }
+            const openPullRequests = await github.paginate(github.rest.pulls.list, { ...context.repo, state: 'open', base: 'main', per_page: 100 });
+            const repositoryFullName = `${context.repo.owner}/${context.repo.repo}`;
+            const matchingPullRequests = reactions.findOpenReactionPullRequest(openPullRequests, issue.number, repositoryFullName);
+            if (matchingPullRequests.length > 0) {
+              const marker = '<!-- reaction-existing-pr-v1 -->';
+              const comments = await github.paginate(github.rest.issues.listComments, { ...context.repo, issue_number: issue.number, per_page: 100 });
+              if (!comments.some((comment) => comment.user?.type === 'Bot' && comment.body?.includes(marker))) {
+                const links = matchingPullRequests.map((pr) => `- ${pr.html_url}`).join('\n');
+                await github.rest.issues.createComment({ ...context.repo, issue_number: issue.number, body: `An open reaction pull request already exists. No duplicate was created.\n\n${links}\n\n${marker}` });
+              }
+              core.setOutput('result', 'existing-pr');
               return;
             }
             let request;

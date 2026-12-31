@@ -68,6 +68,33 @@ function parseIssueBody(body) {
   return { url, reaction, title };
 }
 
+function looksLikeReactionIssue(issue) {
+  if (!issue || typeof issue.title !== 'string' || !issue.title.startsWith('[Reaction] ') || typeof issue.body !== 'string') return false;
+  const headings = new Set(issue.body.replace(/\r\n?/gu, '\n').split('\n').flatMap((line) => {
+    const match = /^### (URL|Reaction)\s*$/u.exec(line);
+    return match ? [match[1]] : [];
+  }));
+  return headings.has('URL') && headings.has('Reaction');
+}
+
+function classifyReactionEvent(payload, ownerLogin = 'lqdev') {
+  const issue = payload?.issue;
+  if (!issue || !payload.action || issue.user?.login !== ownerLogin || issue.state !== 'open') return { kind: 'ignore' };
+  const labeled = Array.isArray(issue.labels) && issue.labels.some((label) => label.name === 'reaction');
+  if (payload.action === 'opened') {
+    if (labeled) return { kind: 'process' };
+    return { kind: looksLikeReactionIssue(issue) ? 'diagnose-missing-label' : 'ignore' };
+  }
+  if (payload.action === 'labeled' && payload.label?.name === 'reaction' && payload.sender?.login === ownerLogin && labeled) return { kind: 'process' };
+  return { kind: 'ignore' };
+}
+
+function findOpenReactionPullRequest(pullRequests, issueNumber, repositoryFullName) {
+  const branch = new RegExp(`^content/issue-${Number(issueNumber)}/reaction(?:-retry-[1-3]-[0-9a-f]{7})?$`, 'u');
+  return (Array.isArray(pullRequests) ? pullRequests : []).filter((pr) => pr.state === 'open'
+    && pr.base?.ref === 'main' && pr.head?.repo?.full_name === repositoryFullName && branch.test(pr.head?.ref || ''));
+}
+
 function normalizeTitle(value) {
   const title = String(value || '').replace(/\s+/gu, ' ').trim();
   if (Array.from(title).length > 300) throw new Error('Title must be at most 300 Unicode scalar values.');
@@ -199,4 +226,4 @@ function applyReaction(rows, request, issueCreatedAt) {
   return { kind: 'changed', rows: validateRows(next) };
 }
 
-module.exports = { applyReaction, decodeHtmlEntities, discoverTitle, isSingleEmoji, normalizeTitle, normalizeUrl, parseIssueBody, pinnedIpv4Lookup, requestHtml, resolvePublicIpv4, validateRows };
+module.exports = { applyReaction, classifyReactionEvent, decodeHtmlEntities, discoverTitle, findOpenReactionPullRequest, isSingleEmoji, looksLikeReactionIssue, normalizeTitle, normalizeUrl, parseIssueBody, pinnedIpv4Lookup, requestHtml, resolvePublicIpv4, validateRows };

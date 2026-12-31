@@ -11,9 +11,33 @@ provided; otherwise automation uses a discovered page title or the hostname. Rep
 emoji for a URL makes no change. A different emoji replaces the current one and moves it to the top.
 
 Each accepted change is proposed in a pull request that only changes `Data/reactions.json`. A
-reaction appears on the site after the change reaches `main` and the site deploy completes. When
-an issue is opened, its author must be `lqdev` and it must have the `reaction` label. Provision the
-`reaction` repository label before enabling the issue form and workflow.
+reaction appears on the site after the change reaches `main` and the site deploy completes. The
+issue author must be `lqdev` and the issue must have the `reaction` label. The repository must also
+have a label named exactly `reaction`. CI checks that repository setting.
+
+If the repository label is missing, an authorized reaction issue stays open and receives a comment
+with recovery instructions. Create the repository label, then apply it to the existing issue. The
+workflow rechecks the latest issue before processing, so the reaction does not need to be submitted
+again. Only `lqdev` can initiate processing or recovery.
+
+If an issue is open but has no content pull request, inspect its labels and workflow run first:
+
+```powershell
+gh issue view 3221 --repo lqdev/luisquintanilla.me --json state,labels,comments
+gh run list --repo lqdev/luisquintanilla.me --workflow process-reaction.yml --limit 10
+gh pr list --repo lqdev/luisquintanilla.me --state all --search "3221"
+```
+
+Use the actual issue number in these commands. A skipped run means its event conditions did not
+match. A failed run has logs to inspect with `gh run view <RUN_ID> --repo lqdev/luisquintanilla.me
+--log-failed`. Applying the `reaction` label to an open owner-authored issue starts a recovery run.
+The workflow checks for existing open reaction pull requests before creating another one.
+
+Create the repository label when it is absent:
+
+```powershell
+gh label create reaction --repo lqdev/luisquintanilla.me --color "D4C5F9" --description "Add or update a reaction in the permanent reactions collection"
+```
 
 ## Remove a reaction
 
