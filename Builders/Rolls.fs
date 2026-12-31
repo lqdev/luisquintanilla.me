@@ -237,8 +237,18 @@ module RollsBuilder
         let rssItems =
             entries
             |> Array.map (fun (row, fragmentId) ->
+                let rssTitle =
+                    row.Title.EnumerateRunes()
+                    |> Seq.filter (fun rune ->
+                        let value = rune.Value
+                        value = 0x9 || value = 0xA || value = 0xD
+                        || (value >= 0x20 && value <= 0xD7FF)
+                        || (value >= 0xE000 && value <= 0xFFFD)
+                        || (value >= 0x10000 && value <= 0x10FFFF))
+                    |> Seq.map (fun rune -> rune.ToString())
+                    |> String.concat ""
                 XElement(XName.Get "item",
-                    XElement(XName.Get "title", row.Reaction + " " + row.Title),
+                    XElement(XName.Get "title", row.Reaction + " " + rssTitle),
                     XElement(XName.Get "link", row.Url),
                     XElement(XName.Get "guid", XAttribute(XName.Get "isPermaLink", "true"), collectionUrl + "#" + fragmentId),
                     XElement(XName.Get "pubDate", GenericBuilder.formatRssDate row.DateAdded)))

@@ -79,6 +79,12 @@ try
     check "Microformats2 reaction and feed markup" (fixtureHtml.Contains("h-feed") && fixtureHtml.Contains("h-entry") && fixtureHtml.Contains("p-content") && fixtureHtml.Contains("u-in-reply-to") && fixtureHtml.Contains("dt-published"))
     let feedItems = fixtureRss.Root.Element(XName.Get "channel").Elements(XName.Get "item") |> Seq.toArray
     check "RSS items and stable permalinks" (feedItems.Length = 2 && feedItems[0].Element(XName.Get "guid").Value = Constants.Urls.canonical.TrimEnd('/') + "/reactions/#" + fragmentId newer.Url && feedItems[0].Element(XName.Get "title").Value = newer.Reaction + " " + newer.Title)
+    check "reactions RSS discovery precedes global feed links" (fixtureHtml.Contains("/reactions/index.rss") && not (fixtureHtml.Contains("/feed/feed.xml")))
+    let xmlUnsafe = { row with Url = "https://example.org/xml-invalid"; Title = "Invalid\u0001 control 😀"; Reaction = "🔥" }
+    buildReactionsPageTo fixtureRoot [| xmlUnsafe |]
+    let safeRss = XDocument.Load(Path.Combine(fixtureRoot, "reactions", "index.rss"))
+    let safeTitle = safeRss.Root.Element(XName.Get "channel").Element(XName.Get "item").Element(XName.Get "title").Value
+    check "RSS title removes XML-invalid controls and preserves supplementary Unicode" (safeTitle = "🔥 Invalid control 😀")
     use parsed = JsonDocument.Parse(fixtureJson)
     let items = parsed.RootElement.GetProperty("mainEntity").GetProperty("itemListElement")
     check "linked-data array count and newest-first order" (items.GetArrayLength() = 2 && items[0].GetProperty("item").GetProperty("object").GetProperty("url").GetString() = newer.Url)
