@@ -544,14 +544,9 @@ let reviewPageView (review: Review) =
 
 let presentationPageView (presentation:Presentation) = 
     let publishDate = DateTimeOffset.Parse(presentation.Metadata.Date)
-    let isStory =
-        String.Equals(presentation.Metadata.PresentationMode, "story", StringComparison.OrdinalIgnoreCase)
-    let presentationClass =
-        if isStory then "presentation-detail presentation-detail--story"
-        else "presentation-detail"
-    let readingContent = MarkdownService.convertMdToHtml presentation.Content
-    div [ _class ("mr-auto content-detail-shell " + presentationClass) ] [
-        article [ _class ("h-entry individual-post content-detail content-detail--presentation presentation-shell presentation-article" + (if isStory then " presentation-article--story" else "")) ] [
+    let readingContent = MarkdownService.convertMdToHtml (PresentationProcessor.readableMarkdown presentation.Content)
+    div [ _class "mr-auto content-detail-shell presentation-detail" ] [
+        article [ _class "h-entry individual-post content-detail content-detail--presentation presentation-shell presentation-article" ] [
             header [ _class "post-header content-detail__header presentation-header" ] [
                 h1 [ _class "p-name post-title" ] [ Text presentation.Metadata.Title ]
                 div [ _class "post-meta presentation-meta" ] [
@@ -567,16 +562,24 @@ let presentationPageView (presentation:Presentation) =
             ]
             
             div [ _class "e-content post-content content-detail__body content-prose content-prose--presentation presentation-content" ] [
-                if isStory then
-                    div [ _class "presentation-story-controls"; attr "role" "group"; attr "aria-label" "Presentation view" ] [
-                        button [ _type "button"; _class "presentation-story-mode"; attr "data-view" "slides"; attr "aria-pressed" "true" ] [ Text "Present" ]
-                        button [ _type "button"; _class "presentation-story-mode"; attr "data-view" "reading"; attr "aria-pressed" "false" ] [ Text "Read" ]
-                        button [ _type "button"; _class "presentation-story-play"; attr "data-story-play" "true"; attr "aria-pressed" "false" ] [ Text "Play" ]
+                div [ _class "presentation-player" ] [
+                div [ _class "presentation-print-actions" ] [
+                    button [ _type "button"; attr "data-print-now" "true" ] [ Text "Print or save as PDF" ]
+                ]
+                div [ _class "presentation-player-controls"; attr "role" "group"; attr "aria-label" "Presentation controls" ] [
+                    div [ _class "presentation-player-views"; attr "role" "group"; attr "aria-label" "Presentation view" ] [
+                        button [ _type "button"; _class "presentation-player-mode"; attr "data-view" "slides"; attr "aria-pressed" "true" ] [ Text "Slides" ]
+                        button [ _type "button"; _class "presentation-player-mode"; attr "data-view" "reading"; attr "aria-pressed" "false" ] [ Text "Read" ]
                     ]
-                    div [ _class "presentation-story-progress"; attr "data-story-progress" "true"; attr "role" "group"; attr "aria-label" "Presentation scenes" ] []
-                    script [ _src "/assets/js/presentation-story.js"; flag "defer" ] []
+                    div [ _class "presentation-player-actions" ] [
+                        button [ _type "button"; _class "presentation-player-play"; attr "data-player-play" "true"; attr "aria-pressed" "false" ] [ Text "Play" ]
+                        button [ _type "button"; _class "presentation-player-fullscreen"; attr "data-player-fullscreen" "true"; attr "aria-label" "Enter fullscreen" ] [ Text "Fullscreen" ]
+                    ]
+                ]
+                div [ _class "presentation-player-progress"; attr "data-player-progress" "true"; attr "role" "group"; attr "aria-label" "Presentation slides" ] []
+                script [ _src "/assets/js/presentation-player.js"; flag "defer" ] []
                 // Embed Reveal.js presentation in the post content
-                div [ _class (if isStory then "presentation-container presentation-story-player" else "presentation-container") ] [
+                div [ _class "presentation-container presentation-player-frame" ] [
                     div [ _class "reveal" ] [
                         div [ _class "slides" ] [
                             section [ flag "data-markdown"; attr "data-separator-vertical" "\\r?\\n--\\r?\\n" ] [
@@ -587,10 +590,10 @@ let presentationPageView (presentation:Presentation) =
                         ]
                     ]
                 ]
-                if isStory then
-                    div [ _class "presentation-story-reading"; attr "data-story-reading" "true"; attr "aria-label" "Presentation as a readable article" ] [
-                        rawText readingContent
-                    ]
+                ]
+                div [ _class "presentation-player-reading"; attr "data-player-reading" "true"; attr "aria-label" "Presentation as a readable article" ] [
+                    rawText readingContent
+                ]
                 
                 if not (isNull presentation.Metadata.Resources) && presentation.Metadata.Resources.Length > 0 then
                     // Resources section as part of the content
@@ -604,10 +607,6 @@ let presentationPageView (presentation:Presentation) =
             
             footer [ _class "post-footer content-detail__footer presentation-footer" ] [
                 div [ _class "presentation-toolbar" ] [
-                    a [
-                        _class "presentation-toolbar__link"
-                        _href $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/#/"
-                    ] [ Text "Open presentation" ]
                     a [
                         _class "presentation-toolbar__link"
                         _href $"/resources/presentations/{Path.GetFileNameWithoutExtension(presentation.FileName)}/?print-pdf"

@@ -2,7 +2,6 @@
 title: "Synthetic Story Demo"
 date: "2026-12-01 12:00 -06:00"
 tags: "demo,storytelling"
-presentation_mode: "story"
 resources: []
 ---
 

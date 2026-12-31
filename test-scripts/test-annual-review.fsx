@@ -44,6 +44,8 @@ match aggregate window (String.replicate 40 "a") entries with
 | Error errors -> fail (String.concat "; " errors)
 | Ok snapshot ->
     if snapshot.Status <> "preview" then fail "partial year should be a preview"
+    if (withFinalOption [| "--final" |] snapshot).Status <> "final" then fail "explicit early finalization should be final"
+    if (withFinalOption [||] snapshot).Status <> "preview" then fail "partial year should remain a preview without explicit finalization"
     if snapshot.Total <> 4 then fail $"expected 4 counted items, found {snapshot.Total}"
     if snapshot.ActiveDays <> 2 then fail $"expected 2 active days, found {snapshot.ActiveDays}"
     if snapshot.ByDay.Length <> 2 then fail $"expected all 2 covered dates, found {snapshot.ByDay.Length}"

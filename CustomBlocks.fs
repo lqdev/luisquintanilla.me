@@ -441,10 +441,9 @@ type PresentationEmbedHtmlRenderer() =
                     renderError "Presentation embed slug must contain lowercase letters, numbers, and single hyphens."
                 else
                     let pageUrl = $"/resources/presentations/{slug}/"
-                    let frameUrl = pageUrl + "?embed=1"
                     let frame =
                         HtmlHelpers.element "iframe"
-                            (HtmlHelpers.attribute "src" frameUrl
+                            (HtmlHelpers.attribute "src" pageUrl
                              + HtmlHelpers.attribute "title" title
                              + HtmlHelpers.attribute "loading" "lazy"
                              + HtmlHelpers.attribute "allowfullscreen" "allowfullscreen") ""

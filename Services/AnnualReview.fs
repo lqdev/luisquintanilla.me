@@ -207,6 +207,10 @@ let serialize (snapshot: Snapshot) =
     options.Converters.Add(JsonStringEnumConverter())
     JsonSerializer.Serialize(snapshot, options) + Environment.NewLine
 
+let withFinalOption (args: string array) (snapshot: Snapshot) =
+    if Array.contains "--final" args then { snapshot with Status = "final" }
+    else snapshot
+
 let private optionValue (args: string array) (name: string) =
     args
     |> Array.tryFindIndex ((=) name)
@@ -227,7 +231,7 @@ let private runGit arguments =
         else Error (git.StandardError.ReadToEnd().Trim())
     else Error "Could not start git."
 
-/// Writes a preview or final snapshot only after validating explicit provenance inputs.
+/// Writes a reviewed preview or explicitly finalized editorial snapshot after validating provenance.
 let exportFromArgs (args: string array) (items: UnifiedFeedItem list) =
     let required name = optionValue args name |> Option.filter (String.IsNullOrWhiteSpace >> not)
     match required "--annual-review-export", required "--review-year", required "--review-end-exclusive", required "--review-source-commit" with
@@ -258,6 +262,7 @@ let exportFromArgs (args: string array) (items: UnifiedFeedItem list) =
                     match aggregate window sourceCommit items with
                     | Error errors -> Error(String.concat Environment.NewLine errors)
                     | Ok snapshot ->
+                        let snapshot = withFinalOption args snapshot
                         try
                             let parent = Path.GetDirectoryName(outputPath)
                             if String.IsNullOrWhiteSpace(parent) then Error "The output path must have a parent directory."
@@ -272,4 +277,4 @@ let exportFromArgs (args: string array) (items: UnifiedFeedItem list) =
                                     if File.Exists(tempPath) then File.Delete(tempPath)
                         with ex -> Error $"Could not write annual snapshot: {ex.Message}"
             | Error error, _, _ | _, Error error, _ | _, _, Error error -> Error $"Git provenance check failed: {error}"
-    | _ -> Error "Annual export requires --annual-review-export, --review-year, --review-end-exclusive, and --review-source-commit."
+    | _ -> Error "Annual export requires --annual-review-export, --review-year, --review-end-exclusive, and --review-source-commit. Add --final to close the review before the calendar year ends."
