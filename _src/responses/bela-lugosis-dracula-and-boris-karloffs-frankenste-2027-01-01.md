@@ -7,4 +7,4 @@ dt_updated: "2027-01-01 10:22 -05:00"
 tags: ["music","bauhaus","publicdomain"]
 ---
 
-https://www.youtube.com/watch?v=OMOKpcY12jI
+[![Bela Lugosi's Dead - Bauhaus](http://img.youtube.com/vi/OMOKpcY12jI/0.jpg)](https://www.youtube.com/watch?v=OMOKpcY12jI "Bela Lugosi's Dead - Bauhaus")
