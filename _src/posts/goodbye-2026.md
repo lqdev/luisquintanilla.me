@@ -6,7 +6,7 @@ published_date: "2026-12-31 21:09 -05:00"
 tags: ["2026","retrospective","review"]
 ---
 
-One final post to end the year. I know technically it's already new year in some parts of the world, but not where I am, so this still counts as a blog post in 2026. 
+One final post to end the year. I know technically it's already 2027 in some parts of the world, but not where I am, so this still counts as a blog post in 2026. 
 
 I'm grateful for the lessons and experiences this year brought and I'm excited for what the new year will bring in all areas of life. 
 
