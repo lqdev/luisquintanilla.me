@@ -215,5 +215,12 @@
         "HtmlUrl": "https://www.blackshoediaries.com/",
         "XmlUrl": "https://www.blackshoediaries.com/rss/index.xml",
         "Added": "2027-01-01"
+    },
+    {
+        "Title": "EFF Deeplinks Blog",
+        "Type": "rss",
+        "HtmlUrl": "https://www.eff.org/",
+        "XmlUrl": "https://www.eff.org/rss.xml",
+        "Added": "2027-01-01"
     }
 ]
