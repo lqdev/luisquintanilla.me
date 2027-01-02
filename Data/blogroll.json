@@ -194,5 +194,12 @@
         "HtmlUrl": "https://chi.streetsblog.org/",
         "XmlUrl": "https://chi.streetsblog.org/feed",
         "Added": "2026-12-31"
+    },
+    {
+        "Title": "Sebastian Raschka",
+        "Type": "rss",
+        "HtmlUrl": "https://sebastianraschka.com/",
+        "XmlUrl": "https://sebastianraschka.com/rss_feed.xml",
+        "Added": "2027-01-01"
     }
 ]
