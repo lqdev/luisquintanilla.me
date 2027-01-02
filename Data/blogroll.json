@@ -201,5 +201,12 @@
         "HtmlUrl": "https://sebastianraschka.com/",
         "XmlUrl": "https://sebastianraschka.com/rss_feed.xml",
         "Added": "2027-01-01"
+    },
+    {
+        "Title": "Bandcamp Daily",
+        "Type": "rss",
+        "HtmlUrl": "https://daily.bandcamp.com/",
+        "XmlUrl": "https://daily.bandcamp.com/feed",
+        "Added": "2027-01-01"
     }
 ]
