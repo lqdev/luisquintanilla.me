@@ -208,5 +208,12 @@
         "HtmlUrl": "https://daily.bandcamp.com/",
         "XmlUrl": "https://daily.bandcamp.com/feed",
         "Added": "2027-01-01"
+    },
+    {
+        "Title": "Black Shoe Diaries",
+        "Type": "rss",
+        "HtmlUrl": "https://www.blackshoediaries.com/",
+        "XmlUrl": "https://www.blackshoediaries.com/rss/index.xml",
+        "Added": "2027-01-01"
     }
 ]
